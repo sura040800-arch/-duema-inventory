@@ -1,4 +1,4 @@
-"""既存カードの機械生成ルビをDM Wikiで再照合する専用ジョブ。"""
+"""既存カードの機械生成ルビを公式・DM Wikiで再照合する専用ジョブ。"""
 import json
 import os
 from datetime import datetime, timezone

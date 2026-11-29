@@ -40,6 +40,8 @@ _wiki_request_lock = threading.Lock()
 _last_wiki_request_at = 0.0
 _wiki_api_blocked = False
 _wiki_api_block_lock = threading.Lock()
+_wiki_direct_blocked_hosts = set()
+_wiki_direct_block_lock = threading.Lock()
 
 HEADERS = {
     "User-Agent": (
@@ -579,20 +581,37 @@ def fetch_wiki_reading(card_name):
         WIKI_BASE_URL + encoded_title,
         "https://m.dmwiki.net/" + encoded_title,
     )
-    for url in urls:
-        try:
-            response = _wiki_get(url)
-            reading = extract_wiki_card_reading(response.text, card_name)
-            if reading:
-                return reading
-        except requests.RequestException as exc:
-            print(f"Wiki読み取得失敗: {card_name}: {exc}", flush=True)
-            response = getattr(exc, "response", None)
-            if response is not None and response.status_code in (403, 429):
-                # 通常版で拒否されてもミラー版は別ホストなので試行を継続する。
+    hosts = ("dmwiki.net", "m.dmwiki.net")
+    with _wiki_direct_block_lock:
+        direct_blocked = set(_wiki_direct_blocked_hosts)
+
+    # 既に両ホストが403/429で拒否している場合、全カードで同じ要求を繰り返さない。
+    if len(direct_blocked) < len(hosts):
+        for url, host in zip(urls, hosts):
+            if host in direct_blocked:
                 continue
-        except Exception as exc:
-            print(f"Wiki読み解析失敗: {card_name}: {exc}", flush=True)
+            try:
+                response = _wiki_get(url)
+                reading = extract_wiki_card_reading(response.text, card_name)
+                if reading:
+                    return reading
+            except requests.RequestException as exc:
+                print(f"Wiki読み取得失敗: {card_name}: {exc}", flush=True)
+                response = getattr(exc, "response", None)
+                if response is not None and response.status_code in (403, 429):
+                    with _wiki_direct_block_lock:
+                        _wiki_direct_blocked_hosts.add(host)
+                        direct_blocked = set(_wiki_direct_blocked_hosts)
+                    continue
+            except Exception as exc:
+                print(f"Wiki読み解析失敗: {card_name}: {exc}", flush=True)
+
+        with _wiki_direct_block_lock:
+            all_direct_hosts_blocked = len(_wiki_direct_blocked_hosts) == len(hosts)
+        if all_direct_hosts_blocked:
+            # 直URLとAPIの両方を大量のカード名で再試行しても改善しないため停止する。
+            with _wiki_api_block_lock:
+                _wiki_api_blocked = True
 
     # 直接URLで記事が見つからない場合は、通常版・ミラー版のAPIを順に試す。
     # 片方でも403/429を返した場合はアクセス制限と判断し、全カードで同じ失敗を

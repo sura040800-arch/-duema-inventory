@@ -575,6 +575,7 @@ def _wiki_get(url, params=None):
 
 def fetch_wiki_reading(card_name):
     """DM Wikiのカード記事から読みを取得。URL直引きに失敗した場合はMediaWiki APIも使う。"""
+    global _wiki_api_blocked
     title = f"《{card_name}》"
     encoded_title = quote(title, safe="")
     urls = (
@@ -616,7 +617,6 @@ def fetch_wiki_reading(card_name):
     # 直接URLで記事が見つからない場合は、通常版・ミラー版のAPIを順に試す。
     # 片方でも403/429を返した場合はアクセス制限と判断し、全カードで同じ失敗を
     # 繰り返さない。通常版が制限されていてもミラー版は一度だけ確認する。
-    global _wiki_api_blocked
     with _wiki_api_block_lock:
         if _wiki_api_blocked:
             return ""

@@ -11,6 +11,7 @@ on:
     paths:
       - "ruby_update.py"
       - "merge_ruby_updates.py"
+      - "data/ruby_recheck_cursor.json"
       - ".github/workflows/update-ruby.yml"
 
 permissions:

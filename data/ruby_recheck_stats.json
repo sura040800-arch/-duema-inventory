@@ -1,9 +1,10 @@
 {
-  "updated_at": "2026-11-28T18:57:09+00:00",
+  "updated_at": "2026-11-29T00:09:36+00:00",
   "total_eligible_name_count": 1063,
   "completed_name_count": null,
   "remaining_name_count": null,
   "batch_name_count": 0,
+  "official_confirmed_name_count": 0,
   "wiki_confirmed_name_count": 0,
   "fallback_name_count": 0,
   "not_found_name_count": 0,

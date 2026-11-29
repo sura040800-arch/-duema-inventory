@@ -1,16 +1,17 @@
 {
-  "updated_at": "2026-11-29T00:09:56+00:00",
+  "updated_at": "2026-11-29T00:35:27+00:00",
   "total_eligible_name_count": 1063,
-  "completed_name_count": 1000,
-  "remaining_name_count": 63,
-  "batch_name_count": 1000,
+  "completed_name_count": null,
+  "remaining_name_count": null,
+  "batch_name_count": 0,
   "official_confirmed_name_count": 0,
   "wiki_confirmed_name_count": 0,
-  "fallback_name_count": 1000,
+  "fallback_name_count": 0,
   "not_found_name_count": 0,
-  "affected_card_count": 1974,
+  "affected_card_count": 0,
   "cursor": {
-    "last_name": "黄昏ミミ＆トワイライトMk.3 ー挑戦のヒロインー",
-    "complete": false
+    "last_name": "～黒馬の騎兵長～",
+    "complete": true,
+    "completed_at": "2026-11-26T20:11:22+00:00"
   }
 }

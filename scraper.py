@@ -607,12 +607,7 @@ def fetch_wiki_reading(card_name):
             except Exception as exc:
                 print(f"Wiki読み解析失敗: {card_name}: {exc}", flush=True)
 
-        with _wiki_direct_block_lock:
-            all_direct_hosts_blocked = len(_wiki_direct_blocked_hosts) == len(hosts)
-        if all_direct_hosts_blocked:
-            # 直URLとAPIの両方を大量のカード名で再試行しても改善しないため停止する。
-            with _wiki_api_block_lock:
-                _wiki_api_blocked = True
+        # 直URLが拒否されてもAPI/別取得経路の検証を妨げない。
 
     # 直接URLで記事が見つからない場合は、通常版・ミラー版のAPIを順に試す。
     # 片方でも403/429を返した場合はアクセス制限と判断し、全カードで同じ失敗を

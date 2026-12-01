@@ -57,6 +57,15 @@ def run_probe(term):
         print(f"PROBE term={term!r}")
         print("REQUESTS", json.dumps(relevant[-12:], ensure_ascii=False))
         print("RESULT", json.dumps(data, ensure_ascii=False))
+        for link in data["links"][:3]:
+            page.goto(link["href"], wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(500)
+            detail = page.evaluate("""() => ({
+              title: document.title,
+              text: document.body.innerText.slice(0,1800),
+              ruby: [...document.querySelectorAll('ruby, rt, [class*=\"ruby\"], [class*=\"name\"]')].slice(0,30).map(x=>x.outerHTML.slice(0,500))
+            })""")
+            print("DETAIL", link["id"], json.dumps(detail, ensure_ascii=False))
         browser.close()
 
 

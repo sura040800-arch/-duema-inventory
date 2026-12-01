@@ -1,12 +1,9 @@
-"""公式カード検索の「読み」検索が返すデータ構造を小規模に検証する。\n\n検索語は読み専用フィールドへ送信し、結果HTML内の読み属性も記録する。\n"""
+"""公式カード検索の読み専用検索をブラウザ実行し、通信先と結果HTMLを調査する。"""
 import json
-import re
-import requests
-from bs4 import BeautifulSoup
-from urllib.parse import urljoin
+from urllib.parse import urlencode
+from playwright.sync_api import sync_playwright
 
-BASE = "https://dm.takaratomy.co.jp"
-URL = BASE + "/card/"
+BASE = "https://dm.takaratomy.co.jp/card/"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -25,35 +22,33 @@ def run_probe(term):
         "samename": "show",
         "sort": "release_new",
     }
-    response = requests.get(
-        URL, params={"v": json.dumps(state, ensure_ascii=False)},
-        headers=HEADERS, timeout=30,
-    )
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "html.parser")
-    container = soup.select_one("#cardlist")
-    if not container:
-        print(f"PROBE term={term!r}: #cardlistなし / title={soup.title}")
-        print(response.text[:2500])
-        return
-
-    links = []
-    for a in container.select('a[href*="/card/detail/"]'):
-        href = urljoin(BASE, a.get("href", ""))
-        label = a.get_text(" ", strip=True)
-        if href not in [x["url"] for x in links]:
-            links.append({"name": label, "url": href})
-    count_text = container.get_text(" ", strip=True)
-    ruby_nodes = container.select("ruby, rt, [data-card-ruby], [data-ruby], [data-reading]")
-    print(
-        f"PROBE term={term!r}: status={response.status_code}, "
-        f"result_links={len(links)}, ruby_nodes={len(ruby_nodes)}, "
-        f"container_text={count_text[:500]!r}"
-    )
-    for item in links[:12]:
-        print(f"RESULT {item['name']!r} {item['url']}")
-    for node in ruby_nodes[:12]:
-        print(f"RUBY_HTML {str(node)[:500]}")
+    url = BASE + "?" + urlencode({"v": json.dumps(state, ensure_ascii=False)})
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        page = browser.new_page(user_agent=HEADERS["User-Agent"])
+        requests = []
+        page.on("request", lambda req: requests.append(req.url))
+        page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(5000)
+        data = page.evaluate("""() => {
+          const root = document.querySelector('#cardlist');
+          const links = root ? [...root.querySelectorAll('a[href*="/card/detail/"]')].slice(0,15).map(a => ({
+            text: (a.innerText || a.textContent || '').trim(),
+            href: a.href,
+            html: a.parentElement ? a.parentElement.outerHTML.slice(0,1200) : a.outerHTML.slice(0,1200)
+          })) : [];
+          return {
+            title: document.title,
+            body: root ? root.innerText.slice(0,1000) : 'NO_CARDLIST',
+            links,
+            scripts: [...document.scripts].map(s => s.src).filter(Boolean),
+            ruby: root ? [...root.querySelectorAll('ruby,rt,[data-card-ruby],[data-ruby],[data-reading]')].map(x=>x.outerHTML) : []
+          };
+        }""")
+        print(f"PROBE term={term!r} url={url}")
+        print("NETWORK", json.dumps(requests, ensure_ascii=False))
+        print("RESULT", json.dumps(data, ensure_ascii=False))
+        browser.close()
 
 
 if __name__ == "__main__":

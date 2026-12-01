@@ -19,6 +19,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install probe dependencies
-        run: pip install playwright\n      - name: Install Chromium\n        run: playwright install chromium --with-deps
+        run: pip install playwright
+      - name: Install Chromium
+        run: playwright install chromium --with-deps
       - name: Inspect official reading search results
         run: python ruby_source_probe.py

@@ -23,12 +23,16 @@ def run_probe(term):
         }))
         page.goto(BASE, wait_until="domcontentloaded", timeout=60000)
         page.locator('input[name="keyword"]').fill(term)
-        for item in page.locator('input[name="keyword_type[]"]').all():
-            if item.get_attribute("value") == "card_ruby":
-                item.check()
-            else:
-                item.uncheck()
-        page.locator("#search_cond input.submitBtn01").first.click()
+        page.evaluate("""() => {
+          const boxes = [...document.querySelectorAll('#search_cond input[name="keyword_type[]"]')];
+          for (const box of boxes) {
+            box.checked = box.value === 'card_ruby';
+            box.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          const form = document.querySelector('#search_cond');
+          const submit = form.querySelector('input.submitBtn01');
+          form.requestSubmit(submit);
+        }""")
         page.wait_for_load_state("domcontentloaded", timeout=60000)
         page.wait_for_timeout(2500)
         data = page.evaluate("""() => {

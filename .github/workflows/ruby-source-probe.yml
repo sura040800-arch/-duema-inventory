@@ -1,0 +1,24 @@
+name: 公式カード読み検索の取得元調査
+
+on:
+  push:
+    paths:
+      - "ruby_source_probe.py"
+      - ".github/workflows/ruby-source-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install probe dependencies
+        run: pip install requests beautifulsoup4
+      - name: Inspect official reading search results
+        run: python ruby_source_probe.py

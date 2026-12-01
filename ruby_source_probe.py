@@ -1,4 +1,4 @@
-"""公式カード検索の読み専用検索をブラウザ実行し、通信先と結果HTMLを調査する。"""
+"""公式カード検索の読み専用検索をブラウザ実行し、通信先と結果HTMLを調査する。\n実際の検索後にカード一覧と読み関連属性を確認する。"""
 import json
 from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright

@@ -35,6 +35,11 @@ def run_probe(term):
           const submit = form.querySelector('input.submitBtn01');
           form.requestSubmit(submit);
         }""")
+        selected_types = page.locator('#search_cond input[name="keyword_type[]"]:checked').evaluate_all(
+            "els => els.map(el => el.value)"
+        )
+        if selected_types != ["card_ruby"]:
+            raise RuntimeError(f"読み検索の選択に失敗: {selected_types}")
         page.wait_for_load_state("domcontentloaded", timeout=60000)
         page.wait_for_timeout(2500)
         data = page.evaluate("""() => {
@@ -77,4 +82,5 @@ if __name__ == "__main__":
         try:
             run_probe(query)
         except Exception as exc:
-            print(f"PROBE_ERROR term={query!r}: {type(exc).__name__}: {exc}")
+            print(f"PROBE_ERROR term={query!r}: {type(exc).__name__}: {exc}", flush=True)
+            raise

@@ -298,7 +298,6 @@ def get_total_card_count(html):
         except ValueError:
             pass
     return None
-
 def discover_all_cards():
     """公式一覧を取得。Chromiumがクラッシュした場合は新しいブラウザで再開する。"""
     print()
@@ -597,8 +596,7 @@ def fetch_wiki_reading(card_name):
                 if reading:
                     return reading
             except requests.RequestException as exc:
-                print(f"Wiki読み取得失敗: {card_name}: {exc}", flush=True)
-                response = getattr(exc, "response", None)
+                print(f"Wiki読み取得失敗: {card_name}: {exc}", flush=True)                response = getattr(exc, "response", None)
                 if response is not None and response.status_code in (403, 429):
                     with _wiki_direct_block_lock:
                         _wiki_direct_blocked_hosts.add(host)
@@ -878,6 +876,7 @@ def parse_detail(
         "name": name,
         "card_ruby": card_ruby,
         "ruby_checked": bool(card_ruby),
+        "ruby_source": "official" if card_ruby else "",
         "number": cid,
         "type": get_after("カードの種類"),
         "civilization": get_after("文明"),
@@ -897,8 +896,7 @@ def parse_detail(
             "power": get_after("パワー"),
             "cost": get_after("コスト"),
             "mana": get_after("マナ"),
-            "race": get_after("種族"),
-            "illustrator": get_after("イラストレーター"),
+            "race": get_after("種族"),            "illustrator": get_after("イラストレーター"),
             "abilities": [x.strip() for x in re.split(r"\n+", ability) if x.strip()],
             "flavor": flavor
         }],
@@ -938,6 +936,30 @@ def fetch_card(item):
     print(f"詳細取得を断念: {cid}: {last_error}", flush=True)
     return None
 
+
+
+def fetch_official_reading(item):
+    """既存カードの公式詳細ページからカード名の読みだけを取得する。"""
+    global _last_request_at
+    card_name, url = item
+    if not url:
+        return ""
+
+    try:
+        with _request_lock:
+            now = time.monotonic()
+            wait = REQUEST_INTERVAL - (now - _last_request_at)
+            if wait > 0:
+                time.sleep(wait)
+            _last_request_at = time.monotonic()
+
+        response = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+        return extract_card_ruby(soup, card_name) or ""
+    except Exception as exc:
+        print(f"公式ルビ取得失敗: {card_name}: {exc}", flush=True)
+        return ""
 
 
 def generate_fallback_reading(card_name):
@@ -1095,8 +1117,54 @@ def main():
             card["ruby_attempted_at"] = attempted_at
 
     retry_candidates.sort()
-    wiki_targets.extend(retry_candidates[:RUBY_RETRY_BATCH])
+    official_retry_targets = retry_candidates[:RUBY_RETRY_BATCH]
 
+    # 既存の機械生成読みは、まず保存済みの公式カードURLから読みを再取得する。
+    # 公式で確認できなかったカードだけ、従来どおりDM Wikiへ進む。
+    official_results = {}
+    if official_retry_targets:
+        print(
+            f"公式ルビ再確認対象: {len(official_retry_targets)}種類",
+            flush=True,
+        )
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = {}
+            for card_name in official_retry_targets:
+                representative = next(
+                    (card for card in groups[card_name] if card.get("url")),
+                    groups[card_name][0],
+                )
+                futures[executor.submit(
+                    fetch_official_reading,
+                    (card_name, representative.get("url", "")),
+                )] = card_name
+
+            for index, future in enumerate(as_completed(futures), 1):
+                card_name = futures[future]
+                try:
+                    official_results[card_name] = future.result() or ""
+                except Exception as exc:
+                    print(f"公式ルビ再確認エラー {card_name}: {exc}", flush=True)
+                    official_results[card_name] = ""
+                if index % 25 == 0 or index == len(futures):
+                    found = sum(bool(value) for value in official_results.values())
+                    print(
+                        f"公式ルビ再確認: {index}/{len(futures)} / 成功{found}",
+                        flush=True,
+                    )
+
+    attempted_at = now.isoformat(timespec="seconds")
+    for card_name, reading in official_results.items():
+        if reading:
+            for card in groups[card_name]:
+                card["card_ruby"] = reading
+                card["ruby_checked"] = True
+                card["ruby_source"] = "official"
+                card["ruby_attempted_at"] = attempted_at
+        else:
+            wiki_targets.append(card_name)
+
+    wiki_targets = list(dict.fromkeys(wiki_targets))
     print(f"DM Wiki読み取得対象: {len(wiki_targets)}種類", flush=True)
     wiki_results = {}
     if wiki_targets:

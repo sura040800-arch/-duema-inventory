@@ -28,13 +28,13 @@ jobs:
         run: |
           python - <<'PY'
           import requests
-          url = "https://dm.takaratomy.co.jp/wp-content/card/cardimage/dmrp04-016.jpg"
+          url = "https://dm.takaratomy.co.jp/wp-content/card/cardimage/dmrp04m-016.jpg"
           response = requests.get(url, timeout=45, headers={"User-Agent":"Mozilla/5.0"})
           response.raise_for_status()
           if not response.headers.get("content-type", "").startswith("image/"):
               raise RuntimeError("公式カード画像ではありません: " + response.headers.get("content-type", ""))
-          open("/tmp/dmrp04-016.jpg", "wb").write(response.content)
+          open("/tmp/dmrp04m-016.jpg", "wb").write(response.content)
           print("Downloaded official card image:", len(response.content), "bytes")
           PY
       - name: Read ruby from official card image
-        run: python ruby_image_ocr.py /tmp/dmrp04-016.jpg --expect ドルガン --debug
+        run: python ruby_image_ocr.py /tmp/dmrp04m-016.jpg --expect ドルガン --debug

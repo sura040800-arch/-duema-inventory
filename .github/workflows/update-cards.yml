@@ -60,6 +60,9 @@ jobs:
           pip install requests beautifulsoup4 playwright pykakasi pillow pytesseract
           python -m playwright install --with-deps chromium
 
+      - name: Test official card ruby OCR
+        run: python ruby_ocr_test.py
+
       - name: Scrape official card list
         env:
           PYTHONUNBUFFERED: "1"

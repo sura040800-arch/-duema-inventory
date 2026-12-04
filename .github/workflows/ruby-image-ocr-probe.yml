@@ -1,0 +1,40 @@
+name: カード画像からルビOCRを検証
+
+on:
+  push:
+    paths:
+      - "ruby_image_ocr.py"
+      - ".github/workflows/ruby-image-ocr-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image-ruby-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OCR dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn
+          pip install pillow requests
+      - name: Download official test card image
+        run: |
+          python - <<'PY'
+          import requests
+          url = "https://dm.takaratomy.co.jp/wp-content/card/cardimage/dmrp04-016.jpg"
+          response = requests.get(url, timeout=45, headers={"User-Agent":"Mozilla/5.0"})
+          response.raise_for_status()
+          if not response.headers.get("content-type", "").startswith("image/"):
+              raise RuntimeError("公式カード画像ではありません: " + response.headers.get("content-type", ""))
+          open("/tmp/dmrp04-016.jpg", "wb").write(response.content)
+          print("Downloaded official card image:", len(response.content), "bytes")
+          PY
+      - name: Read ruby from official card image
+        run: python ruby_image_ocr.py /tmp/dmrp04-016.jpg --expect ドルガン --debug

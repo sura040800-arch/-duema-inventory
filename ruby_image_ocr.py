@@ -15,7 +15,7 @@ from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 # 公式カード画像の上端にあるカード名・ルビ欄の相対位置。
 # ルビだけを切り出すため、カード名の太い文字が混ざりにくい高さに限定する。
-RUBY_BOX = (0.20, 0.035, 0.80, 0.095)
+RUBY_BOX = (0.40, 0.035, 0.60, 0.065)
 
 
 def normalize_reading(text):
@@ -37,15 +37,16 @@ def extract_card_image_reading(image_path, debug=False):
 
     # 小さなルビを拡大し、薄い印刷にも対応するため複数の前処理を試す。
     candidates = []
-    for scale in (8, 12, 16):
+    for scale in (10, 14, 18):
         enlarged = crop.resize(
             (max(1, crop.width * scale), max(1, crop.height * scale)),
             Image.Resampling.LANCZOS,
         )
         gray = ImageOps.grayscale(enlarged)
-        gray = ImageEnhance.Contrast(gray).enhance(1.8)
+        gray = ImageEnhance.Contrast(gray).enhance(2.2)
         gray = gray.filter(ImageFilter.SHARPEN)
-        for psm in (6, 8, 13):
+        # ルビ欄だけを切り出しているため、1行テキストとして認識させる。
+        for psm in (7, 8, 13):
             proc = subprocess.run(
                 ["tesseract", "stdin", "stdout", "-l", "jpn",
                  "--psm", str(psm)],

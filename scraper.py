@@ -986,7 +986,6 @@ def main():
     if _kana_converter is None:
         raise RuntimeError("読み仮名生成に必要な pykakasi がありません。依存パッケージをインストールしてください")
     os.makedirs(DATA_DIR, exist_ok=True)
-    all_links, release_order = discover_all_cards()
 
     old_cards = {}
     if os.path.exists(CARDS_FILE):
@@ -1003,6 +1002,25 @@ def main():
             raise RuntimeError(f"既存cards.jsonを安全に読み込めません。上書きを中止します: {exc}") from exc
         if not isinstance(old_data, list):
             raise RuntimeError("既存cards.jsonが配列形式ではありません。上書きを中止します")
+
+    ruby_only = os.environ.get("RUBY_ONLY") == "1"
+    if ruby_only:
+        # 既存データだけを使い、Playwrightで公式一覧全ページを巡回せずルビ処理へ進む。
+        all_links = {
+            cid: card.get("url", "")
+            for cid, card in old_cards.items()
+            if card.get("official_listed") is not False
+        }
+        release_order = {
+            cid: card.get("release_order", index)
+            for index, (cid, card) in enumerate(old_cards.items())
+            if cid in all_links
+        }
+        if not all_links:
+            raise RuntimeError("ルビ専用モードですが、対象カードがありません。既存cards.jsonを保持します")
+        print("ルビ専用モード: 公式カード一覧の巡回をスキップ", flush=True)
+    else:
+        all_links, release_order = discover_all_cards()
 
     print(f"既存カード: {len(old_cards)}枚", flush=True)
     new_targets = [
@@ -1101,9 +1119,10 @@ def main():
 
         # 既存の機械生成読みは期限が来たものだけ再照合候補にする。
         if any(c.get("card_ruby") for c in group):
+            force_retry = os.environ.get("RUBY_FORCE_RETRY") == "1"
             if any(
                 c.get("ruby_source") in ("generated", "fallback")
-                and not ruby_attempt_is_recent(c, now)
+                and (force_retry or not ruby_attempt_is_recent(c, now))
                 for c in group
             ):
                 retry_candidates.append(card_name)
@@ -1118,7 +1137,9 @@ def main():
             card["ruby_attempted_at"] = attempted_at
 
     retry_candidates.sort()
-    official_retry_targets = retry_candidates[:RUBY_RETRY_BATCH]
+    retry_batch = int(os.environ.get("RUBY_RETRY_BATCH", str(RUBY_RETRY_BATCH)))
+    official_retry_targets = retry_candidates[:retry_batch]
+    print(f"機械生成ルビの再照合候補: {len(retry_candidates)}種類", flush=True)
 
     # 既存の機械生成読みは、まず保存済みの公式カードURLから読みを再取得する。
     # 公式で確認できなかったカードだけ、従来どおりDM Wikiへ進む。

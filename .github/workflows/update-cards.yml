@@ -55,7 +55,9 @@ jobs:
 
       - name: Install Python packages
         run: |
-          pip install requests beautifulsoup4 playwright pykakasi
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn
+          pip install requests beautifulsoup4 playwright pykakasi pillow pytesseract
           python -m playwright install --with-deps chromium
 
       - name: Scrape official card list

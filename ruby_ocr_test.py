@@ -30,6 +30,6 @@ for name, (left, top, right, bottom) in regions.items():
     gray = ImageEnhance.Contrast(gray).enhance(2.0)
     for psm in (6, 7, 11, 13):
         result = pytesseract.image_to_string(
-            gray, lang="Japanese", config=f"--oem 1 --psm {psm}"
+            gray, lang="jpn", config=f"--oem 1 --psm {psm}"
         ).strip().replace("\n", " ")
         print(f"{name} psm={psm}: {result!r}", flush=True)

@@ -1248,7 +1248,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-SP005",
     "release_order": 29,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "ruby_source": "generated"
   },
   {
@@ -1583,7 +1583,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-019",
     "release_order": 37,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "ruby_source": "generated"
   },
   {
@@ -2125,7 +2125,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-ex022",
     "release_order": 50,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "ruby_source": "generated"
   },
   {
@@ -3584,7 +3584,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex5-S008",
     "release_order": 85,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "ruby_source": "generated"
   },
   {
@@ -11809,7 +11809,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex4-CHO035",
     "release_order": 282,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "ruby_source": "generated"
   },
   {
@@ -13639,7 +13639,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex4-071",
     "release_order": 326,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "ruby_source": "generated"
   },
   {
@@ -13723,7 +13723,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex4-073",
     "release_order": 328,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "ruby_source": "generated"
   },
   {
@@ -31318,7 +31318,7 @@
     "card_ruby": "きわまるきゅうきょく Q. 9",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26rp2-002",
@@ -35740,7 +35740,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26ex1-SP004",
@@ -38093,7 +38093,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26rp1-TD002",
@@ -39540,7 +39540,7 @@
     "card_ruby": "ぼうはつひほうべんぞ / ほしりゅうのぼうはつ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26rp1-T004",
@@ -46421,7 +46421,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26sd1-x009",
@@ -50204,7 +50204,7 @@
     "card_ruby": "かいとうようせいかさぶらんか / 「しんじていたのにうらぎられるなんて！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26sd1-v008",
@@ -50281,7 +50281,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26sd1-v010",
@@ -52280,7 +52280,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26sd1-c004",
@@ -52334,7 +52334,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26sd1-r004",
@@ -52361,7 +52361,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm26sd1-w002F",
@@ -55934,7 +55934,7 @@
     "card_ruby": "ざんそく ざ・まんま / れっど・てれぽーとほーる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex4-046",
@@ -56480,7 +56480,7 @@
     "card_ruby": "どりゅうきば かけいでりあ / たねがしま・すぱーく",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex4-053",
@@ -56821,7 +56821,7 @@
     "card_ruby": "くつしのちょうじん / すこっぷ・とらっぷ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex4-064",
@@ -59985,7 +59985,7 @@
     "card_ruby": "きょうしゅうりゅう ぼるしゃっく・れいだー / れいど・えんとりー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex3-rp3TR3",
@@ -65917,7 +65917,7 @@
     "card_ruby": "かいとうようせいかさぶらんか / 「しんじていたのにうらぎられるなんて！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex3-TF28",
@@ -69780,7 +69780,7 @@
     "card_ruby": "あいば でんじゃらす=すべるにる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25rp4-T01",
@@ -70210,7 +70210,7 @@
     "card_ruby": "あいば でんじゃらす=すべるにる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25rp4-020",
@@ -70624,7 +70624,7 @@
     "card_ruby": "かいとうようせいかさぶらんか / 「しんじていたのにうらぎられるなんて！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25rp4-T10",
@@ -74906,7 +74906,7 @@
     "card_ruby": "せいしゅくのみこ あせび=あんどろめだ=くしなだ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex2-040",
@@ -75550,7 +75550,7 @@
     ],
     "release_order": 2418,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "card_ruby": "よくぼうのじゃどう にが=あぶしゅーむ / しはいのじゃどう ごくおによるしろ",
     "ruby_checked": true,
     "ruby_source": "generated"
@@ -76359,7 +76359,7 @@
     "card_ruby": "さいぜんせん XXばくふ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex2-Cho046",
@@ -78423,7 +78423,7 @@
     "card_ruby": "きょうしゅうりゅう ぼるしゃっく・れいだー / れいど・えんとりー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25rp3-TR3",
@@ -78569,7 +78569,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25rp3-SP2",
@@ -82732,7 +82732,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25bd2-006",
@@ -82851,7 +82851,7 @@
     "card_ruby": "めいせきのせいれいえばーりえす / ほーりー・すぱーく",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25bd2-SP5",
@@ -83024,7 +83024,7 @@
     "card_ruby": "めいせきのせいれいえばーりえす / ほーりー・すぱーく",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25bd2-012",
@@ -84172,7 +84172,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex1-002",
@@ -86881,7 +86881,7 @@
     "card_ruby": "ほんのうじかれん＆かおすまんとら ーうらぎりのひろいんー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex1-SecChoSP4",
@@ -87016,7 +87016,7 @@
     "card_ruby": "ほんのうじかれん＆かおすまんとら ーうらぎりのひろいんー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex1-SecSP4",
@@ -87151,7 +87151,7 @@
     "card_ruby": "ほんのうじかれん＆かおすまんとら ーうらぎりのひろいんー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25ex1-SP4",
@@ -89457,7 +89457,7 @@
     "card_ruby": "がりゅうTENSAY-G01&T02",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25rp2-Sec22",
@@ -90216,7 +90216,7 @@
     "card_ruby": "がりゅうTENSAY-G01&T02",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25rp2-051",
@@ -95668,7 +95668,7 @@
     "card_ruby": "まはめ なとぅーら・とぷす / すとんぴんぐ・うぃーど",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm25sp1-016",
@@ -96963,7 +96963,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex4-006",
@@ -97484,7 +97484,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex4-025",
@@ -97708,7 +97708,7 @@
     "card_ruby": "あくましょうりょうざおばーく / てじな・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex4-032",
@@ -99280,7 +99280,7 @@
     "card_ruby": "ぼうてひとかたちらびそんぐ / たったひとつのさえたうた",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex4-PR026",
@@ -99878,7 +99878,7 @@
     "card_ruby": "ぼうてひとかたちらびそんぐ / たったひとつのさえたうた",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex4-066",
@@ -100571,7 +100571,7 @@
     "card_ruby": "だんてひとかたちじぇにむーん / がつのだんすをみにおいで",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex4-PR050",
@@ -101154,7 +101154,7 @@
     "card_ruby": "だんてひとかたちじぇにむーん / がつのだんすをみにおいで",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex4-090",
@@ -104278,7 +104278,7 @@
     "card_ruby": "かいとうようせいかさぶらんか / 「しんじていたのにうらぎられるなんて！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24bd5-035",
@@ -119756,7 +119756,7 @@
     "card_ruby": "せんりつのしにがみあげぞーる / 「わがいちげきにせんりつせよ」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24bd4-014",
@@ -119795,7 +119795,7 @@
     "card_ruby": "じゅうごくのしにがみしんべろす / 「じごくまでわれにしたがえ」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24bd4-015",
@@ -120564,7 +120564,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex2-Cho012",
@@ -121271,7 +121271,7 @@
     "card_ruby": "あんこくのきしざがーん GR",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex2-Cho018",
@@ -123680,7 +123680,7 @@
     "card_ruby": "がつのしにがみ べる・へる・で・すかる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex2-078",
@@ -132099,7 +132099,7 @@
     "card_ruby": "ぼうはつひほうべんぞ / ほしりゅうのぼうはつ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex1-048",
@@ -132721,7 +132721,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24ex1-070",
@@ -142756,7 +142756,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm24sd2-004",
@@ -144695,7 +144695,7 @@
     "card_ruby": "かいぎのころう みらーずほろう / 「なんじはぎめいなりや？」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex3-T05",
@@ -145066,7 +145066,7 @@
     ],
     "release_order": 4864,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00",
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00",
     "card_ruby": "きゅうさいのかるま みるく / りりーふ・すいしょうちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated"
@@ -145879,7 +145879,7 @@
     "card_ruby": "せんこうのしだん あかだし / 「いいだしがとれそうだ」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex3-036",
@@ -149726,7 +149726,7 @@
     "card_ruby": "ぼういのちてん ばらぎあら / がいあのめざめ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23bd6-028",
@@ -150491,7 +150491,7 @@
     "card_ruby": "まはめ なとぅーら・とぷす / すとんぴんぐ・うぃーど",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23bd6-046",
@@ -151580,7 +151580,7 @@
     "card_ruby": "ぼういのちてん ばらぎあら / がいあのめざめ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23bd5-027",
@@ -154076,7 +154076,7 @@
     "card_ruby": "まはめ なとぅーら・とぷす / すとんぴんぐ・うぃーど",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23bd4-051",
@@ -155710,7 +155710,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp4x-TR08",
@@ -160450,7 +160450,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp4-TR08",
@@ -165498,7 +165498,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex2-006",
@@ -166080,7 +166080,7 @@
     "card_ruby": "きじゅつさむらいでぃーる / 「ほんじつのらっきーなんばー！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex2-Cho010",
@@ -169529,7 +169529,7 @@
     "card_ruby": "そうしょくおうのりんぱお / らいく・あ・ろーりんぐ・すとーむ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex2-111",
@@ -172077,7 +172077,7 @@
     "card_ruby": "きゅうどうのようせい / どきゅうのどきゅう",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp3-024",
@@ -172621,7 +172621,7 @@
     "card_ruby": "きょうげきのよろいとえっかると / うぉーにんぐ・しょっと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp3-028",
@@ -172925,7 +172925,7 @@
     "card_ruby": "こぶしかい！Lawにん&ている",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp3-038",
@@ -176303,7 +176303,7 @@
     "card_ruby": "どうあだ びりやーど=やどろんど",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex1-020",
@@ -176743,7 +176743,7 @@
     "card_ruby": "せんりつのまじょ ありす / かみにもとどくせんりつ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex1-035",
@@ -177020,7 +177020,7 @@
     "card_ruby": "せんたけしのむげんこう じゃっきー / 「おれたちのゆめはおわらねぇ！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex1-044",
@@ -177284,7 +177284,7 @@
     "card_ruby": "じょうねつのばら めーてる / かみにもとどくうたごえ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23ex1-052",
@@ -180722,7 +180722,7 @@
     "card_ruby": "せいきかい みんとじゅば / みんてぃあ・りんぎんぐ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp2x-010",
@@ -182449,7 +182449,7 @@
     "card_ruby": "せいきかい みもざすたー / しょうひかりじゅもん「めかみんぐ」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp2x-052",
@@ -185283,7 +185283,7 @@
     "card_ruby": "せいきかい みんとじゅば / みんてぃあ・りんぎんぐ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp2-010",
@@ -187091,7 +187091,7 @@
     "card_ruby": "せいきかい みもざすたー / しょうひかりじゅもん「めかみんぐ」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp2-052",
@@ -188355,7 +188355,7 @@
     "card_ruby": "せいきかい みもざすたー / しょうひかりじゅもん「めかみんぐ」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23sd2-010",
@@ -191741,7 +191741,7 @@
     "card_ruby": "せいきかい まりはだる / れぷりか・おーくしょん",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp1-028",
@@ -192732,7 +192732,7 @@
     "card_ruby": "せいきかい あいりぷす / あいりす・あんぶれら",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23rp1-052",
@@ -193652,7 +193652,7 @@
     "card_ruby": "きょうしゅうりゅう ぼるしゃっく・れいだー / れいど・えんとりー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm23sd1-002",
@@ -194657,7 +194657,7 @@
     "card_ruby": "きじゅつさむらいでぃーる / 「ほんじつのらっきーなんばー！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22bd2-012",
@@ -208564,7 +208564,7 @@
     "card_ruby": "じせだいりゅうは ぐれんぐらっさ / 「ここはまかせて、おねえちゃん！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22bd1-BE5",
@@ -208800,7 +208800,7 @@
     "card_ruby": "じせだいりゅうは ぐれんぐらっさ / 「ここはまかせて、おねえちゃん！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22bd1-013",
@@ -211780,7 +211780,7 @@
     "card_ruby": "ぼうはつひほうべんぞ / ほしりゅうのぼうはつ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22ex1-062",
@@ -211858,7 +211858,7 @@
     "card_ruby": "せいうんのせいれいきるすてぃん / しんぴのせきちゅう",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22ex1-064",
@@ -211935,7 +211935,7 @@
     "card_ruby": "せんたけしのむげんこう じゃっきー / 「おれたちのゆめはおわらねぇ！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22ex1-066",
@@ -212200,7 +212200,7 @@
     "card_ruby": "がつすな ふろっが-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22ex1-Cho38",
@@ -212957,7 +212957,7 @@
     "card_ruby": "ざんしんぺいぐらんどるめす / ばーすと・わんしょっと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm22ex1-089",
@@ -220151,7 +220151,7 @@
     "card_ruby": "あんこくのきしざがーん GR",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd22-019",
@@ -220411,7 +220411,7 @@
     "card_ruby": "せんりゃくのＤ・Ｈ あつと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd22-024",
@@ -220982,7 +220982,7 @@
     "card_ruby": "じくうのふうさつでぃあす Ζ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd21-019",
@@ -229918,7 +229918,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp22-TF16",
@@ -230146,7 +230146,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp22-T16",
@@ -237377,7 +237377,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp21-TF16",
@@ -237568,7 +237568,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp21-T16",
@@ -242304,7 +242304,7 @@
     "card_ruby": "あんこくのきしざがーん GR",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex18-004",
@@ -244766,7 +244766,7 @@
     "card_ruby": "みらいようせいみくる / みらくる・ぶれいん",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex18-070",
@@ -250211,7 +250211,7 @@
     "card_ruby": "あくま がんゔぃ-２",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp20-072",
@@ -250533,7 +250533,7 @@
     "card_ruby": "きどう えるじ-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp20-081",
@@ -253332,7 +253332,7 @@
     "card_ruby": "じくうのふうさつでぃあす Ζ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex17-Cho19",
@@ -254672,7 +254672,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex17-026",
@@ -258023,7 +258023,7 @@
     "card_ruby": "さいしゅうけっせんだ！おにまるぼーい / ちょうじげんおにしゅら・ほーる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex17-093",
@@ -260260,7 +260260,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex17-w18",
@@ -263495,7 +263495,7 @@
     "card_ruby": "がつすな ふろっが-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp19-042",
@@ -263818,7 +263818,7 @@
     "card_ruby": "きでん どすこーぴ-２",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp19-051",
@@ -263962,7 +263962,7 @@
     "card_ruby": "きいさみ すたば-２",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp19-055",
@@ -267426,7 +267426,7 @@
     "card_ruby": "せんたけしのむげんこう じゃっきー / 「おれたちのゆめはおわらねぇ！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd17-002",
@@ -275686,7 +275686,7 @@
     "card_ruby": "あくま ふっし-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp18-042",
@@ -278508,7 +278508,7 @@
     "card_ruby": "あくまかみばろむ / ばろむほう",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex15-a025",
@@ -283665,7 +283665,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex15-a013",
@@ -287819,7 +287819,7 @@
     "card_ruby": "ほしき じぇいど-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp17-062",
@@ -288351,7 +288351,7 @@
     "card_ruby": "あくむ るどばっと-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp17-077",
@@ -289847,7 +289847,7 @@
     "card_ruby": "あくむ るどばっと-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmsd18-013",
@@ -292600,7 +292600,7 @@
     "card_ruby": "えなみ！うぇいぶMAX",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex14-035",
@@ -301752,7 +301752,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd15-be1",
@@ -303901,7 +303901,7 @@
     "card_ruby": "さいあいのだてん たきしーど",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex13-047",
@@ -311643,7 +311643,7 @@
     "card_ruby": "さいしゅうけっせんだ！おにまるぼーい / ちょうじげんおにしゅら・ほーる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd13-014",
@@ -315585,7 +315585,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex12-075",
@@ -318352,7 +318352,7 @@
     "card_ruby": "えなみ！うぇいぶMAX",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp14-027",
@@ -322950,7 +322950,7 @@
     "card_ruby": "ふくしゅうのばいす・かいざーＺ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex10-008",
@@ -323165,7 +323165,7 @@
     "card_ruby": "がつのしにがみ べる・へる・で・すかる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex10-014",
@@ -339739,7 +339739,7 @@
     "card_ruby": "こうそくのかげめりこみ・たまたま /ぐしゃっと・ふぃすと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex08-197",
@@ -341770,7 +341770,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex08-288",
@@ -346741,7 +346741,7 @@
     "card_ruby": "ときのほうおう みらだんてⅫ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp12-g02",
@@ -358631,7 +358631,7 @@
     "card_ruby": "せんりゃくのＤ・Ｈ あつと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd10-002",
@@ -362298,7 +362298,7 @@
     "card_ruby": "みらいようせいみくる / みらくる・ぶれいん",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex06-040",
@@ -362477,7 +362477,7 @@
     "card_ruby": "ふくしゅうのばいす・かいざーＺ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex06-045",
@@ -364113,7 +364113,7 @@
     "card_ruby": "きどうきばん こあ・きゃりばー/えれくとろ・しゃわー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp10-005",
@@ -365632,7 +365632,7 @@
     "card_ruby": "きじゅつさむらい まぎー / 「はんどのぱわーです」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp10-042",
@@ -374604,7 +374604,7 @@
     "card_ruby": "ぼうそう ぐろーる/かるど・こばーん",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp09-008",
@@ -380153,7 +380153,7 @@
     "card_ruby": "あくまかみばろむ / ばろむほう",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex04-036",
@@ -382207,7 +382207,7 @@
     "card_ruby": "あんこくのきしざがーん/「いっぽうてきにかつにきまっている」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex04-033",
@@ -387482,7 +387482,7 @@
     "card_ruby": "ぼういのちてん ばらぎあら / がいあのめざめ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd08-a-002",
@@ -392507,7 +392507,7 @@
     "card_ruby": "がつのしにがみ べる・へる・で・すかる",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex03-032",
@@ -393781,7 +393781,7 @@
     "card_ruby": "ばんさんのむさぼり どろめい",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp07-013",
@@ -397970,7 +397970,7 @@
     "card_ruby": "かいぎのころう みらーずほろう / 「なんじはぎめいなりや？」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd06-015",
@@ -398557,7 +398557,7 @@
     "card_ruby": "まはめ なとぅーら・とぷす / すとんぴんぐ・うぃーど",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmbd05-012",
@@ -399296,7 +399296,7 @@
     "card_ruby": "いかりのあかひげ ごせんとらす / めざめしこうきばのぶれいん",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmex02-078",
@@ -404086,7 +404086,7 @@
     "card_ruby": "ぼうそう ざくるま/「きんきゅうはっしんだ!!」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp06-049",
@@ -408073,7 +408073,7 @@
     "card_ruby": "ほしもんのせいれいあけるなる / すたーげいず・げーと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp05-003",
@@ -408122,7 +408122,7 @@
     "card_ruby": "きじゅつさむらいでぃーる / 「ほんじつのらっきーなんばー！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp05-004",
@@ -408593,7 +408593,7 @@
     "card_ruby": "ぼうそう ざばいく/ぶんぶん・ばーすと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp05-015",
@@ -409542,7 +409542,7 @@
     "card_ruby": "ぼうくん あーざらん/こざらんかくらんだいこんらん",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmrp05-038",
@@ -463468,7 +463468,7 @@
     "card_ruby": "せんりゃくのＤ・Ｈ あつと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx22b-119",
@@ -476904,7 +476904,7 @@
     "card_ruby": "われきばのせいれいHEIKE・XX",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx20-036",
@@ -485100,7 +485100,7 @@
     "card_ruby": "じひのせいれいりゅう いゔろーらん(DMR16まこと 1/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16s-002",
@@ -485221,7 +485221,7 @@
     "card_ruby": "きょうりゅうかいき じゅだいおう(DMR16まこと 4/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16s-SEC2D",
@@ -485564,7 +485564,7 @@
     "card_ruby": "さんじのあくまりゅう ざんじです(DMR16まこと 11/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16s-012",
@@ -486267,7 +486267,7 @@
     "card_ruby": "あんこくよろい でぃおですたー(DMR16まこと 26/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16s-027",
@@ -486411,7 +486411,7 @@
     "card_ruby": "きょう・りゅうは さそりすれいじ(DMR16まこと 30/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16s-031",
@@ -487800,7 +487800,7 @@
     "card_ruby": "あんこくのあくまりゅう ぜつぼうばっど(DMR16きょく 3/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16g-004",
@@ -488221,7 +488221,7 @@
     "card_ruby": "きょく・りゅうは へるぼろふ(DMR16きょく 10/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16g-011",
@@ -488257,7 +488257,7 @@
     "card_ruby": "さんじのあくまりゅう ざんじです(DMR16きょく 11/54)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16g-012",
@@ -490222,7 +490222,7 @@
     "card_ruby": "きょくまおうどの うぇるかむ・へる(DMR16きょく V1/V1)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmr16g-v01SEC",
@@ -494147,7 +494147,7 @@
     "card_ruby": "きょくむしゃかいざー 「ざんおに」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx18-006",
@@ -506691,7 +506691,7 @@
     "card_ruby": "ふくしゅうのばいす・かいざーＺ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx16-018",
@@ -539264,7 +539264,7 @@
     "card_ruby": "きょくむしゃかいざー 「ざんおに」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx11-003",
@@ -539907,7 +539907,7 @@
     "card_ruby": "さいあいのだてん たきしーど",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx11-027",
@@ -556932,7 +556932,7 @@
     "card_ruby": "われきばのせいれいHEIKE・XX",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx05-006",
@@ -569969,7 +569969,7 @@
     "card_ruby": "じくうのふうさつでぃあす Ζ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmc68-s02",
@@ -575689,7 +575689,7 @@
     "card_ruby": "じくうのふうさつでぃあす Ζ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm37-s01",
@@ -575787,7 +575787,7 @@
     "card_ruby": "じくうのふうさつでぃあす Ζ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm37-s03",
@@ -596003,7 +596003,7 @@
     "card_ruby": "あんこくどうしぶらっく・るしふぁー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmc55-003",
@@ -607331,7 +607331,7 @@
     "card_ruby": "せんぷうかぜまるねいちゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm31-055",
@@ -647035,7 +647035,7 @@
     "card_ruby": "きょうしゅうのちょう(あさると・ちゃんぴおん)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm19-040",
@@ -653007,7 +653007,7 @@
     "card_ruby": "かいりきのけしん(まいてぃ・とーてむ)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm18-087",
@@ -661312,7 +661312,7 @@
     "card_ruby": "しきがみぶう",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm15-s01",
@@ -677922,7 +677922,7 @@
     "card_ruby": "げきついだんちょうめっつあー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dm10-097",
@@ -714577,7 +714577,7 @@
     "card_ruby": "さいぜんせん XXばくふ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmd20-007",
@@ -715853,7 +715853,7 @@
     "card_ruby": "じくうのふうさつでぃあす Ζ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmd19-013",
@@ -716622,7 +716622,7 @@
     "card_ruby": "じくうのあくまりゅう でぃあぼろすZZ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmd19-002",
@@ -725446,7 +725446,7 @@
     "card_ruby": "ふくしゅうのばいす・かいざーＺ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmx10-008",
@@ -727771,7 +727771,7 @@
     "card_ruby": "われきばのせいれいHEIKE・XX",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmd06-011",
@@ -745990,7 +745990,7 @@
     "card_ruby": "あくませかいわるどばろむ(DMARTきょく01 2/5)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmartkiwami01-003",
@@ -746026,7 +746026,7 @@
     "card_ruby": "あくまかみどるばろむ(DMARTきょく01 3/5)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmartkiwami01-004",
@@ -746134,7 +746134,7 @@
     "card_ruby": "あくむかみばろむ・ないとめあ(DMARTきょく01 1/5)",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmart26-003",
@@ -748900,7 +748900,7 @@
     "card_ruby": "せんりつのまじょ ありす / かみにもとどくせんりつ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmart15-005",
@@ -748949,7 +748949,7 @@
     "card_ruby": "じせだいりゅうは ぐれんぐらっさ / 「ここはまかせて、おねえちゃん！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmart14-001",
@@ -749119,7 +749119,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmart14-005",
@@ -749453,7 +749453,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "dmart12-002",
@@ -756712,7 +756712,7 @@
     "card_ruby": "げきついだんちょうめっつあー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy16-sp3d11",
@@ -757674,7 +757674,7 @@
     "card_ruby": "げきついだんちょうめっつあー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy14-spd08",
@@ -764606,7 +764606,7 @@
     "card_ruby": "がりゅうTENSAY-G01&T02",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy24-056",
@@ -767479,7 +767479,7 @@
     "card_ruby": "おうえんようせいえーる / 「みんないっしょにおうえんしてね！」",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy23-009",
@@ -768222,7 +768222,7 @@
     "card_ruby": "しはいのせいれいぺるふぇくと / ぎゃらくしー・ちゃーじゃー",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy23-028",
@@ -771762,7 +771762,7 @@
     "card_ruby": "だんてひとかたちじぇにむーん / がつのだんすをみにおいで",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy23-120",
@@ -774368,7 +774368,7 @@
     "card_ruby": "ぼうはつひほうべんぞ / ほしりゅうのぼうはつ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy22-049",
@@ -779973,7 +779973,7 @@
     "card_ruby": "あくむ るどばっと-１",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy20-012",
@@ -787126,7 +787126,7 @@
     "card_ruby": "ぼうそう ざばいく/ぶんぶん・ばーすと",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy18-007",
@@ -788057,7 +788057,7 @@
     "card_ruby": "ぼうくんひょうい:まきしまむざあきらくん",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy18-032",
@@ -800942,7 +800942,7 @@
     "card_ruby": "しんじだいのまくあけ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy15-073",
@@ -809275,7 +809275,7 @@
     "card_ruby": "ふくしゅうのばいす・かいざーＺ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy12-046",
@@ -809956,7 +809956,7 @@
     "card_ruby": "せんぶてい じゃっきーBeat",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy12-065",
@@ -814419,7 +814419,7 @@
     "card_ruby": "ふくしゅうのばいす・かいざーＺ",
     "ruby_checked": true,
     "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-03T13:24:33+00:00"
+    "ruby_attempted_at": "2026-12-05T01:19:20+00:00"
   },
   {
     "id": "promoy10-015",

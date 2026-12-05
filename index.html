@@ -301,7 +301,7 @@ function deckNameTerms(c){
 function deckNameSearch(c){return deckNameTerms(c).join(' ')}
 function deckNameMatches(c,query){
  const q=norm(query);if(!q)return true;
- const exactTargets=aliasTargets(query);if(exactTargets.length&&matchesAliasTarget(c,exactTargets))return true;
+ const exactTargets=aliasTargets(query);if(exactTargets.length)return matchesAliasTarget(c,exactTargets)||readingTerms(c).some(v=>norm(v).startsWith(q));
  // Deck-picker search must match card names and explicitly registered nicknames only.
  // Do not use searchText(c) here: it also contains effects, race, civilization and card numbers,
  // which can make unrelated cards appear for a nickname such as ドルガン.
@@ -333,7 +333,7 @@ function image(c){
  let x=String(c.number||c.id||'').trim();return x?'https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x)+'.jpg':''
 }
 function img(c,cls=''){const fallback='https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(String(c.number||c.id||''))+'.jpg';return `<img class="${cls}" loading="lazy" src="${esc(image(c))}" data-fallback="${esc(fallback)}" onerror="if(this.dataset.fallback&&this.dataset.fallback!==this.src&&!this.dataset.fallbackTried){this.dataset.fallbackTried='1';this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">`}
-function filtered(){let q=norm(S.inventoryQ),f=S.filter,targets=aliasTargets(S.inventoryQ);return S.cards.filter(c=>{let st=searchText(c);if(q&&!((targets.length&&matchesAliasTarget(c,targets))||st.includes(q)))return false;if(f.civ&&!civ(c).includes(f.civ))return false;if(f.race&&!race(c).some(x=>norm(x).includes(norm(f.race))))return false;if(f.rare&&!rare(c).includes(f.rare))return false;if(f.cost!==''&&cost(c)!==Number(f.cost))return false;return true})}
+function filtered(){let q=norm(S.inventoryQ),f=S.filter,targets=aliasTargets(S.inventoryQ);return S.cards.filter(c=>{let st=searchText(c);let aliasRubyMatch=targets.length&&readingTerms(c).some(v=>norm(v).startsWith(q));if(q&&!((targets.length&&(matchesAliasTarget(c,targets)||aliasRubyMatch))||(!targets.length&&st.includes(q))))return false;if(f.civ&&!civ(c).includes(f.civ))return false;if(f.race&&!race(c).some(x=>norm(x).includes(norm(f.race))))return false;if(f.rare&&!rare(c).includes(f.rare))return false;if(f.cost!==''&&cost(c)!==Number(f.cost))return false;return true})}
 function cardHtml(c,versions=[]){let k=id(c),n=S.owned[k]||0;return `<div class="card" data-id="${esc(k)}" data-versions="${esc(versions.map(id).join('|'))}">${img(c)}<div class="info"><h3>${esc(cleanCardName(c))}</h3><span class="tag">${esc(num(c))}${versions.length>1?`　ほか${versions.length-1}版`:''}</span><div class="meta">${esc(civ(c).join(' / '))}　${esc(type(c).join(' / '))}<br>コスト ${esc(vals(c,'cost')[0]||'—')}　${esc(vals(c,'power')[0]||'')}</div></div><button class="fav" data-fav="${esc(k)}">${S.favs[k]?'★':'☆'}</button><div class="qty"><button data-minus="${esc(k)}">−</button><b>${n}</b><button data-plus="${esc(k)}">＋</button></div></div>`}
 // Remove set/collector information appended to a card title, e.g. (DM26RP2 47/77), before grouping printings.
 function cleanCardName(c){return String(name(c)||'').replace(/\s*[（(]\s*DM[A-Z0-9-]*\s+[^()（）]*\/[^()（）]*[）)]\s*$/i,'').trim()}

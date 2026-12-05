@@ -652,6 +652,42 @@ def fetch_wiki_reading(card_name):
     return ""
 
 
+
+def fetch_search_reading(card_name):
+    """検索エンジンのインデックスに残るDM Wiki見出しから、カード名と一致するルビだけを取得する。"""
+    query = f'site:dmwiki.net "{card_name}"'
+    url = "https://www.bing.com/search"
+    try:
+        response = requests.get(
+            url,
+            params={"format": "rss", "q": query},
+            headers={**HEADERS, "Accept": "application/rss+xml, application/xml"},
+            timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+        soup = BeautifulSoup(response.content, "xml")
+        for item in soup.find_all("item"):
+            title = clean_text(item.title.get_text(" ", strip=True)) if item.title else ""
+            description = clean_text(item.description.get_text(" ", strip=True)) if item.description else ""
+            source_text = " ".join((title, description))
+            # 検索結果内の「《カード名(ルビ)》」形式だけを対象にする。
+            for bracketed in re.findall(r"《([^《》]{1,120})》", source_text):
+                base = re.sub(r"[（(][ぁ-ゖァ-ヺー]+[）)]", "", bracketed)
+                if normalize_card_title(base) != normalize_card_title(card_name):
+                    continue
+                readings = re.findall(
+                    r"[一-龯々〆ヵヶ]+[”’」』】〕]*[（(]([ぁ-ゖァ-ヺー]+)[）)]",
+                    bracketed,
+                )
+                if readings:
+                    reading = "".join(readings)
+                    if re.fullmatch(r"[ぁ-ゖァ-ヺー]+", reading):
+                        print(f"検索インデックスでルビ確認: {card_name} -> {reading}", flush=True)
+                        return reading
+    except Exception as exc:
+        print(f"検索インデックス取得失敗: {card_name}: {exc}", flush=True)
+    return ""
+
 def ruby_attempt_is_recent(card, now=None):
     """Wiki等の確定読みは保持し、機械生成読みは定期的に再照合する。"""
     source = card.get("ruby_source", "")
@@ -1203,16 +1239,40 @@ def main():
                     found = sum(bool(v) for v in wiki_results.values())
                     print(f"読み取得: {index}/{len(futures)} / 成功{found}", flush=True)
 
+    # Wiki本体へのアクセスが拒否された場合、検索エンジンに残る記事見出しを
+    # 少数ずつ確認する。カード名の一致を厳密に検証できた読みだけ採用する。
+    search_results = {}
+    search_targets = [name for name in wiki_targets if not wiki_results.get(name)]
+    search_batch = int(os.environ.get("RUBY_SEARCH_BATCH", "30"))
+    search_targets = search_targets[:search_batch]
+    if search_targets:
+        print(f"検索インデックス照合対象: {len(search_targets)}種類", flush=True)
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = {executor.submit(fetch_search_reading, name): name for name in search_targets}
+            for index, future in enumerate(as_completed(futures), 1):
+                name = futures[future]
+                try:
+                    search_results[name] = future.result() or ""
+                except Exception as exc:
+                    print(f"検索インデックス照合エラー {name}: {exc}", flush=True)
+                    search_results[name] = ""
+                if index % 10 == 0 or index == len(futures):
+                    print(f"検索インデックス照合: {index}/{len(futures)} / 成功{sum(bool(v) for v in search_results.values())}", flush=True)
+
     attempted_at = now.isoformat(timespec="seconds")
     for card_name, group in groups.items():
         if card_name in wiki_results:
-            reading = wiki_results[card_name]
+            reading = wiki_results[card_name] or search_results.get(card_name, "")
             for card in group:
                 card["ruby_attempted_at"] = attempted_at
-                if reading:
+                if wiki_results[card_name]:
                     card["card_ruby"] = reading
                     card["ruby_checked"] = True
                     card["ruby_source"] = "dmwiki"
+                elif reading:
+                    card["card_ruby"] = reading
+                    card["ruby_checked"] = True
+                    card["ruby_source"] = "search_index"
                 else:
                     fallback = generate_fallback_reading(card_name)
                     card["card_ruby"] = fallback

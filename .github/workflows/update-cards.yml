@@ -24,6 +24,10 @@ on:
     paths:
       - "scraper.py"
       - "requirements.txt"
+      - "search-index.js"
+      - "index.html"
+      - "data/card_aliases.json"
+      - "tests/search-regression.js"
       - ".github/workflows/update-cards.yml"
 
 permissions:

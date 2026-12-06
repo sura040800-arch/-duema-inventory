@@ -445,6 +445,8 @@ function hasTag(c,t){
 function deckCards(){let z=currentZone();return Object.entries(z).map(([k,q])=>{let c=S.cards.find(x=>id(x)===k);return c?{c,q:Number(q)}:null}).filter(Boolean)}
 function add(k){let z=currentZone();let cur=Number(z[k]||0);if(zoneMax()!==Infinity&&zoneTotal()>=zoneMax())return;if(S.zone==='main'&&cur>=4)return;z[k]=cur+1;save();renderEditor()}
 function remove(k){let z=currentZone();if(!z[k])return;z[k]--;if(z[k]<=0)delete z[k];save();renderEditor()}
+let ignoreGestureClickUntil=0;
+
 function renderEditor(){
 const oldPicker=document.querySelector('.picker-grid');const oldBoard=document.querySelector('.board');const pickerTop=oldPicker?oldPicker.scrollTop:0;const pickerLeft=oldPicker?oldPicker.scrollLeft:0;const boardTop=oldBoard?oldBoard.scrollTop:0;const pageY=window.scrollY||0;
 let d=S.decks[S.deck],cards=deckCards();
@@ -467,7 +469,7 @@ $('decks').querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{S.zone=b.da
 $('decks').querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{d.format=b.dataset.format;save();renderEditor()});
 
 // Deck Maker gestures: picker card swipe up = add; deck card swipe down = remove one.
-let swipeStart=null,ignoreGestureClickUntil=0;
+let swipeStart=null;
 const picker=document.querySelector('.picker-grid');
 if(picker){
  picker.querySelectorAll('.pcard').forEach(card=>{

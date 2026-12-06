@@ -225,9 +225,10 @@ body.deck-mode .pcard img{width:100%!important;height:clamp(115px,19dvh,150px)!i
 <div class="overlay" id="detailOverlay"><div class="detail-sheet" id="detailContent"></div></div>
 <div class="overlay" id="versionsOverlay"><div class="sheet" id="versionsContent"></div></div>
 
+<script src="search-index.js"></script>
 <script>
 const S={
-cards:[],cardById:new Map(),printingGroups:[],owned:JSON.parse(localStorage.getItem('duema_owned_v3')||'{}'),
+cards:[],cardById:new Map(),printingGroups:[],inventorySearchIndex:null,owned:JSON.parse(localStorage.getItem('duema_owned_v3')||'{}'),
 favs:JSON.parse(localStorage.getItem('duema_favorites_v1')||'{}'),
 decks:JSON.parse(localStorage.getItem('duema_decks_v3')||'[]'),
 deck:null,zone:'main',q:'',inventoryQ:'',limit:72,sort:'cost',
@@ -341,7 +342,7 @@ function image(c){
  let x=String(c.number||c.id||'').trim();return x?'https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x)+'.jpg':''
 }
 function img(c,cls=''){const fallback='https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(String(c.number||c.id||''))+'.jpg';return `<img class="${cls}" loading="lazy" src="${esc(image(c))}" data-fallback="${esc(fallback)}" onerror="if(this.dataset.fallback&&this.dataset.fallback!==this.src&&!this.dataset.fallbackTried){this.dataset.fallbackTried='1';this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">`}
-function filtered(){let q=norm(S.inventoryQ),f=S.filter,targets=aliasTargets(S.inventoryQ);return S.cards.filter(c=>{if(q){let st=searchText(c);if(!((targets.length&&nicknameSearchMatches(c,q,targets))||(!targets.length&&st.includes(q))))return false;}if(f.civ&&!civ(c).includes(f.civ))return false;if(f.race&&!race(c).some(x=>norm(x).includes(norm(f.race))))return false;if(f.rare&&!rare(c).includes(f.rare))return false;if(f.cost!==''&&cost(c)!==Number(f.cost))return false;return true})}
+function filtered(){let q=norm(S.inventoryQ),f=S.filter,targets=aliasTargets(S.inventoryQ);let indexes=q&&S.inventorySearchIndex?S.inventorySearchIndex.candidates(q):null;let source=indexes?indexes.map(i=>S.cards[i]):S.cards;return source.filter(c=>{if(q){let st=searchText(c);if(!((targets.length&&nicknameSearchMatches(c,q,targets))||(!targets.length&&st.includes(q))))return false;}if(f.civ&&!civ(c).includes(f.civ))return false;if(f.race&&!race(c).some(x=>norm(x).includes(norm(f.race))))return false;if(f.rare&&!rare(c).includes(f.rare))return false;if(f.cost!==''&&cost(c)!==Number(f.cost))return false;return true})}
 function cardHtml(c,versions=[]){let k=id(c),n=S.owned[k]||0;return `<div class="card" data-id="${esc(k)}" data-versions="${esc(versions.map(id).join('|'))}">${img(c)}<div class="info"><h3>${esc(cleanCardName(c))}</h3><span class="tag">${esc(num(c))}${versions.length>1?`　ほか${versions.length-1}版`:''}</span><div class="meta">${esc(civ(c).join(' / '))}　${esc(type(c).join(' / '))}<br>コスト ${esc(vals(c,'cost')[0]||'—')}　${esc(vals(c,'power')[0]||'')}</div></div><button class="fav" data-fav="${esc(k)}">${S.favs[k]?'★':'☆'}</button><div class="qty"><button data-minus="${esc(k)}">−</button><b>${n}</b><button data-plus="${esc(k)}">＋</button></div></div>`}
 // Remove set/collector information appended to a card title, e.g. (DM26RP2 47/77), before grouping printings.
 function cleanCardName(c){return String(name(c)||'').replace(/\s*[（(]\s*DM[A-Z0-9-]*\s+[^()（）]*\/[^()（）]*[）)]\s*$/i,'').trim()}
@@ -574,7 +575,7 @@ $('applyFilter').onclick=()=>{S.filter={civ:$('fCiv').value,race:$('fRace').valu
 $('invTab').onclick=()=>switchTab('inv');$('favTab').onclick=()=>switchTab('fav');$('deckTab').onclick=()=>switchTab('deck');
 document.body.addEventListener('click',e=>{let row=e.target.closest('.card[data-versions]');if(row&&!e.target.closest('button')){showVersions(row.dataset.versions);return}let p=e.target.dataset.plus,m=e.target.dataset.minus,f=e.target.dataset.fav;if(p){S.owned[p]=(S.owned[p]||0)+1;save();renderInventory()}if(m){S.owned[m]=Math.max(0,(S.owned[m]||0)-1);save();renderInventory()}if(f){S.favs[f]=!S.favs[f];if(!S.favs[f])delete S.favs[f];save();renderInventory()}});
 async function load(){
-try{let r=await fetch('data/cards.json');let j=await r.json();S.cards=Array.isArray(j)?j:(j.cards||j.data||[]);S.cardById=new Map(S.cards.map(c=>[id(c),c]));S.printingGroups=groupPrintings(S.cards);$('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を表示（先頭150枚）`;populateFilters();renderInventory()}catch(e){$('invStatus').textContent='カードデータの読み込みに失敗しました。';console.error(e)}
+try{let r=await fetch('data/cards.json');let j=await r.json();S.cards=Array.isArray(j)?j:(j.cards||j.data||[]);S.cardById=new Map(S.cards.map(c=>[id(c),c]));S.printingGroups=groupPrintings(S.cards);S.inventorySearchIndex=window.DuemaSearchIndex?new window.DuemaSearchIndex(S.cards,searchText):null;$('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を表示（先頭150枚）`;populateFilters();renderInventory()}catch(e){$('invStatus').textContent='カードデータの読み込みに失敗しました。';console.error(e)}
 }
 load();
 </script>

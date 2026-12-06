@@ -65,6 +65,9 @@ jobs:
           tesseract --list-langs
           python ruby_ocr_test.py
 
+      - name: Verify full-card search index and nickname aliases
+        run: node tests/search-regression.js
+
       - name: Scrape official card list
         env:
           PYTHONUNBUFFERED: "1"

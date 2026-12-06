@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+// Keep this workflow fast and independent from the Python/Playwright scraper job.
 const fs = require('node:fs');
 const vm = require('node:vm');
 const cards = JSON.parse(fs.readFileSync('data/cards.json', 'utf8'));

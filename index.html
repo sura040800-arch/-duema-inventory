@@ -267,75 +267,8 @@ const costCache=new WeakMap();
 function cost(c){let v=costCache.get(c);if(v!==undefined)return v;let n=parseInt(vals(c,'cost')[0],10);v=Number.isFinite(n)?n:999;costCache.set(c,v);return v}
 const effectTextCache=new WeakMap();
 function text(c){let v=effectTextCache.get(c);if(v!==undefined)return v;let ks=['specialAbility','special_ability','specialAbilities','abilities','ability','card_text','text','effect','effects'];let a=[];faces(c).forEach(f=>ks.forEach(k=>{let x=f?.[k];if(Array.isArray(x))a.push(x.join(' '));else if(x)a.push(String(x))}));v=a.join(' ');effectTextCache.set(c,v);return v}
-const aliases=window.DM_ALIASES || {};
-// Exact nickname queries take precedence over ordinary substring matches, preventing aliases such as ビクトリー／ドルガン from returning unrelated printed names.
-function aliasTargets(query){const q=norm(query);return Object.entries(aliases).filter(([,as])=>as.some(a=>norm(a)===q)).map(([canonical])=>norm(canonical))}
-function matchesAliasTarget(c,targets){if(!targets.length)return false;const names=[cleanCardName(c),c.cardName,c.card_name,c._name,c.title,c.displayName,c.display_name,...faces(c).flatMap(f=>[f?.name,f?.cardName,f?.card_name,f?.title])].filter(v=>typeof v==='string').map(norm);return targets.some(t=>names.some(n=>n===t||n.includes(t)))}
-function nicknameSearchMatches(c,q,targets=[]){if(!q)return false;if(targets.length)return matchesAliasTarget(c,targets);const names=[cleanCardName(c),c.cardName,c.card_name,c._name,c.title,c.displayName,c.display_name,...faces(c).flatMap(f=>[f?.name,f?.cardName,f?.card_name,f?.title])].filter(v=>typeof v==='string').map(norm);return names.some(n=>n.includes(q))||readingTerms(c).some(v=>norm(v).includes(q))}
-function norm(s){return String(s||'').toLowerCase().normalize('NFKC').replace(/[\s　・･\-‐‑–—ー_「」『』【】〔〕（）()\[\]“”‘’"'’]/g,'').replace(/[ぁ-ゖ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+96))}
-// 公式カード詳細から取得した読み・ルビを、検索箇所を問わず共通利用する。
-const readingTermsCache=new WeakMap();
-function readingTerms(c){let cached=readingTermsCache.get(c);if(cached!==undefined)return cached;const keys=['card_ruby','cardRuby','ruby','reading','yomi','furigana','kana','kana_name','kanaName','読み','読み仮名','ルビ'];const own=keys.flatMap(k=>vals(c,k).flatMap(split));const nested=faces(c).flatMap(f=>keys.flatMap(k=>vals(f,k).flatMap(split)));cached=[...new Set([...own,...nested].filter(Boolean))];readingTermsCache.set(c,cached);return cached}
-const searchTextCache=new WeakMap();
-function searchText(c){
- let cached=searchTextCache.get(c);if(cached!==undefined)return cached;
- // Search across printed names, official ruby/reading fields and face/nested names; retain metadata/effect search.
- const nameParts=[name(c),c.cardName,c.card_name,c.title,c.displayName,c.display_name,...readingTerms(c)];
- for(const f of faces(c))nameParts.push(f?.name,f?.cardName,f?.card_name,f?.title,f?.displayName,f?.display_name);
- const names=nameParts.filter(v=>typeof v==='string'&&v.trim());
- const a=[...names,num(c),...civ(c),...race(c),...rare(c),...type(c),text(c)];
- // Attach registered nicknames only to their matching canonical card, never to a
- // different card whose name happens to contain the nickname.
- const allNames=names.map(norm);
- Object.entries(aliases).forEach(([canonical,as])=>{const cn=norm(canonical);if(allNames.some(n=>n===cn||n.includes(cn)))a.push(...as)});
- cached=norm(a.join(' '));searchTextCache.set(c,cached);return cached
-}
-// デッキメーカーのカード名検索は、種族・効果・カード番号ではなくカード名だけを対象にする。既知の通称は検索語としてのみ補助する。
-const deckNameCache=new WeakMap();
-const normalizedCardNameCache=new WeakMap();
-function normalizedCardName(c){let v=normalizedCardNameCache.get(c);if(v!==undefined)return v;v=norm(name(c));normalizedCardNameCache.set(c,v);return v}
-function deckNameTerms(c){
- let cached=deckNameCache.get(c);if(cached)return cached;
- const n=normalizedCardName(c),terms=[n,...readingTerms(c).map(norm)];
- for(const [canonical,as] of Object.entries(aliases)){
-  const cn=norm(canonical),nas=as.map(norm);
-  // Only attach nicknames to the canonical card itself. A different card whose
-  // printed name merely contains a nickname (e.g. バクアドルガン) must not
-  // inherit the alias for 龍装チュリス.
-  const isCanonical=n.includes(cn);
-  if(isCanonical)terms.push(cn,...nas);
- }
- cached=[...new Set(terms.filter(Boolean))];deckNameCache.set(c,cached);return cached;
-}
-function deckNameSearch(c){return deckNameTerms(c).join(' ')}
-function deckNameMatches(c,query){
- const q=norm(query);if(!q)return true;
- const exactTargets=aliasTargets(query);if(exactTargets.length)return matchesAliasTarget(c,exactTargets);
- // Deck-picker search must match card names and explicitly registered nicknames only.
- // Do not use searchText(c) here: it also contains effects, race, civilization and card numbers,
- // which can make unrelated cards appear for a nickname such as ドルガン.
- const cardName=normalizedCardName(c);
- // First match the printed name and cached card-specific nickname terms.
- if(deckNameTerms(c).some(term=>term===q||term.includes(q)))return true;
- // Expand a nickname into its official card name before searching the data.
- // Keep this check independent of card-side alias detection: the official name may
- // be stored with a set suffix, punctuation, or alternate face metadata.
- for(const [canonical,nicknames] of Object.entries(aliases)){
-   const cn=norm(canonical);
-   const aliasMatch=nicknames.some(alias=>{
-     const a=norm(alias);
-     return q===a || (q.length>=3 && (a.includes(q)||q.includes(a)));
-   });
-   if(!aliasMatch)continue;
-   const candidateNames=[name(c),c.cardName,c.card_name,c._name,c.title,c.displayName,c.display_name];
-   const allNames=norm(candidateNames.filter(v=>typeof v==='string').join(' '));
-   if(allNames.includes(cn))return true;
-   // Some data records nest the printed name under a face/card object.
-   const nested=faces(c).map(f=>norm(f?.name||f?.cardName||f?.card_name||f?.title||'')).join(' ');
-   if(nested.includes(cn))return true;
- }
- return false;
-}
+const DM_SEARCH=window.createDMSearch({faces,vals,name,num,civ,race,rare,type,text,cleanCardName});
+const {aliases,aliasTargets,matchesAliasTarget,nicknameSearchMatches,norm,readingTerms,searchText,deckNameTerms,deckNameSearch,deckNameMatches}=DM_SEARCH;
 function image(c){
  const candidates=[c.image,c.imageUrl,c.image_url,c.cardImage,c.card_image,c.img,c.thumbnail,c.thumbnailUrl,c.thumbnail_url,...faces(c).flatMap(f=>[f?.image,f?.imageUrl,f?.image_url,f?.cardImage,f?.card_image,f?.img,f?.thumbnail,f?.thumbnailUrl,f?.thumbnail_url])];
  for(const raw of candidates){let u=String(raw||'').trim();if(!u)continue;if(/^https?:\/\//i.test(u))return u;if(u.startsWith('//'))return 'https:'+u;if(u.startsWith('/'))return 'https://dm.takaratomy.co.jp'+u;if(u.startsWith('wp-content/'))return 'https://dm.takaratomy.co.jp/'+u}

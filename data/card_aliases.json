@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "description": "カード名の通称・略称辞書。未確認の旧登録は出典状態を明記し、確定情報と区別する。",
+  "entries": [
+    {
+      "canonical_name": "“龍装”チュリス",
+      "aliases": [
+        "龍装チュリス",
+        "ドルガン",
+        "ドル",
+        "ドルガンチュリス",
+        "どるがんちゅりす",
+        "DORUGANCHURISU"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "蒼き団長 ドギラゴン剣",
+      "aliases": [
+        "ドギ剣",
+        "バスター",
+        "ドギラゴンバスター",
+        "どぎらごんばすたー"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "勝利宣言 鬼丸「覇」",
+      "aliases": [
+        "ビクトリー",
+        "ビクトリーオニマル",
+        "鬼丸覇",
+        "鬼丸ヘッド"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "天災デドダム",
+      "aliases": [
+        "デドダム"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "流星のガイアッシュ・カイザー",
+      "aliases": [
+        "ガイアッシュ"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "飛翔龍 5000VT",
+      "aliases": [
+        "5000vt",
+        "5000ＶＴ"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "アーテル・ゴルギーニ",
+      "aliases": [
+        "アーテル"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "邪幽 ジャガイスト",
+      "aliases": [
+        "ジャガイスト"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+name: デュエマ検索回帰テスト
+
+on:
+  push:
+    paths:
+      - "data/cards.json"
+      - "data/card_aliases.json"
+      - "search-index.js"
+      - "index.html"
+      - "tests/search-regression.js"
+      - ".github/workflows/search-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify full-card search index and nickname aliases
+        run: node tests/search-regression.js

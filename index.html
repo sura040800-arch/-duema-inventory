@@ -564,7 +564,7 @@ $('applyFilter').onclick=()=>{S.filter={civ:$('fCiv').value,race:$('fRace').valu
 $('invTab').onclick=()=>switchTab('inv');$('favTab').onclick=()=>switchTab('fav');$('deckTab').onclick=()=>switchTab('deck');
 document.body.addEventListener('click',e=>{let row=e.target.closest('.card[data-versions]');if(row&&!e.target.closest('button')){showVersions(row.dataset.versions);return}let p=e.target.dataset.plus,m=e.target.dataset.minus,f=e.target.dataset.fav;if(p){S.owned[p]=(S.owned[p]||0)+1;save();renderInventory()}if(m){S.owned[m]=Math.max(0,(S.owned[m]||0)-1);save();renderInventory()}if(f){S.favs[f]=!S.favs[f];if(!S.favs[f])delete S.favs[f];save();renderInventory()}});
 async function load(){
-try{let r=await fetch('data/cards.json?'+Date.now(),{cache:'no-store'});let j=await r.json();S.cards=Array.isArray(j)?j:(j.cards||j.data||[]);$('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を表示（先頭150枚）`;populateFilters();renderInventory()}catch(e){$('invStatus').textContent='カードデータの読み込みに失敗しました。';console.error(e)}
+try{let r=await fetch('data/cards.json');let j=await r.json();S.cards=Array.isArray(j)?j:(j.cards||j.data||[]);$('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を表示（先頭150枚）`;populateFilters();renderInventory()}catch(e){$('invStatus').textContent='カードデータの読み込みに失敗しました。';console.error(e)}
 }
 load();
 </script>

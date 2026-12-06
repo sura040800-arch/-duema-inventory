@@ -309,7 +309,7 @@ function deckNameTerms(c){
 function deckNameSearch(c){return deckNameTerms(c).join(' ')}
 function deckNameMatches(c,query){
  const q=norm(query);if(!q)return true;
- const exactTargets=aliasTargets(query);if(exactTargets.length)return nicknameSearchMatches(c,q,exactTargets)||deckNameTerms(c).some(term=>term.includes(q));
+ const exactTargets=aliasTargets(query);if(exactTargets.length)return matchesAliasTarget(c,exactTargets);
  // Deck-picker search must match card names and explicitly registered nicknames only.
  // Do not use searchText(c) here: it also contains effects, race, civilization and card numbers,
  // which can make unrelated cards appear for a nickname such as ドルガン.

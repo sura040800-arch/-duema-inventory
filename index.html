@@ -225,6 +225,7 @@ body.deck-mode .pcard img{width:100%!important;height:clamp(115px,19dvh,150px)!i
 <div class="overlay" id="detailOverlay"><div class="detail-sheet" id="detailContent"></div></div>
 <div class="overlay" id="versionsOverlay"><div class="sheet" id="versionsContent"></div></div>
 
+<script src="data/aliases.js"></script>
 <script>
 const S={
 cards:[],cardById:new Map(),printingGroups:[],owned:JSON.parse(localStorage.getItem('duema_owned_v3')||'{}'),
@@ -266,7 +267,7 @@ const costCache=new WeakMap();
 function cost(c){let v=costCache.get(c);if(v!==undefined)return v;let n=parseInt(vals(c,'cost')[0],10);v=Number.isFinite(n)?n:999;costCache.set(c,v);return v}
 const effectTextCache=new WeakMap();
 function text(c){let v=effectTextCache.get(c);if(v!==undefined)return v;let ks=['specialAbility','special_ability','specialAbilities','abilities','ability','card_text','text','effect','effects'];let a=[];faces(c).forEach(f=>ks.forEach(k=>{let x=f?.[k];if(Array.isArray(x))a.push(x.join(' '));else if(x)a.push(String(x))}));v=a.join(' ');effectTextCache.set(c,v);return v}
-const aliases={'“龍装”チュリス':['龍装チュリス','ドルガン','ドル','ドルガンチュリス','どるがんちゅりす','DORUGANCHURISU'],'蒼き団長 ドギラゴン剣':['ドギ剣','バスター','ドギラゴンバスター','どぎらごんばすたー'],'勝利宣言 鬼丸「覇」':['ビクトリー','ビクトリーオニマル','鬼丸覇','鬼丸ヘッド'],'天災デドダム':['デドダム'],'流星のガイアッシュ・カイザー':['ガイアッシュ'],'飛翔龍 5000VT':['5000vt','5000ＶＴ'],'アーテル・ゴルギーニ':['アーテル'],'邪幽 ジャガイスト':['ジャガイスト']};
+const aliases=window.DM_ALIASES || {};
 // Exact nickname queries take precedence over ordinary substring matches, preventing aliases such as ビクトリー／ドルガン from returning unrelated printed names.
 function aliasTargets(query){const q=norm(query);return Object.entries(aliases).filter(([,as])=>as.some(a=>norm(a)===q)).map(([canonical])=>norm(canonical))}
 function matchesAliasTarget(c,targets){if(!targets.length)return false;const names=[cleanCardName(c),c.cardName,c.card_name,c._name,c.title,c.displayName,c.display_name,...faces(c).flatMap(f=>[f?.name,f?.cardName,f?.card_name,f?.title])].filter(v=>typeof v==='string').map(norm);return targets.some(t=>names.some(n=>n===t||n.includes(t)))}

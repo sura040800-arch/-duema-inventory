@@ -20,12 +20,6 @@ on:
   schedule:
     - cron: "30 18 * * *"
 
-  push:
-    paths:
-      - "scraper.py"
-      - "requirements.txt"
-      - ".github/workflows/update-cards.yml"
-
 permissions:
   contents: write
 
@@ -68,9 +62,9 @@ jobs:
       - name: Scrape official card list
         env:
           PYTHONUNBUFFERED: "1"
-          RUBY_ONLY: ${{ (github.event_name == 'push' || github.event.inputs.mode == 'ruby_only') && '1' || '0' }}
-          RUBY_FORCE_RETRY: ${{ (github.event_name == 'push' || github.event.inputs.force_ruby_retry == 'true') && '1' || '0' }}
-          RUBY_RETRY_BATCH: ${{ (github.event_name == 'push' || github.event.inputs.mode == 'ruby_only') && '500' || '100' }}
+          RUBY_ONLY: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'ruby_only') && '1' || '0' }}
+          RUBY_FORCE_RETRY: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.force_ruby_retry == 'true') && '1' || '0' }}
+          RUBY_RETRY_BATCH: "100"
         run: python scraper.py
 
       - name: Commit if changed
@@ -79,8 +73,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git fetch origin main
-          git reset --soft origin/main
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --soft "origin/${GITHUB_REF_NAME}"
 
           git add data/cards.json
           git add data/card_ids.json
@@ -93,6 +87,6 @@ jobs:
 
             git commit -m "自動更新: 公式カードID"
 
-            git push origin main
+            git push origin "HEAD:${GITHUB_REF_NAME}"
 
           fi

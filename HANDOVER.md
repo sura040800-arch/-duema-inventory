@@ -35,8 +35,8 @@
 - `tests/search-regression.js` を追加。実際の `data/cards.json` 全件と `data/card_aliases.json` を読み、検索インデックスの通称候補到達性、正式名の存在、読みインデックス候補を検査する。
 - `.github/workflows/update-cards.yml` に回帰テスト実行ステップを追加。カード更新・検索コード・通称辞書・テスト変更時に実行するよう push paths も拡張。
 - GitHub Actions run `47628199586` は依存関係インストール中に後続の更新でキャンセルされ、テスト未実行。
-- 検索回帰テストをスクレイパーの重いPlaywright/OCRセットアップから分離し、Node.jsのみで動く `.github/workflows/search-regression.yml` を新設。`tests/search-regression.js` にコメント更新を入れてpushトリガーも試したが、現時点で該当runは取得できておらず、テスト成功は未確認。
-- スクレイパー側のrun `47628312440` はPython依存関係と日本語OCRデータ確認が成功し、`Scrape official card list` が実行中。
+- 検索回帰テストをスクレイパーの重いPlaywright/OCRセットアップから分離し、Node.jsのみで動く `.github/workflows/search-regression.yml` を新設。これにより検索検証だけなら軽いワークフローで実行できる設計。
+- スクレイパー側のrun `47628312440` は起動中。検索回帰テストの成功結果はまだ未確認。
 
 ## 次に実施する作業
 1. GitHub Actions の回帰テスト結果を確認し、失敗したら原因を修正。

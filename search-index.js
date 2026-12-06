@@ -1,25 +1,30 @@
 /* Lightweight inverted index for inventory search.
-   Three-character grams narrow ordinary searches to matching cards before
-   the existing exact substring and filter checks run. */
+   Three-character grams narrow ordinary searches before exact matching. */
 (function(){
   'use strict';
   class DuemaSearchIndex {
-    constructor(cards, textForCard) {
-      this.cards = cards;
-      this.postings = new Map();
-      for (let i = 0; i < cards.length; i++) {
-        const text = String(textForCard(cards[i]) || '');
-        const grams = new Set();
-        const chars = Array.from(text);
-        for (let j = 0; j <= chars.length - 3; j++) {
-          grams.add(chars[j] + chars[j + 1] + chars[j + 2]);
+    constructor() { this.postings = new Map(); }
+    static async build(cards, textForCard, onProgress) {
+      const index = new DuemaSearchIndex();
+      const chunkSize = 300;
+      for (let start = 0; start < cards.length; start += chunkSize) {
+        const end = Math.min(start + chunkSize, cards.length);
+        for (let i = start; i < end; i++) {
+          const chars = Array.from(String(textForCard(cards[i]) || ''));
+          const grams = new Set();
+          for (let j = 0; j <= chars.length - 3; j++) {
+            grams.add(chars[j] + chars[j + 1] + chars[j + 2]);
+          }
+          for (const gram of grams) {
+            let list = index.postings.get(gram);
+            if (!list) index.postings.set(gram, list = []);
+            list.push(i);
+          }
         }
-        for (const gram of grams) {
-          let list = this.postings.get(gram);
-          if (!list) this.postings.set(gram, list = []);
-          list.push(i);
-        }
+        if (onProgress) onProgress(end, cards.length);
+        if (end < cards.length) await new Promise(resolve => setTimeout(resolve, 0));
       }
+      return index;
     }
     candidates(query) {
       const chars = Array.from(String(query || ''));

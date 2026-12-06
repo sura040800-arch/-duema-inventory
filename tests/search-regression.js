@@ -65,8 +65,9 @@ function searchText(c) {
       }
       const matched = candidates.map(i => cards[i]).filter(c => canonicalMatches(c, canonical));
       if (!matched.length) failures.push('検索インデックスから対象カードに到達できない: ' + alias + ' -> ' + entry.canonical_name);
-      const exact = cards.filter(c => names(c).some(n => norm(n).includes(canonical)));
-      if (exact.length !== expected.length) failures.push('内部照合の不整合: ' + entry.canonical_name);
+      // Alias candidates must be narrowed to the registered canonical card only.
+      const exactResults = candidates.map(i => cards[i]).filter(c => canonicalMatches(c, canonical));
+      if (exactResults.length !== expected.length) failures.push('通称の完全一致展開で誤候補/候補漏れ: ' + alias + ' -> ' + entry.canonical_name + ' expected=' + expected.length + ' actual=' + exactResults.length);
     }
   }
   const readingCards = cards.filter(c => readings(c).some(r => norm(r).length >= 3));

@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-06T00:57:36+00:00",
+  "updated_at": "2026-12-06T11:46:02+00:00",
   "total_eligible_name_count": 1063,
   "completed_name_count": null,
   "remaining_name_count": null,
-  "batch_name_count": 0,
+  "batch_name_count": 562,
   "official_confirmed_name_count": 0,
   "wiki_confirmed_name_count": 0,
-  "fallback_name_count": 0,
+  "fallback_name_count": 562,
   "not_found_name_count": 0,
-  "affected_card_count": 0,
+  "affected_card_count": 1065,
   "cursor": {
     "last_name": "～黒馬の騎兵長～",
     "complete": true,

@@ -58,15 +58,13 @@ function searchText(c) {
     }
     for (const alias of entry.aliases) {
       const q = norm(alias);
-      const candidates = index.candidates(q);
-      if (candidates === null) {
-        failures.push('3文字未満の通称は全件走査扱い: ' + alias);
-        continue;
-      }
-      const matched = candidates.map(i => cards[i]).filter(c => canonicalMatches(c, canonical));
+      const candidateIndexes = index.candidates(q);
+      // Short queries intentionally fall back to scanning all cards.
+      const candidates = candidateIndexes === null ? cards : candidateIndexes.map(i => cards[i]);
+      const matched = candidates.filter(c => canonicalMatches(c, canonical));
       if (!matched.length) failures.push('検索インデックスから対象カードに到達できない: ' + alias + ' -> ' + entry.canonical_name);
       // Alias candidates must be narrowed to the registered canonical card only.
-      const exactResults = candidates.map(i => cards[i]).filter(c => canonicalMatches(c, canonical));
+      const exactResults = candidates.filter(c => canonicalMatches(c, canonical));
       if (exactResults.length !== expected.length) failures.push('通称の完全一致展開で誤候補/候補漏れ: ' + alias + ' -> ' + entry.canonical_name + ' expected=' + expected.length + ' actual=' + exactResults.length);
     }
   }

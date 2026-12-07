@@ -17,16 +17,319 @@
       "verified_at": null
     },
     {
-      "canonical_name": "蒼き団長 ドギラゴン剣",
+      "canonical_name": "CRYMAX ジャオウガ",
       "aliases": [
-        "ドギ剣",
-        "バスター",
-        "ドギラゴンバスター",
-        "どぎらごんばすたー"
+        "マグナマイザー"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "Dの妖艶 マッド・デッド・ウッド",
+      "aliases": [
+        "MDW"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "U・S・A・BRELLA",
+      "aliases": [
+        "傘兎"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "アーテル・ゴルギーニ",
+      "aliases": [
+        "アーテル"
       ],
       "source": "legacy in-app alias list (source not recorded)",
       "confidence": "unverified-legacy",
       "verified_at": null
+    },
+    {
+      "canonical_name": "アカシック・パラレル",
+      "aliases": [
+        "メタモン"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ウェディング・ゲート",
+      "aliases": [
+        "祝門"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "カンゴク入道",
+      "aliases": [
+        "赤いベガス"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "キャベッジ・セッションズ／ソイルピンプ・キャベッジ",
+      "aliases": [
+        "キャベツ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ゲオルグ・バーボシュタイン／ゴースト・タッチ",
+      "aliases": [
+        "ゲボちゃん"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "コッコ・武・ルピア",
+      "aliases": [
+        "たけし"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "シークレット・クロックタワー",
+      "aliases": [
+        "時計塔"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ジョリー・ザ・ジョニー",
+      "aliases": [
+        "無色ジョリー",
+        "ジョジョ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "とこしえの超人",
+      "aliases": [
+        "とっとこしえ太郎"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ドンドン火噴くナウ",
+      "aliases": [
+        "ドンドンデドダむナウ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ドンドン吸い込むナウ",
+      "aliases": [
+        "ドドスコ",
+        "ドスコイ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ハンプティ・ルピア",
+      "aliases": [
+        "紳士"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ピクシー・ライフ",
+      "aliases": [
+        "ピラフ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ペテンズ・ゲート",
+      "aliases": [
+        "偽門"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ヘブンズ・ゲート",
+      "aliases": [
+        "天門"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "マリゴルドIII",
+      "aliases": [
+        "あいみょん"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "ワ・タンポーポ・タンク",
+      "aliases": [
+        "綿毛"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "一王二命三眼槍",
+      "aliases": [
+        "ひふみん"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "鎧亜の咆哮キリュー・ジルヴェス",
+      "aliases": [
+        "キュウリ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "鬼ヶ覇覇覇 ジャオウガ",
+      "aliases": [
+        "ガハハジャオウガ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "極真龍魂 オール・オーバー・ザ・ワールド",
+      "aliases": [
+        "オオザワ",
+        "AOTW"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "極魔王殿 ウェルカム・ヘル",
+      "aliases": [
+        "実家",
+        "ヘルボロフの実家"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "月と破壊と魔王と天使",
+      "aliases": [
+        "ととと",
+        "月破魔天"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "幻緑の双月",
+      "aliases": [
+        "オコジョ",
+        "フェレット"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "五番龍 レイクポーチャー ParZero",
+      "aliases": [
+        "池ポチャ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "黒神龍エンド・オブ・ザ・ワールド",
+      "aliases": [
+        "エザワ",
+        "江沢"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "次元の嵐 スコーラー",
+      "aliases": [
+        "青いボルバル"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "邪幽 ジャガイスト",
+      "aliases": [
+        "ジャガイスト"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "勝利のガイアール・カイザー",
+      "aliases": [
+        "勝ガ",
+        "生姜"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "勝利のリュウセイ・カイザー",
+      "aliases": [
+        "昇竜",
+        "醤油"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
     },
     {
       "canonical_name": "勝利宣言 鬼丸「覇」",
@@ -41,6 +344,112 @@
       "verified_at": null
     },
     {
+      "canonical_name": "蝕王の晩餐",
+      "aliases": [
+        "黒いヒラメキ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "深淵の三咆哮 バウワウジャ",
+      "aliases": [
+        "怖い犬"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "真気楼と誠偽感の決断",
+      "aliases": [
+        "ペテン師"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "水晶の王 ゴスペル",
+      "aliases": [
+        "殴るカリヤドネ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "晴舞龍 ズンドコ・モモキング",
+      "aliases": [
+        "ドコモ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "聖皇エール・ソニアス",
+      "aliases": [
+        "土偶"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "全能ゼンノー",
+      "aliases": [
+        "ルールブック"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "蒼き団長 ドギラゴン剣",
+      "aliases": [
+        "ドギ剣",
+        "バスター",
+        "ドギラゴンバスター",
+        "どぎらごんばすたー"
+      ],
+      "source": "legacy in-app alias list (source not recorded)",
+      "confidence": "unverified-legacy",
+      "verified_at": null
+    },
+    {
+      "canonical_name": "大集合！アカネ＆アサギ＆コハク",
+      "aliases": [
+        "アアアア",
+        "アアコ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "知識と流転と時空の決断",
+      "aliases": [
+        "パフェ水",
+        "水決断",
+        "青決断",
+        "完全水"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "追憶人形ラビリピト",
+      "aliases": [
+        "ウサギ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
       "canonical_name": "天災デドダム",
       "aliases": [
         "デドダム"
@@ -50,13 +459,24 @@
       "verified_at": null
     },
     {
-      "canonical_name": "流星のガイアッシュ・カイザー",
+      "canonical_name": "天頂と停滞と水晶の決断",
       "aliases": [
-        "ガイアッシュ"
+        "レアカード"
       ],
-      "source": "legacy in-app alias list (source not recorded)",
-      "confidence": "unverified-legacy",
-      "verified_at": null
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "電脳聖者タージマル",
+      "aliases": [
+        "田島",
+        "田島さん",
+        "タージマハル"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
     },
     {
       "canonical_name": "飛翔龍 5000VT",
@@ -69,22 +489,77 @@
       "verified_at": null
     },
     {
-      "canonical_name": "アーテル・ゴルギーニ",
+      "canonical_name": "百発人形マグナム",
       "aliases": [
-        "アーテル"
+        "黒マグナム"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "百万超邪 クロスファイア",
+      "aliases": [
+        "Xf"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "不滅の精霊パーフェクト・ギャラクシー",
+      "aliases": [
+        "PG"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "流星のガイアッシュ・カイザー",
+      "aliases": [
+        "ガイアッシュ"
       ],
       "source": "legacy in-app alias list (source not recorded)",
       "confidence": "unverified-legacy",
       "verified_at": null
     },
     {
-      "canonical_name": "邪幽 ジャガイスト",
+      "canonical_name": "龍装艦 スペルエビート",
       "aliases": [
-        "ジャガイスト"
+        "シュリンプ",
+        "海老"
       ],
-      "source": "legacy in-app alias list (source not recorded)",
-      "confidence": "unverified-legacy",
-      "verified_at": null
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "緑神龍ディルガベジーダ",
+      "aliases": [
+        "ベジータ"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "卍 デ・スザーク 卍",
+      "aliases": [
+        "朱雀"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
+    },
+    {
+      "canonical_name": "煌龍 サッヴァーク",
+      "aliases": [
+        "鯖"
+      ],
+      "source": "https://dmwiki.net/俗称一覧",
+      "confidence": "community-documented",
+      "verified_at": "2026-12-07"
     }
   ]
 }

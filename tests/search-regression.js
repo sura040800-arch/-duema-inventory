@@ -243,15 +243,23 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
   );
   const imageProbeResults = await Promise.all(imageProbeSamples.map(async card => {
     const cardId = String(card.number || card.id);
-    const url = 'https://dm.takaratomy.co.jp/wp-content/card/cardimage/' + encodeURIComponent(cardId) + '.jpg';
-    try {
-      const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(12000)});
-      const type = response.headers.get('content-type') || '';
-      await response.body?.cancel();
-      return {id: cardId, status: response.status, image: type.startsWith('image/')};
-    } catch (error) {
-      return {id: cardId, error: String(error.message || error)};
+    const suffixes = ['.jpg', '-a.jpg', '-b.jpg', 'a.jpg', 'b.jpg', '.png'];
+    const attempts = [];
+    for (const suffix of suffixes) {
+      const url = 'https://dm.takaratomy.co.jp/wp-content/card/cardimage/' + encodeURIComponent(cardId + suffix);
+      try {
+        const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(8000)});
+        const type = response.headers.get('content-type') || '';
+        await response.body?.cancel();
+        attempts.push({suffix, status: response.status, image: type.startsWith('image/')});
+        if ((response.status === 200 || response.status === 206) && type.startsWith('image/')) {
+          return {id: cardId, workingSuffix: suffix, attempts};
+        }
+      } catch (error) {
+        attempts.push({suffix, error: String(error.message || error)});
+      }
     }
+    return {id: cardId, attempts};
   }));
   const imageProbeFailures = imageProbeResults.filter(result =>
     result.error || !(result.status === 200 || result.status === 206) || !result.image

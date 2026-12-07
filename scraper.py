@@ -513,14 +513,14 @@ def is_valid_card_name(value):
     if any(marker in value for marker in ("デュエル・マスターズ", "カード詳細", "404 Not Found")):
         return False
     if re.search(
-        r"[（(]\\s*DM[A-Z0-9-]*\\s+[^()（）]*?/[^()（）]*?[）)](?:\\s*\\|.*)?$",
+        r"[（(]\s*DM[A-Z0-9-]*\s+[^()（）]*?/[^()（）]*?[）)](?:\s*\|.*)?$",
         value,
         re.I,
     ):
         return False
-    if re.fullmatch(r"[（(]?DM[A-Z0-9-]*\\s+[^()（）]*?/[^()（）]*?[）)]?", value, re.I):
+    if re.fullmatch(r"[（(]?DM[A-Z0-9-]*\s+[^()（）]*?/[^()（）]*?[）)]?", value, re.I):
         return False
-    if re.search(r"\\s\\|\\s*(?:デュエル・マスターズ|カード詳細)", value):
+    if re.search(r"\s\|\s*(?:デュエル・マスターズ|カード詳細)", value):
         return False
     normalized = unicodedata.normalize("NFKC", value)
     return bool(re.search(r"[ぁ-ゖァ-ヺ一-龯々〆ヵヶA-Za-z0-9]", normalized))

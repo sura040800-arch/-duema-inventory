@@ -479,6 +479,20 @@ def clean_card_name(value):
     return value.strip()
 
 
+def is_valid_card_name(value):
+    """ページ見出しやカード番号だけの誤取得を正式カード名として扱わない。"""
+    value = clean_card_name(value)
+    if not value or len(value) > 120:
+        return False
+    if any(marker in value for marker in ("デュエル・マスターズ", "カード詳細", "404 Not Found")):
+        return False
+    if re.fullmatch(r"[（(]?DM[A-Z0-9-]*\s+[^()（）]*?/[^()（）]*?[）)]?", value, re.I):
+        return False
+    if "|" in value:
+        return False
+    return bool(re.search(r"[ぁ-ゖァ-ヺ一-龯々〆ヵヶA-Za-z0-9]", value))
+
+
 def normalize_card_title(value):
     value = unicodedata.normalize("NFKC", str(value or "")).lower()
     return re.sub(r"[^0-9a-zぁ-ゖァ-ヺ一-龯々〆ヵヶ]", "", value)
@@ -804,38 +818,31 @@ def parse_detail(
     h1 = soup.find("h1")
     card_ruby = extract_card_ruby(soup)
 
-    title = ""
-
+    # h1がページ共通タイトル等に化けている場合は、OGP/Twitter/titleも順に確認。
+    title_candidates = []
     if h1:
         # rubyのrt（読み）を正式カード名に混ぜない。
-        title = extract_ruby_base_text(h1)
+        title_candidates.append(extract_ruby_base_text(h1))
+    for selector in ('meta[property="og:title"]', 'meta[name="twitter:title"]'):
+        meta = soup.select_one(selector)
+        if meta and meta.get("content"):
+            title_candidates.append(meta.get("content"))
+    if soup.title:
+        title_candidates.append(soup.title.get_text(" ", strip=True))
 
-    # 公式ページのHTML構造変更でh1が取得できない場合は、
-    # OGP / Twitterカード / titleタグからカード名を補完する。
-    if not title:
-        for selector in ('meta[property="og:title"]', 'meta[name="twitter:title"]'):
-            meta = soup.select_one(selector)
-            if meta and meta.get("content"):
-                title = clean_card_name(meta.get("content"))
-                if title:
-                    break
-
-    if not title and soup.title:
-        title = clean_card_name(soup.title.get_text(" ", strip=True))
-
-    title = re.sub(
-        r"\s*[-|｜:]\s*(?:デュエル・マスターズ|カード詳細).*$",
-        "",
-        title,
-    ).strip()
-
-    name = title
-
-    if "(" in name:
-        name = name.split(
-            "(",
-            1
-        )[0].strip()
+    name = ""
+    for candidate in title_candidates:
+        candidate = clean_card_name(candidate)
+        candidate = re.sub(
+            r"\s*[-|｜:]\s*(?:デュエル・マスターズ|カード詳細).*$",
+            "",
+            candidate,
+        ).strip()
+        if "(" in candidate:
+            candidate = candidate.split("(", 1)[0].strip()
+        if is_valid_card_name(candidate):
+            name = candidate
+            break
 
     image_url = ""
 
@@ -961,8 +968,8 @@ def fetch_card(item):
             response = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
             response.raise_for_status()
             card = parse_detail(cid, url, response.text, release_order)
-            if not card.get("name"):
-                raise RuntimeError("カード名を抽出できません")
+            if not is_valid_card_name(card.get("name")):
+                raise RuntimeError("有効な正式カード名を抽出できません")
             return card
         except Exception as exc:
             last_error = exc
@@ -1090,6 +1097,36 @@ def main():
         if cid:
             card["official_listed"] = True
             cards_by_id[cid] = card
+
+    # 既存データ内の空欄名・ページタイトル等を、公式詳細ページから少数ずつ修復する。
+    # 正式名が確認できた場合だけ反映し、失敗時は元レコードを保持する。
+    repair_targets = [
+        (cid, card.get("url") or all_links.get(cid, ""), card.get("release_order", 999999999))
+        for cid, card in cards_by_id.items()
+        if not is_valid_card_name(card.get("name", ""))
+        and (card.get("url") or all_links.get(cid))
+    ]
+    repaired_count = 0
+    if repair_targets:
+        print(f"異常カード名の公式再取得対象: {len(repair_targets)}枚", flush=True)
+        with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 4)) as executor:
+            futures = {executor.submit(fetch_card, item): item for item in repair_targets}
+            for index, future in enumerate(as_completed(futures), 1):
+                cid, _, _ = futures[future]
+                try:
+                    refreshed = future.result()
+                except Exception as exc:
+                    print(f"カード名修復失敗 {cid}: {exc}", flush=True)
+                    refreshed = None
+                if refreshed and is_valid_card_name(refreshed.get("name", "")):
+                    current = cards_by_id[cid]
+                    for key, value in refreshed.items():
+                        if value not in (None, "", []):
+                            current[key] = value
+                    repaired_count += 1
+                if index % 10 == 0 or index == len(futures):
+                    print(f"異常カード名の修復: {index}/{len(futures)} / 成功{repaired_count}", flush=True)
+    print(f"異常カード名の修復成功: {repaired_count}/{len(repair_targets)}枚", flush=True)
 
     # 公式検索から一時的に消えた既存カードも削除しない。
     # 所持カード・デッキの参照切れを防ぎ、一覧復帰時は通常データへ戻す。
@@ -1311,6 +1348,7 @@ def main():
     print("========================================", flush=True)
     print(f"カード数: {len(cards)}枚", flush=True)
     print(f"新規取得: {len(new_cards)}枚", flush=True)
+    print(f"異常カード名の修復: {repaired_count}枚", flush=True)
     print(f"公式一覧外として保持: {archived_count}枚", flush=True)
     print(f"読みあり: {found_unique}/{len(groups)}種類", flush=True)
     print(f"Wiki確認ルビ: {wiki_unique}種類", flush=True)

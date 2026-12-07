@@ -1,48 +1,43 @@
 # Development Status — デュエマコレクション
 
-## Source of truth
+## 正本
 - Repository: https://github.com/sura040800-arch/-duema-inventory
 - Branch: `main`
-- GitHubの現在の `main` を正本とする。古いチャット・古いコードを根拠に戻さない。
+- App: https://sura040800-arch.github.io/-duema-inventory/
+- 最新確認コミット: `59a968f3a61239bc2b2bd9ce5fa91839b9938c01` (2026-12-07)
 
-## Priority
-1. カード名の正確なルビ取得・精度改善。
-2. 公式カードページの読みを最優先で取得する。
-3. 通称検索（例：「ドルガン」→「龍装チュリス」）を実データで検証する。
-4. 自動更新と既存データ保持を確認する。
-5. デッキメーカーのiPhone実機動作を確認する。
+## ユーザーの目的・制約
+- カード画像にルビを書き足さない。画像は元のカード画像を表示する。
+- 読み・通称は検索用データとして使う。例: 「ドルガン」→「龍装チュリス」。
+- iPhoneで使いやすいことを優先する。
+- 既存カード、所持数、デッキ、お気に入りを壊さない。カードデータ全体の無計画な置換は禁止。
 
-## Verified structure
-- Main app: `index.html`
-- Card data: `data/cards.json`
-- Card acquisition and ruby processing: `scraper.py`
-- Scheduled/update workflow: `.github/workflows/update-cards.yml`
-- Card records include `name`, `card_ruby`, `ruby_checked`, and `ruby_source`.
-- A small sample of `data/cards.json` was inspected; do not infer whole-dataset counts or accuracy from that sample.
+## 現在の構成
+- `index.html`: アプリ本体
+- `data/cards.json`: カードデータ（約39MB。チャットへ全量出力・取得しない）
+- `data/card_aliases.json`: 通称辞書
+- `search-index.js` / `tests/search-regression.js`: 検索インデックスと回帰テスト
+- `scraper.py`: 公式カードデータ・読みの取得
+- `.github/workflows/`: 自動更新・回帰テスト
 
-## Latest code change
-- `scraper.py` now marks readings parsed from official detail pages as `ruby_source=official`.
-- Added `fetch_official_reading` to re-check existing generated readings using each card's saved official detail URL.
-- Existing generated readings selected for retry are checked against the official page first; only misses fall back to the existing DM Wiki path.
-- Commit: `00c3b121fb483403c8da2e38dd30e0ae6c27834d`
-- GitHub Actions run triggered by the push: run ID `47309685923`. Check its status before claiming runtime validation.
-- Existing `data/cards.json` was not directly edited by the code change.
+## 直近の実装・確認（2026-12-07）
+- 画像ヘルパーのテンプレート構文と代替URL処理を修正。
+- デッキメーカーのカード選択欄に初期版表示を追加。
+- 初期版選定でプロモ判定の正規表現を修正。通常版を優先し、公式一覧の掲載順を使って代表版を選ぶ。
+- 最新コミット `59a968f` の検索回帰ワークフローは成功。
+- 同ワークフロー内で scraper.py のPython構文確認も成功。
+- ただし、回帰テスト成功は全カードの初期版判定・全画像の表示を保証しない。iPhone実機での最終確認は未完了。
 
-## Strict lightweight workflow
-- Never fetch or print the entire `data/cards.json`.
-- Never fetch the entire `index.html` or `scraper.py` unless truly unavoidable.
-- Use GitHub search or fetch only the exact file and narrow line range/function needed.
-- Keep each investigation to one concrete question or task.
-- Keep user-facing reports concise (target: 3–5 bullets).
-- Do not paste large code blocks into chat; edit only the necessary file/function.
-- Before editing, fetch the current target file and record its current SHA.
-- Preserve existing features and data. Do not bulk-rewrite card data without a tested migration and backup/rollback plan.
-- After edits, run the narrowest relevant test available and verify the resulting GitHub commit/file.
-- Do not claim a test passed unless it was actually run.
-- If context is becoming large, stop and create a short handoff based on this file.
+## 未完了・次の作業
+1. 初期版表記が誤っているカードをデータ単位で抽出し、プロモ誤判定・発売順・同名別カードの扱いを検証する。
+2. 画像が表示されないカードを特定し、カードID・保存画像URL・代替URLのどこで失敗しているか切り分ける。表示失敗を隠すだけの修正はしない。
+3. 「ドルガン」など通称検索を実データで維持確認し、短い検索語や読み検索の誤ヒットも確認する。
+4. 12/7の回帰テスト成功を維持しながら、必要な最小差分だけ実装する。
+5. 所持カード数・デッキ内枚数・デッキ名表示を壊さない。
 
-## Next task
-1. Check GitHub Actions run `47309685923` and its logs/results.
-2. Confirm official lookup successes and failures on real cards.
-3. Test special readings such as 「ドルガン」 without assuming a successful result.
-4. Only then consider any bulk reading update or broader code change.
+## 軽量化・安全ルール
+- `data/cards.json` 全量を取得・チャットへ貼り付けない。
+- 大きなHTML/Pythonファイルは必要な関数・行だけ確認する。
+- 削除は不要と断定できる一時ファイル・重複処理に限定し、現行機能や履歴・データを消さない。
+- 変更前に現行ファイルとSHAを取得する。変更後は回帰テスト・構文確認・コミットを確認する。
+- 実機で未確認の内容を「動作確認済み」と言わない。

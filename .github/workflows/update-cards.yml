@@ -1,6 +1,10 @@
 name: デュエマ公式カード自動更新
 
 on:
+  push:
+    paths:
+      - ".github/workflows/update-cards.yml"
+
   workflow_dispatch:
     inputs:
       mode:

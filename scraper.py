@@ -494,7 +494,9 @@ def is_valid_card_name(value):
         return False
     if re.fullmatch(r"[（(]?DM[A-Z0-9-]*\s+[^()（）]*?/[^()（）]*?[）)]?", value, re.I):
         return False
-    if "|" in value:
+    # カード名そのものに「:||」等の記号を含むカードがあるため、
+    # 縦棒を一律禁止せず、公式ページ共通のメタデータ表記だけを除外する。
+    if re.search(r"\s\|\s*(?:デュエル・マスターズ|カード詳細)", value):
         return False
     return bool(re.search(r"[ぁ-ゖァ-ヺ一-龯々〆ヵヶA-Za-z0-9]", value))
 

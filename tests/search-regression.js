@@ -236,7 +236,7 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
   const cardsWithoutStableImageId = cards.filter(card => !(card.number || card.id)).length;
   const printingGroups = new Map();
   for (const card of cards) {
-    const key = norm(String(card.name || card.cardName || '').replace(/\\s*[（(]\\s*DM[A-Z0-9-]*\\s+[^()（）]*?\\/[^()（）]*?[）)]\\s*$/i, ''));
+    const key = norm(String(card.name || card.cardName || '').replace(/\s*[（(]\s*DM[A-Z0-9-]*\s+[^()（）]*?\/[^()（）]*?[）)]\s*$/i, ''));
     if (!key) continue;
     if (!printingGroups.has(key)) printingGroups.set(key, []);
     printingGroups.get(key).push(card);

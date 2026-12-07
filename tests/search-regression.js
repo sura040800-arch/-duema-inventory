@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const cards = JSON.parse(fs.readFileSync('data/cards.json', 'utf8'));
 const aliasData = JSON.parse(fs.readFileSync('data/card_aliases.json', 'utf8'));
 const source = fs.readFileSync('search-index.js', 'utf8');
-const sandbox = { window: {} };
+const sandbox = { window: {}, setTimeout };
 vm.runInNewContext(source, sandbox, { filename: 'search-index.js' });
 const SearchIndex = sandbox.window.DuemaSearchIndex;
 function norm(s) {

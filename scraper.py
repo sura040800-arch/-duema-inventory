@@ -10,7 +10,10 @@ from datetime import datetime, timezone, timedelta
 
 from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    sync_playwright = None
 
 try:
     from pykakasi import kakasi
@@ -299,6 +302,9 @@ def get_total_card_count(html):
             pass
     return None
 def discover_all_cards():
+    if sync_playwright is None:
+        raise RuntimeError("全カード一覧の取得にはPlaywrightが必要です。依存関係をインストールしてください")
+
     """公式一覧を取得。Chromiumがクラッシュした場合は新しいブラウザで再開する。"""
     print()
     print("========================================")

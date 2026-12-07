@@ -41,6 +41,8 @@ RUBY_RETRY_BATCH = 100
 # 公式詳細ページにカード名が掲載されない特殊カードの確認済み名称。
 # DMEX-08の22〜27番とPROMO-Y16 P61/Y16は同じ「ジョーカード」。
 CARD_NAME_OVERRIDES = {
+    "dmrp20-063": "神聖十二神騎:||",
+    "dmrp07-002": "Ａ.Ｑ.Ｃ",
     "dmex08-022": "ジョーカード",
     "dmex08-023": "ジョーカード",
     "dmex08-024": "ジョーカード",
@@ -1136,7 +1138,7 @@ def main():
             current["card_ruby"] = name
             current["ruby_checked"] = True
             current["ruby_source"] = "verified_override"
-            current["name_source"] = "dmwiki_verified"
+            current["name_source"] = "verified_reference"
             repaired_count += 1
             print(f"確認済み名称を適用 {cid}: {name}", flush=True)
 

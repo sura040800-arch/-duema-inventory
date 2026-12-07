@@ -106,6 +106,12 @@ if (!doruganAlias || !cards.some(c => canonicalMatches(c, norm(doruganAlias.cano
 if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBlock.includes('cached=norm(a.join')) {
     failures.push('所持カード検索の読み参照または検索文字列の正規化がありません');
   }
+  if (!appSource.includes('if(targets.length&&matchesAliasTarget(c,targets))return true;')) {
+    failures.push('通称完全一致時に通常のカード名部分一致も検索する処理がありません');
+  }
+  if (!appSource.includes('if(exactTargets.length&&matchesAliasTarget(c,exactTargets))return true;')) {
+    failures.push('デッキメーカーで通称完全一致時のカード名部分一致が維持されません');
+  }
   if (!deckSearchBlock.includes('readingTerms(c).map(norm)') || !deckSearchBlock.includes('deckNameTerms(c).some')) {
     failures.push('デッキメーカー検索の読み参照がありません');
   }

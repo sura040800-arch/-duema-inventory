@@ -52,6 +52,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Verify full-card search index and nickname aliases
+        run: |
+          node --version
+          node tests/search-regression.js
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:

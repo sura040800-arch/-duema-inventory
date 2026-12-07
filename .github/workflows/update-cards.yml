@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/update-cards.yml"
+      - "scraper.py"
 
   workflow_dispatch:
     inputs:

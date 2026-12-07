@@ -824,7 +824,7 @@ def parse_detail(
         title = clean_card_name(soup.title.get_text(" ", strip=True))
 
     title = re.sub(
-        r"\\s*[-|｜:]\\s*(?:デュエル・マスターズ|カード詳細).*$",
+        r"\s*[-|｜:]\s*(?:デュエル・マスターズ|カード詳細).*$",
         "",
         title,
     ).strip()

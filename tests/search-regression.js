@@ -107,6 +107,34 @@ function searchText(c) {
       }
     }
   }
-  console.log(JSON.stringify({cards:cards.length, aliases:aliasData.entries.length, aliasTerms:aliasData.entries.reduce((n,e)=>n+e.aliases.length,0), readingCards:readingCards.size, uniqueReadingPrefixes:readingTermsByPrefix.size, failures}, null, 2));
+  const readingSourceCounts = {};
+  const missingReadingCards = [];
+  const identityReadingCards = [];
+  for (let i = 0; i < cards.length; i++) {
+    const card = cards[i];
+    const sourceName = card.name || card.cardName || card.card_name || '';
+    const cardReadings = readings(card);
+    const source = card.ruby_source || 'unspecified';
+    readingSourceCounts[source] = (readingSourceCounts[source] || 0) + 1;
+    if (!cardReadings.some(value => norm(value).length >= 3)) {
+      missingReadingCards.push({id: card.id ?? null, name: sourceName, ruby_source: source});
+    }
+    if (cardReadings.some(value => norm(value) === norm(sourceName) && norm(sourceName))) {
+      identityReadingCards.push({id: card.id ?? null, name: sourceName, ruby_source: source});
+    }
+  }
+  console.log(JSON.stringify({
+    cards: cards.length,
+    aliases: aliasData.entries.length,
+    aliasTerms: aliasData.entries.reduce((n,e)=>n+e.aliases.length,0),
+    readingCards: readingCards.size,
+    cardsWithoutSearchableReading: missingReadingCards.length,
+    missingReadingSamples: missingReadingCards.slice(0, 30),
+    readingSourceCounts,
+    readingSameAsPrintedName: identityReadingCards.length,
+    identityReadingSamples: identityReadingCards.slice(0, 20),
+    uniqueReadingPrefixes: readingTermsByPrefix.size,
+    failures
+  }, null, 2));
   if (failures.length) process.exitCode = 1;
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -93,3 +93,11 @@
 - `.github/workflows/update-cards.yml` に同ワークフローファイル変更時のpushトリガーを追加。push時は既存設定により `RUBY_ONLY=1` となり、公式カード一覧の全巡回を避けて保存済みカードURLから読み再照合・異常名修復を行う。カードデータの自動コミットは `data/cards.json` / `data/card_ids.json` のみを対象とするため、通常のデータ更新コミットで再帰実行しない。
 - commit `2d24c0fb3c88be2c33c997660696045b9c7665db` でトリガー追加。
 - 実行run `47735263099`（デュエマ公式カード自動更新）が開始。確認時点ではCheckout中。完了後に修復成功件数と検索回帰テストを確認する。
+
+
+## 2026-12-07 修復実行の依存関係調整
+- 初回の軽量実行 run `47735355613` は、`scraper.py` がPlaywrightをトップレベルで必須importしていたため `ModuleNotFoundError` で失敗。カードデータには変更なし。
+- `scraper.py` のPlaywright importを任意化し、全カード一覧取得関数だけでPlaywright必須チェックを行うよう修正。ruby_onlyではブラウザ依存なしで起動できる。commit `8a785ac1d41700a9280533455e00f02cf845b2b7`。
+- 更新workflowのpush pathsに `scraper.py` を追加し、修正後の自動再実行を有効化。commit `04a43af4e8d8e1ee6911b1b996aadc661db4e8ff`。
+- run `47735475905` が再実行中。軽量Python依存のみを導入し、Playwright/OCRセットアップはpush/ruby_only時にスキップする構成。
+- 検索回帰テストrun `47735464438` でも `scraper.py` の構文チェックが成功。全件検索回帰は実行中。

@@ -92,8 +92,9 @@ function searchText(c) {
   for (let i = 0; i < cards.length; i++) {
     for (const reading of readings(cards[i])) {
       const normalized = norm(reading);
-      if (normalized.length < 3) continue;
+      if (!normalized.length) continue;
       readingCards.add(i);
+      if (normalized.length < 3) continue;
       const prefix = normalized.slice(0, 3);
       if (!readingTermsByPrefix.has(prefix)) readingTermsByPrefix.set(prefix, new Set());
       readingTermsByPrefix.get(prefix).add(i);
@@ -120,7 +121,8 @@ function searchText(c) {
     const cardReadings = readings(card);
     const source = card.ruby_source || 'unspecified';
     readingSourceCounts[source] = (readingSourceCounts[source] || 0) + 1;
-    if (!cardReadings.some(value => norm(value).length >= 3)) {
+    // 1〜2文字の読みも検索時は全件fallbackで照合するため有効な検索語として数える。
+    if (!cardReadings.some(value => norm(value).length >= 1)) {
       missingReadingCards.push({
         id: card.id ?? null,
         name: sourceName,

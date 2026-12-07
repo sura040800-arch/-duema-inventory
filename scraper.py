@@ -889,20 +889,33 @@ def parse_detail(
     image_url = ""
 
     image = soup.select_one(
-        'img[src*="/cardimage/"]'
+        'img[src*="/cardimage/"], img[data-src*="/cardimage/"], '
+        'img[data-original*="/cardimage/"], img[data-lazy-src*="/cardimage/"]'
     )
 
     if not image:
-        image = soup.select_one(
-            "main img"
-        )
+        image = soup.select_one("main img")
 
     if image:
+        raw_image = ""
+        for attr in ("src", "data-src", "data-original", "data-lazy-src"):
+            value = image.get(attr, "")
+            if value:
+                raw_image = value
+                break
+        if not raw_image:
+            raw_image = (image.get("srcset", "").split(",")[0].strip().split(" ")[0])
+        image_url = absolute_url(raw_image)
+
+    if not image_url:
+        og_image = soup.select_one('meta[property="og:image"], meta[name="twitter:image"]')
+        if og_image and og_image.get("content"):
+            image_url = absolute_url(og_image.get("content"))
+
+    # Keep a deterministic official URL as a last-resort fallback for older cards.
+    if not image_url and cid:
         image_url = absolute_url(
-            image.get(
-                "src",
-                ""
-            )
+            f"/wp-content/card/cardimage/{cid}.jpg"
         )
 
     text = soup.get_text(

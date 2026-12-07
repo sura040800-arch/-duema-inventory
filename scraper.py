@@ -1131,6 +1131,18 @@ def main():
             card["official_listed"] = True
             cards_by_id[cid] = card
 
+    # 公式検索から一時的に消えた既存カードも削除しない。
+    # 所持カード・デッキの参照切れを防ぎ、一覧復帰時は通常データへ戻す。
+    archived_count = 0
+    for cid, card in old_cards.items():
+        if cid not in cards_by_id:
+            card["official_listed"] = False
+            cards_by_id[cid] = card
+            archived_count += 1
+    for cid in all_links:
+        if cid in cards_by_id:
+            cards_by_id[cid]["official_listed"] = True
+
     # 既存データ内の空欄名・ページタイトル等を、公式詳細ページから少数ずつ修復する。
     # 正式名が確認できた場合だけ反映し、失敗時は元レコードを保持する。
     repaired_count = 0
@@ -1161,6 +1173,7 @@ def main():
         (cid, card.get("url") or all_links.get(cid, ""), card.get("release_order", 999999999))
         for cid, card in cards_by_id.items()
         if cid not in CARD_NAME_OVERRIDES
+        and card.get("official_listed") is not False
         and not is_valid_card_name(card.get("name", ""))
         and (card.get("url") or all_links.get(cid))
     ]
@@ -1200,18 +1213,6 @@ def main():
                     print(f"異常カード名の修復: {index}/{len(futures)} / 成功{repaired_count}", flush=True)
     print(f"ページ末尾情報の一括除去: {normalized_name_count}枚", flush=True)
     print(f"異常カード名の修復成功: {repaired_count}/{len(repair_targets)}枚", flush=True)
-
-    # 公式検索から一時的に消えた既存カードも削除しない。
-    # 所持カード・デッキの参照切れを防ぎ、一覧復帰時は通常データへ戻す。
-    archived_count = 0
-    for cid, card in old_cards.items():
-        if cid not in cards_by_id:
-            card["official_listed"] = False
-            cards_by_id[cid] = card
-            archived_count += 1
-    for cid in all_links:
-        if cid in cards_by_id:
-            cards_by_id[cid]["official_listed"] = True
 
     missing_ids = set(all_links) - set(cards_by_id)
     if missing_ids:

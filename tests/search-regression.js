@@ -7,6 +7,7 @@ const cards = JSON.parse(fs.readFileSync('data/cards.json', 'utf8'));
 const aliasData = JSON.parse(fs.readFileSync('data/card_aliases.json', 'utf8'));
 const source = fs.readFileSync('search-index.js', 'utf8');
 const appSource = fs.readFileSync('index.html', 'utf8');
+const scraperSource = fs.readFileSync('scraper.py', 'utf8');
 const sandbox = { window: {}, setTimeout };
 vm.runInNewContext(source, sandbox, { filename: 'search-index.js' });
 const SearchIndex = sandbox.window.DuemaSearchIndex;
@@ -79,7 +80,14 @@ function searchText(c) {
     appSource.indexOf('function deckNameTerms(c){'),
     appSource.indexOf('function image(c){')
   );
-  if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBlock.includes('cached=norm(a.join')) {
+  const rubyOverrideStart = scraperSource.indexOf('CARD_RUBY_OVERRIDES = {');
+const rubyOverrideEnd = scraperSource.indexOf('}', rubyOverrideStart);
+const rubyOverrideBlock = scraperSource.slice(rubyOverrideStart, rubyOverrideEnd + 1);
+for (const required of ['ごうげきせんこうどるげーざ','せいこのほのお','ほくぶのほのお','なんじゃくのほのお','せいじゃくのせいれいりゅう']) {
+  if (!rubyOverrideBlock.includes(required)) failures.push('確認済み読みの補正がありません: ' + required);
+}
+
+if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBlock.includes('cached=norm(a.join')) {
     failures.push('所持カード検索の読み参照または検索文字列の正規化がありません');
   }
   if (!deckSearchBlock.includes('readingTerms(c).map(norm)') || !deckSearchBlock.includes('deckNameTerms(c).some')) {

@@ -79,8 +79,8 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           RUBY_ONLY: ${{ (github.event_name == 'push' || github.event.inputs.mode == 'ruby_only') && '1' || '0' }}
-          RUBY_FORCE_RETRY: ${{ (github.event_name == 'push' || github.event.inputs.force_ruby_retry == 'true') && '1' || '0' }}
-          RUBY_RETRY_BATCH: ${{ (github.event_name == 'push' || github.event.inputs.mode == 'ruby_only') && '500' || '100' }}
+          RUBY_FORCE_RETRY: ${{ github.event.inputs.force_ruby_retry == 'true' && '1' || '0' }}
+          RUBY_RETRY_BATCH: ${{ github.event_name == 'push' && '0' || (github.event.inputs.mode == 'ruby_only' && '500' || '100') }}
         run: python scraper.py
 
       - name: Commit if changed

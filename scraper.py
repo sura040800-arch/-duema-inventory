@@ -1127,13 +1127,26 @@ def main():
 
     # 既存データ内の空欄名・ページタイトル等を、公式詳細ページから少数ずつ修復する。
     # 正式名が確認できた場合だけ反映し、失敗時は元レコードを保持する。
+    repaired_count = 0
+    # 詳細ページにカード名がないことを確認済みの特殊カードは、再通信せず名称を補完。
+    for cid, name in CARD_NAME_OVERRIDES.items():
+        current = cards_by_id.get(cid)
+        if current and not is_valid_card_name(current.get("name", "")):
+            current["name"] = name
+            current["card_ruby"] = name
+            current["ruby_checked"] = True
+            current["ruby_source"] = "verified_override"
+            current["name_source"] = "dmwiki_verified"
+            repaired_count += 1
+            print(f"確認済み名称を適用 {cid}: {name}", flush=True)
+
     repair_targets = [
         (cid, card.get("url") or all_links.get(cid, ""), card.get("release_order", 999999999))
         for cid, card in cards_by_id.items()
-        if not is_valid_card_name(card.get("name", ""))
+        if cid not in CARD_NAME_OVERRIDES
+        and not is_valid_card_name(card.get("name", ""))
         and (card.get("url") or all_links.get(cid))
     ]
-    repaired_count = 0
     if repair_targets:
         print(f"異常カード名の公式再取得対象: {len(repair_targets)}枚", flush=True)
         with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 4)) as executor:

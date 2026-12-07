@@ -144,6 +144,25 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
     }
   }
   if (!readingCards.size) failures.push('検索可能な読みデータがありません');
+  // Every one of the 24k catalog records must have at least one searchable name reading.
+  // A nonzero count is a release blocker, not merely a diagnostic.
+  if (missingReadingCards.length) {
+    failures.push('読み検索に対応していないカードがあります: ' + missingReadingCards.length + '件');
+  }
+  // A nickname must never resolve to two different canonical cards.
+  const aliasOwners = new Map();
+  for (const entry of aliasData.entries) {
+    const canonical = norm(entry.canonical_name);
+    for (const alias of entry.aliases) {
+      const key = norm(alias);
+      const previous = aliasOwners.get(key);
+      if (previous && previous !== canonical) {
+        failures.push('同じ通称が複数カードに割り当てられています: ' + alias + ' -> ' + previous + ' / ' + canonical);
+      } else {
+        aliasOwners.set(key, canonical);
+      }
+    }
+  }
   // Check every card's reading prefix, grouped by unique prefix to keep this fast.
   for (const [term, expectedIndexes] of readingTermsByPrefix) {
     const candidates = index.candidates(term) || [];

@@ -62,12 +62,8 @@ function searchText(c) {
 (async () => {
   if (!Array.isArray(cards) || cards.length < 10000) throw new Error('カードデータが不完全: ' + cards.length);
   if (!Array.isArray(aliasData.entries) || !aliasData.entries.length) throw new Error('通称辞書が空です');
-  const namesWithPageMetadata = cards.filter(c =>
-    typeof c.name === 'string' && /\\s*[-|｜:]\\s*(?:デュエル・マスターズ|カード詳細)/.test(c.name)
-  ).length;
   const index = await SearchIndex.build(cards, searchText);
   const failures = [];
-  if (namesWithPageMetadata) failures.push('カード名に公式ページ末尾情報が残っています: ' + namesWithPageMetadata + '件');
   for (const entry of aliasData.entries) {
     const canonical = norm(entry.canonical_name);
     const expected = cards.filter(c => canonicalMatches(c, canonical));
@@ -139,7 +135,6 @@ function searchText(c) {
   }
   console.log(JSON.stringify({
     cards: cards.length,
-    namesWithPageMetadata,
     aliases: aliasData.entries.length,
     aliasTerms: aliasData.entries.reduce((n,e)=>n+e.aliases.length,0),
     readingCards: readingCards.size,

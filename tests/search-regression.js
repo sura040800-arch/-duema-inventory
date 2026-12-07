@@ -234,6 +234,29 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
   ).length;
   const cardsWithoutStoredImageUrl = cards.length - cardsWithStoredImageUrl;
   const cardsWithoutStableImageId = cards.filter(card => !(card.number || card.id)).length;
+  const cardsNeedingGeneratedImageUrl = cards.filter(card =>
+    !imageUrlFieldKeys.some(key => card[key] || (Array.isArray(card.sides) && card.sides.some(side => side?.[key]))) &&
+    (card.number || card.id)
+  );
+  const imageProbeSamples = Array.from({length: Math.min(20, cardsNeedingGeneratedImageUrl.length)}, (_, i) =>
+    cardsNeedingGeneratedImageUrl[Math.floor(i * (cardsNeedingGeneratedImageUrl.length - 1) / Math.max(1, Math.min(20, cardsNeedingGeneratedImageUrl.length) - 1))]
+  );
+  const imageProbeResults = await Promise.all(imageProbeSamples.map(async card => {
+    const cardId = String(card.number || card.id);
+    const url = 'https://dm.takaratomy.co.jp/wp-content/card/cardimage/' + encodeURIComponent(cardId) + '.jpg';
+    try {
+      const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(12000)});
+      const type = response.headers.get('content-type') || '';
+      await response.body?.cancel();
+      return {id: cardId, status: response.status, image: type.startsWith('image/')};
+    } catch (error) {
+      return {id: cardId, error: String(error.message || error)};
+    }
+  }));
+  const imageProbeFailures = imageProbeResults.filter(result =>
+    result.error || !(result.status === 200 || result.status === 206) || !result.image
+  );
+
   const printingGroups = new Map();
   for (const card of cards) {
     const key = norm(String(card.name || card.cardName || '').replace(/\s*[（(]\s*DM[A-Z0-9-]*\s+[^()（）]*?\/[^()（）]*?[）)]\s*$/i, ''));
@@ -266,6 +289,8 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
     cardsWithStoredImageUrl,
     cardsWithoutStoredImageUrl,
     cardsWithoutStableImageId,
+    imageProbeCount: imageProbeResults.length,
+    imageProbeFailures,
     namesWithPageMetadata,
     namesWithCardNumberSuffix,
     aliases: aliasData.entries.length,

@@ -87,6 +87,22 @@ for (const required of ['ごうげきせんこうどるげーざ','せいこの�
   if (!rubyOverrideBlock.includes(required)) failures.push('確認済み読みの補正がありません: ' + required);
 }
 
+const verifiedReadingCases = [
+  ['剛撃戦攻ドルゲーザ / ドンドン吸い込むナウ', 'ごうげきせんこう'],
+  ['西虎の炎 ボルメテウス・イエロー / ボルメテウス・スパーク', 'せいこ'],
+  ['北武の炎 ボルメテウス・ブラック / ボルメテウス・ソウル', 'ほくぶ'],
+  ['南雀の炎 ボルメテウス・レッド / ボルメテウス・スクラッパー', 'なんじゃく'],
+  ['青寂の精霊龍 カーネル / サイレント・ジェラシー', 'せいじゃく']
+];
+for (const [name, reading] of verifiedReadingCases) {
+  const found = cards.some(c => c.name === name && readings(c).some(r => norm(r).startsWith(norm(reading))));
+  if (!found) failures.push('確認済み読みがカードデータへ反映されていません: ' + name + ' -> ' + reading);
+}
+const doruganAlias = aliasData.entries.find(e => e.aliases.some(a => norm(a) === norm('ドルガン')));
+if (!doruganAlias || !cards.some(c => canonicalMatches(c, norm(doruganAlias.canonical_name)))) {
+  failures.push('ドルガンの通称検索先がカードデータに存在しません');
+}
+
 if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBlock.includes('cached=norm(a.join')) {
     failures.push('所持カード検索の読み参照または検索文字列の正規化がありません');
   }

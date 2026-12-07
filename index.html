@@ -344,11 +344,24 @@ function image(c){
 }
 function img(c,cls=''){const fallback='https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(String(c.number||c.id||''))+'.jpg';return `<img class="${cls}" loading="lazy" src="${esc(image(c))}" data-fallback="${esc(fallback)}" onerror="if(this.dataset.fallback&&this.dataset.fallback!==this.src&&!this.dataset.fallbackTried){this.dataset.fallbackTried='1';this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">`}
 function filtered(){let q=norm(S.inventoryQ),f=S.filter,targets=aliasTargets(S.inventoryQ);let indexes=q&&S.inventorySearchIndex?S.inventorySearchIndex.candidates(q):null;let source=indexes?indexes.map(i=>S.cards[i]):S.cards;return source.filter(c=>{if(q){let st=searchText(c);if(!((targets.length&&nicknameSearchMatches(c,q,targets))||st.includes(q)))return false;}if(f.civ&&!civ(c).includes(f.civ))return false;if(f.race&&!race(c).some(x=>norm(x).includes(norm(f.race))))return false;if(f.rare&&!rare(c).includes(f.rare))return false;if(f.cost!==''&&cost(c)!==Number(f.cost))return false;return true})}
-function cardHtml(c,versions=[]){let k=id(c),n=S.owned[k]||0;return `<div class="card" data-id="${esc(k)}" data-versions="${esc(versions.map(id).join('|'))}">${img(c)}<div class="info"><h3>${esc(cleanCardName(c))}</h3><span class="tag">${esc(num(c))}${versions.length>1?`　ほか${versions.length-1}版`:''}</span><div class="meta">${esc(civ(c).join(' / '))}　${esc(type(c).join(' / '))}<br>コスト ${esc(vals(c,'cost')[0]||'—')}　${esc(vals(c,'power')[0]||'')}</div></div><button class="fav" data-fav="${esc(k)}">${S.favs[k]?'★':'☆'}</button><div class="qty"><button data-minus="${esc(k)}">−</button><b>${n}</b><button data-plus="${esc(k)}">＋</button></div></div>`}
+function cardHtml(c,versions=[]){let k=id(c),n=S.owned[k]||0,u=ownershipUsage(versions.length?versions:[c]);return `<div class="card" data-id="${esc(k)}" data-versions="${esc(versions.map(id).join('|'))}">${img(c)}<div class="info"><h3>${esc(cleanCardName(c))}</h3><span class="tag">${esc(num(c))}${versions.length>1?`　ほか${versions.length-1}版`:''}</span><div class="meta">${esc(civ(c).join(' / '))}　${esc(type(c).join(' / '))}<br>コスト ${esc(vals(c,'cost')[0]||'—')}　${esc(vals(c,'power')[0]||'')}</div><div class="ownership-summary"><span>所持 <b>${u.owned}</b></span><span>使用中 <b>${u.used}</b></span><span>残り <b>${u.available}</b></span></div>${u.decks.length?`<div class="deck-usage-list">${u.decks.map(x=>`<span>${esc(x.name)} <b>${x.count}枚</b></span>`).join('')}</div>`:''}</div><button class="fav" data-fav="${esc(k)}">${S.favs[k]?'★':'☆'}</button><div class="qty" title="このバージョンの所持枚数"><button data-minus="${esc(k)}">−</button><b>${n}</b><button data-plus="${esc(k)}">＋</button></div></div>`}
 // Remove set/collector information appended to a card title, e.g. (DM26RP2 47/77), before grouping printings.
 function cleanCardName(c){return String(name(c)||'').replace(/\s*[（(]\s*DM[A-Z0-9-]*\s+[^()（）]*\/[^()（）]*[）)]\s*$/i,'').trim()}
 function cardNameKey(c){return norm(cleanCardName(c))}
 function groupPrintings(cards){const map=new Map();for(const c of cards){const key=cardNameKey(c)||('id:'+id(c));if(!map.has(key))map.set(key,[]);map.get(key).push(c)}return [...map.values()]}
+function ownershipUsage(versions){
+ const keys=new Set(versions.map(id)),key=cardNameKey(versions[0]);
+ const owned=versions.reduce((sum,c)=>sum+Number(S.owned[id(c)]||0),0),decks=[];
+ for(const d of S.decks||[]){let count=0;
+  for(const zone of [d.main||{},d.gr||{},d.extra||{}])for(const [cardId,qty] of Object.entries(zone)){
+   const card=S.cardById.get(String(cardId));
+   if(card&&(keys.has(String(cardId))||cardNameKey(card)===key))count+=Number(qty)||0;
+  }
+  if(count)decks.push({name:d.name||'名称未設定デッキ',count});
+ }
+ const used=decks.reduce((sum,d)=>sum+d.count,0);
+ return {owned,used,available:owned-used,decks};
+}
 // Prefer the earliest known non-promotional printing as the representative card.
 function printingDate(c){for(const k of ['releaseDate','release_date','発売日','date','publishedAt','published_at']){const v=vals(c,k).find(x=>x);if(v){const t=Date.parse(String(v));if(Number.isFinite(t))return t}}return Infinity}
 function isPromoPrinting(c){const s=norm([num(c),...rare(c),...vals(c,'set'),...vals(c,'setName'),...vals(c,'収録弾')].join(' '));return /(^|[^a-z])(p|pr|promo|promotional)([^a-z]|$)/i.test(s)||s.includes('プロモ')||s.includes('プロモーション')}
@@ -470,7 +483,7 @@ $('decks').innerHTML=`<div class="dm">
 <div class="board-wrap"><div class="board"><div class="board-grid ${totalZone(currentZone())>40?'many-cards':''}">${cards.length?cards.flatMap(({c,q})=>Array.from({length:q},()=>`<div class="dcard" data-deck-card="${esc(id(c))}"><img src="${esc(image(c))}" loading="lazy" data-detail="${esc(id(c))}" alt="${esc(name(c))}" onerror="this.style.visibility='hidden'"></div>`)).join(''):`<div class="empty-board">カードを追加</div>`}</div></div></div>
 
 <div class="picker"><div class="picker-top"><div class="quick-controls"><div class="quick-civs"><button type="button" data-quick-civ="" class="${!(S.deckFilter?.civs?.length)&&!S.deckFilter?.civ?'on':''}">ALL</button>${['火','水','自然','光','闇','ゼロ'].map(x=>`<button type="button" data-quick-civ="${x}" class="${(S.deckFilter?.civs||[]).includes(x)||S.deckFilter?.civ===x?'on':''}">${x}</button>`).join('')}</div><div class="quick-cost-label"><span>COST</span><select id="quickCostMin" aria-label="コスト最小"><option value="">最小</option>${Array.from({length:16},(_,i)=>`<option value="${i}" ${String(S.deckFilter?.costMin??'')===String(i)?'selected':''}>${i}</option>`).join('')}</select><span>〜</span><select id="quickCostMax" aria-label="コスト最大"><option value="">最大</option>${Array.from({length:16},(_,i)=>`<option value="${i}" ${String(S.deckFilter?.costMax??'')===String(i)?'selected':''}>${i}</option>`).join('')}</select><button type="button" id="quickFilterReset" title="検索・文明・コストをリセット">リセット</button></div></div><div class="picker-search"><input id="deckSearch" value="${esc(S.q)}" placeholder="⌕　カード名"><div class="picker-actions"><button id="deckFilterBtn">絞り込み</button><button id="deckSortBtn">並べ替え</button></div></div></div>
-<div class="picker-grid">${vis.map((c,i)=>`<div class="pcard" data-printings="${esc(visGroups[i].map(id).join('|'))}"><img src="${esc(image(c))}" loading="lazy" data-detail="${esc(id(c))}" onerror="this.style.visibility='hidden'">${visGroups[i].length>1?`<span class="owned">別イラスト ${visGroups[i].length-1}種</span>`:''}${S.owned[id(c)]?`<span class="owned">所持 ${S.owned[id(c)]}</span>`:''}</div>`).join('')||'<div class="status">該当カードがありません</div>'}</div></div>
+<div class="picker-grid">${vis.map((c,i)=>`<div class="pcard" data-printings="${esc(visGroups[i].map(id).join('|'))}"><img src="${esc(image(c))}" loading="lazy" data-detail="${esc(id(c))}" onerror="this.style.visibility='hidden'">${visGroups[i].length>1?`<span class="owned">別イラスト ${visGroups[i].length-1}種</span>`:''}${ownershipUsage(visGroups[i]).owned?`<span class="owned">所持計 ${ownershipUsage(visGroups[i]).owned}</span>`:''}${ownershipUsage(visGroups[i]).used?`<span class="owned usage">使用 ${ownershipUsage(visGroups[i]).used}</span>`:''}</div>`).join('')||'<div class="status">該当カードがありません</div>'}</div></div>
 </div>`;
 $('save').onclick=()=>{save();alert('保存しました')};
 $('clearZone').onclick=()=>{if(confirm('メイン・GR・超次元のカードをすべて削除しますか？')){d.main={};d.gr={};d.extra={};save();renderEditor()}};
@@ -656,6 +669,16 @@ body.deck-mode .quick-cost-label{gap:2px!important}
 }
 </style>
 
+<style id="inventory-deck-usage-summary">
+.ownership-summary{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:11px}
+.ownership-summary span{background:#eef2f7;border-radius:6px;padding:3px 6px;color:#4b5563}
+.ownership-summary b{color:#111827;font-size:12px}
+.deck-usage-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.deck-usage-list span{background:#fff7e6;border:1px solid #f4d9a5;border-radius:6px;padding:3px 6px;font-size:10px;color:#7c5416}
+.deck-usage-list b{font-weight:800}
+.pcard .owned.usage{top:24px;background:#b45309;color:#fff}
+@media(max-width:430px){.ownership-summary{gap:3px}.ownership-summary span{font-size:10px;padding:3px 5px}.deck-usage-list span{font-size:9px}}
+</style>
 </body>
 </html>
 <style>

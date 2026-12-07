@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const cards = JSON.parse(fs.readFileSync('data/cards.json', 'utf8'));
 const aliasData = JSON.parse(fs.readFileSync('data/card_aliases.json', 'utf8'));
 const source = fs.readFileSync('search-index.js', 'utf8');
+const appSource = fs.readFileSync('index.html', 'utf8');
 const sandbox = { window: {}, setTimeout };
 vm.runInNewContext(source, sandbox, { filename: 'search-index.js' });
 const SearchIndex = sandbox.window.DuemaSearchIndex;
@@ -70,6 +71,20 @@ function searchText(c) {
   ).length;
   const index = await SearchIndex.build(cards, searchText);
   const failures = [];
+  const inventorySearchBlock = appSource.slice(
+    appSource.indexOf('function searchText(c){'),
+    appSource.indexOf('// デッキメーカーのカード名検索')
+  );
+  const deckSearchBlock = appSource.slice(
+    appSource.indexOf('function deckNameTerms(c){'),
+    appSource.indexOf('function image(c){')
+  );
+  if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBlock.includes('cached=norm(a.join')) {
+    failures.push('所持カード検索の読み参照または検索文字列の正規化がありません');
+  }
+  if (!deckSearchBlock.includes('readingTerms(c).map(norm)') || !deckSearchBlock.includes('deckNameTerms(c).some')) {
+    failures.push('デッキメーカー検索の読み参照がありません');
+  }
   if (namesWithPageMetadata) failures.push('カード名に公式ページ末尾情報が残っています: ' + namesWithPageMetadata + '件');
   if (namesWithCardNumberSuffix) failures.push('カード名にカード番号の末尾情報が残っています: ' + namesWithCardNumberSuffix + '件');
   for (const entry of aliasData.entries) {

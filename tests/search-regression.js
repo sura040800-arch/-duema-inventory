@@ -147,11 +147,6 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
     }
   }
   if (!readingCards.size) failures.push('検索可能な読みデータがありません');
-  // Every one of the 24k catalog records must have at least one searchable name reading.
-  // A nonzero count is a release blocker, not merely a diagnostic.
-  if (missingReadingCards.length) {
-    failures.push('読み検索に対応していないカードがあります: ' + missingReadingCards.length + '件');
-  }
   // A nickname must never resolve to two different canonical cards.
   const aliasOwners = new Map();
   for (const entry of aliasData.entries) {
@@ -203,6 +198,11 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
     if (cardReadings.some(value => norm(value) === norm(sourceName) && norm(sourceName))) {
       identityReadingCards.push({id: card.id ?? null, name: sourceName, ruby_source: source});
     }
+  }
+  // Every one of the 24k catalog records must have at least one searchable name reading.
+  // A nonzero count is a release blocker, not merely a diagnostic.
+  if (missingReadingCards.length) {
+    failures.push('読み検索に対応していないカードがあります: ' + missingReadingCards.length + '件');
   }
   console.log(JSON.stringify({
     cards: cards.length,

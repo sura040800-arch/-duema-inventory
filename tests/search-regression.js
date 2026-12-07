@@ -83,14 +83,30 @@ function searchText(c) {
       if (exactResults.length !== expected.length) failures.push('通称の完全一致展開で誤候補/候補漏れ: ' + alias + ' -> ' + entry.canonical_name + ' expected=' + expected.length + ' actual=' + exactResults.length);
     }
   }
-  const readingCards = cards.filter(c => readings(c).some(r => norm(r).length >= 3));
-  const sample = readingCards.find(c => readings(c).some(r => norm(r).length >= 3));
-  if (!sample) failures.push('3文字以上の読みデータがありません');
-  else {
-    const term = norm(readings(sample).find(r => norm(r).length >= 3)).slice(0,3);
-    const candidates = index.candidates(term) || [];
-    if (!candidates.some(i => cards[i] === sample)) failures.push('読み検索インデックスの候補漏れ: ' + term);
+  const readingTermsByPrefix = new Map();
+  const readingCards = new Set();
+  for (let i = 0; i < cards.length; i++) {
+    for (const reading of readings(cards[i])) {
+      const normalized = norm(reading);
+      if (normalized.length < 3) continue;
+      readingCards.add(i);
+      const prefix = normalized.slice(0, 3);
+      if (!readingTermsByPrefix.has(prefix)) readingTermsByPrefix.set(prefix, new Set());
+      readingTermsByPrefix.get(prefix).add(i);
+    }
   }
-  console.log(JSON.stringify({cards:cards.length, aliases:aliasData.entries.length, aliasTerms:aliasData.entries.reduce((n,e)=>n+e.aliases.length,0), readingCards:readingCards.length, failures}, null, 2));
+  if (!readingCards.size) failures.push('3文字以上の読みデータがありません');
+  // Check every card's reading prefix, grouped by unique prefix to keep this fast.
+  for (const [term, expectedIndexes] of readingTermsByPrefix) {
+    const candidates = index.candidates(term) || [];
+    const candidateSet = new Set(candidates);
+    for (const expectedIndex of expectedIndexes) {
+      if (!candidateSet.has(expectedIndex)) {
+        failures.push('読み検索インデックスの候補漏れ: ' + term + ' -> card index ' + expectedIndex);
+        break;
+      }
+    }
+  }
+  console.log(JSON.stringify({cards:cards.length, aliases:aliasData.entries.length, aliasTerms:aliasData.entries.reduce((n,e)=>n+e.aliases.length,0), readingCards:readingCards.size, uniqueReadingPrefixes:readingTermsByPrefix.size, failures}, null, 2));
   if (failures.length) process.exitCode = 1;
 })().catch(e => { console.error(e); process.exitCode = 1; });

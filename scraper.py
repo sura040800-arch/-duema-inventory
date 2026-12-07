@@ -51,6 +51,15 @@ CARD_NAME_OVERRIDES = {
     "dmex08-027": "ジョーカード",
     "promoy16-061": "ジョーカード",
 }
+
+# DM Wikiで読みを確認できたカード名。機械生成の誤読を避けるため、同名版にも適用する。
+CARD_RUBY_OVERRIDES = {
+    "剛撃戦攻ドルゲーザ / ドンドン吸い込むナウ": "ごうげきせんこうどるげーざ / どんどんすいこむなう",
+    "西虎の炎 ボルメテウス・イエロー / ボルメテウス・スパーク": "せいこのほのお ぼるめてうす・いえろー / ぼるめてうす・すぱーく",
+    "北武の炎 ボルメテウス・ブラック / ボルメテウス・ソウル": "ほくぶのほのお ぼるめてうす・ぶらっく / ぼるめてうす・そうる",
+    "南雀の炎 ボルメテウス・レッド / ボルメテウス・スクラッパー": "なんじゃくのほのお ぼるめてうす・れっど / ぼるめてうす・すくらっぱー",
+    "青寂の精霊龍 カーネル / サイレント・ジェラシー": "せいじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
+}
 _request_lock = threading.Lock()
 _last_request_at = 0.0
 _wiki_request_lock = threading.Lock()
@@ -1242,6 +1251,15 @@ def main():
         if clean_card_name(card.get("name", ""))
     }
     for card_name, group in groups.items():
+        verified_reading = CARD_RUBY_OVERRIDES.get(card_name)
+        if verified_reading:
+            for card in group:
+                card["card_ruby"] = verified_reading
+                card["ruby_checked"] = True
+                card["ruby_source"] = "verified_override"
+                card["ruby_attempted_at"] = now.isoformat(timespec="seconds")
+            continue
+
         existing_reading = next((
             c.get("card_ruby") for c in group
             if c.get("card_ruby") and c.get("ruby_source") not in ("generated", "fallback")

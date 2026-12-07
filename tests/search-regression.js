@@ -109,6 +109,9 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
   if (!deckSearchBlock.includes('readingTerms(c).map(norm)') || !deckSearchBlock.includes('deckNameTerms(c).some')) {
     failures.push('デッキメーカー検索の読み参照がありません');
   }
+  if (!appSource.includes('const deckCandidates=deckQuery&&S.inventorySearchIndex?S.inventorySearchIndex.candidates(deckQuery):null') || !appSource.includes('const deckSource=deckCandidates?deckCandidates.map(i=>S.cards[i]):S.cards')) {
+    failures.push('デッキメーカー検索で軽量インデックスが使われていません');
+  }
   if (namesWithPageMetadata) failures.push('カード名に公式ページ末尾情報が残っています: ' + namesWithPageMetadata + '件');
   if (namesWithCardNumberSuffix) failures.push('カード名にカード番号の末尾情報が残っています: ' + namesWithCardNumberSuffix + '件');
   for (const entry of aliasData.entries) {

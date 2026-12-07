@@ -1170,7 +1170,7 @@
   {
     "id": "dm26bd1-SP004",
     "name": "西虎の炎 ボルメテウス・イエロー / ボルメテウス・スパーク",
-    "card_ruby": "にしとらのほのお ぼるめてうす・いえろー / ぼるめてうす・すぱーく",
+    "card_ruby": "せいこのほのお ぼるめてうす・いえろー / ぼるめてうす・すぱーく",
     "ruby_checked": true,
     "number": "dm26bd1-SP004",
     "type": "クリーチャー",
@@ -1206,8 +1206,8 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-SP004",
     "release_order": 28,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T11:46:02+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26bd1-SP005",
@@ -1254,7 +1254,7 @@
   {
     "id": "dm26bd1-SP006",
     "name": "北武の炎 ボルメテウス・ブラック / ボルメテウス・ソウル",
-    "card_ruby": "きたたけしのほのお ぼるめてうす・ぶらっく / ぼるめてうす・そうる",
+    "card_ruby": "ほくぶのほのお ぼるめてうす・ぶらっく / ぼるめてうす・そうる",
     "ruby_checked": true,
     "number": "dm26bd1-SP006",
     "type": "クリーチャー",
@@ -1290,13 +1290,13 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-SP006",
     "release_order": 30,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T08:33:11+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26bd1-SP007",
     "name": "南雀の炎 ボルメテウス・レッド / ボルメテウス・スクラッパー",
-    "card_ruby": "みなみすずめのほのお ぼるめてうす・れっど / ぼるめてうす・すくらっぱー",
+    "card_ruby": "なんじゃくのほのお ぼるめてうす・れっど / ぼるめてうす・すくらっぱー",
     "ruby_checked": true,
     "number": "dm26bd1-SP007",
     "type": "クリーチャー",
@@ -1332,13 +1332,13 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-SP007",
     "release_order": 31,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T08:33:11+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26bd1-014",
     "name": "西虎の炎 ボルメテウス・イエロー / ボルメテウス・スパーク",
-    "card_ruby": "にしとらのほのお ぼるめてうす・いえろー / ぼるめてうす・すぱーく",
+    "card_ruby": "せいこのほのお ぼるめてうす・いえろー / ぼるめてうす・すぱーく",
     "ruby_checked": true,
     "number": "dm26bd1-014",
     "type": "クリーチャー",
@@ -1374,8 +1374,8 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-014",
     "release_order": 32,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T11:46:02+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26bd1-015",
@@ -1631,7 +1631,7 @@
   {
     "id": "dm26bd1-021",
     "name": "北武の炎 ボルメテウス・ブラック / ボルメテウス・ソウル",
-    "card_ruby": "きたたけしのほのお ぼるめてうす・ぶらっく / ぼるめてうす・そうる",
+    "card_ruby": "ほくぶのほのお ぼるめてうす・ぶらっく / ぼるめてうす・そうる",
     "ruby_checked": true,
     "number": "dm26bd1-021",
     "type": "クリーチャー",
@@ -1667,13 +1667,13 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-021",
     "release_order": 39,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T08:33:11+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26bd1-022",
     "name": "南雀の炎 ボルメテウス・レッド / ボルメテウス・スクラッパー",
-    "card_ruby": "みなみすずめのほのお ぼるめてうす・れっど / ぼるめてうす・すくらっぱー",
+    "card_ruby": "なんじゃくのほのお ぼるめてうす・れっど / ぼるめてうす・すくらっぱー",
     "ruby_checked": true,
     "number": "dm26bd1-022",
     "type": "クリーチャー",
@@ -1709,8 +1709,8 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-022",
     "release_order": 40,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T08:33:11+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26bd1-023",
@@ -2383,7 +2383,7 @@
   {
     "id": "dm26bd1-032",
     "name": "青寂の精霊龍 カーネル / サイレント・ジェラシー",
-    "card_ruby": "あおじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
+    "card_ruby": "せいじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
     "ruby_checked": true,
     "number": "dm26bd1-032",
     "type": "クリーチャー",
@@ -2419,8 +2419,8 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-032",
     "release_order": 57,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T11:46:02+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26bd1-ex025",
@@ -6754,7 +6754,7 @@
   {
     "id": "dm26ex5-029",
     "name": "青寂の精霊龍 カーネル / サイレント・ジェラシー",
-    "card_ruby": "あおじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
+    "card_ruby": "せいじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
     "ruby_checked": true,
     "number": "dm26ex5-029",
     "type": "クリーチャー",
@@ -6790,8 +6790,8 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex5-029",
     "release_order": 162,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T11:46:02+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26ex5-030",
@@ -11270,7 +11270,7 @@
   {
     "id": "dm26ex4-032",
     "name": "剛撃戦攻ドルゲーザ / ドンドン吸い込むナウ",
-    "card_ruby": "つよしげきせんこうどるげーざ / どんどんすいこむなう",
+    "card_ruby": "ごうげきせんこうどるげーざ / どんどんすいこむなう",
     "ruby_checked": true,
     "number": "dm26ex4-032",
     "type": "クリーチャー",
@@ -11306,8 +11306,8 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex4-032",
     "release_order": 270,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T08:33:11+00:00",
-    "ruby_source": "generated"
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm26ex4-033",
@@ -76937,10 +76937,10 @@
     ],
     "release_order": 2464,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-06T11:46:02+00:00",
-    "card_ruby": "あおじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
+    "ruby_attempted_at": "2026-12-07T03:03:08+00:00",
+    "card_ruby": "せいじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
     "ruby_checked": true,
-    "ruby_source": "generated"
+    "ruby_source": "verified_override"
   },
   {
     "id": "dm25ex2-082",

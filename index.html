@@ -370,7 +370,7 @@ function ownershipUsage(versions){
 }
 // Prefer the earliest known non-promotional printing as the representative card.
 function printingDate(c){for(const k of ['releaseDate','release_date','発売日','date','publishedAt','published_at']){const v=vals(c,k).find(x=>x);if(v){const t=Date.parse(String(v));if(Number.isFinite(t))return t}}return Infinity}
-function isPromoPrinting(c){const raw=[num(c),...rare(c),...vals(c,'set'),...vals(c,'setName'),...vals(c,'収録弾')].join(' ').normalize('NFKC').toLowerCase();return /プロモ|プロモーション|promotional|promo/.test(raw)||/(?:^|[\\s/_-])(?:p|pr)(?:[\\s/_-]|\\d|$)/i.test(raw)}
+function isPromoPrinting(c){const raw=[num(c),...rare(c),...vals(c,'set'),...vals(c,'setName'),...vals(c,'収録弾')].join(' ').normalize('NFKC').toLowerCase();return /プロモ|プロモーション|promotional|promo/.test(raw)||/(?:^|[\s/_-])(?:p|pr)(?:[\s/_-]|\d|$)/i.test(raw)}
 function preferredPrinting(group){
  // 初期版はプロモを除いた通常収録のうち、公式カード一覧で最も古い掲載順を優先する。
  const regular=group.filter(c=>!isPromoPrinting(c)),pool=regular.length?regular:group;

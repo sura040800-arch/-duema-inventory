@@ -1142,15 +1142,21 @@ def main():
             repaired_count += 1
             print(f"確認済み名称を適用 {cid}: {name}", flush=True)
 
-    repair_targets = [
+    all_repair_targets = [
         (cid, card.get("url") or all_links.get(cid, ""), card.get("release_order", 999999999))
         for cid, card in cards_by_id.items()
         if cid not in CARD_NAME_OVERRIDES
         and not is_valid_card_name(card.get("name", ""))
         and (card.get("url") or all_links.get(cid))
     ]
+    # 1回の実行での再取得は最大25枚。残りは次回の定期実行に回し、長時間化を防ぐ。
+    repair_targets = all_repair_targets[:25]
+    deferred_repairs = max(0, len(all_repair_targets) - len(repair_targets))
+    print(
+        f"異常カード名の公式再取得対象: {len(repair_targets)}枚 / 次回へ繰越: {deferred_repairs}枚",
+        flush=True,
+    )
     if repair_targets:
-        print(f"異常カード名の公式再取得対象: {len(repair_targets)}枚", flush=True)
         with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, 4)) as executor:
             futures = {executor.submit(fetch_card, item): item for item in repair_targets}
             for index, future in enumerate(as_completed(futures), 1):

@@ -87,3 +87,9 @@
 - commit `427bd3ff93086859032c60498bdb8937d83a9db4`。
 - `.github/workflows/search-regression.yml` に `scraper.py` の変更時も起動する軽量Python構文チェックを追加。commit `6a408401ed141ecdeb3736411a54318f9809af0f`。
 - 構文チェック＋検索回帰テストのActions run `47735148346` は確認時点で実行中。完了結果を確認してから修復処理の実データ反映に進む。
+
+
+## 2026-12-07 修復処理の実行開始
+- `.github/workflows/update-cards.yml` に同ワークフローファイル変更時のpushトリガーを追加。push時は既存設定により `RUBY_ONLY=1` となり、公式カード一覧の全巡回を避けて保存済みカードURLから読み再照合・異常名修復を行う。カードデータの自動コミットは `data/cards.json` / `data/card_ids.json` のみを対象とするため、通常のデータ更新コミットで再帰実行しない。
+- commit `2d24c0fb3c88be2c33c997660696045b9c7665db` でトリガー追加。
+- 実行run `47735263099`（デュエマ公式カード自動更新）が開始。確認時点ではCheckout中。完了後に修復成功件数と検索回帰テストを確認する。

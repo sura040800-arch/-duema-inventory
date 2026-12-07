@@ -8,6 +8,7 @@ on:
       - "search-index.js"
       - "index.html"
       - "tests/search-regression.js"
+      - "scraper.py"
       - ".github/workflows/search-regression.yml"
   workflow_dispatch:
 
@@ -25,5 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Verify scraper Python syntax
+        run: python -m py_compile scraper.py
       - name: Verify full-card search index and nickname aliases
         run: node tests/search-regression.js

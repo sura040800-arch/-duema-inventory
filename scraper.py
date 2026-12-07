@@ -37,6 +37,18 @@ WIKI_REQUEST_INTERVAL = 0.75
 WIKI_MAX_WORKERS = 5
 RUBY_RETRY_DAYS = 1
 RUBY_RETRY_BATCH = 100
+
+# 公式詳細ページにカード名が掲載されない特殊カードの確認済み名称。
+# DMEX-08の22〜27番とPROMO-Y16 P61/Y16は同じ「ジョーカード」。
+CARD_NAME_OVERRIDES = {
+    "dmex08-022": "ジョーカード",
+    "dmex08-023": "ジョーカード",
+    "dmex08-024": "ジョーカード",
+    "dmex08-025": "ジョーカード",
+    "dmex08-026": "ジョーカード",
+    "dmex08-027": "ジョーカード",
+    "promoy16-061": "ジョーカード",
+}
 _request_lock = threading.Lock()
 _last_request_at = 0.0
 _wiki_request_lock = threading.Lock()
@@ -1127,12 +1139,21 @@ def main():
                 except Exception as exc:
                     print(f"カード名修復失敗 {cid}: {exc}", flush=True)
                     refreshed = None
+                current = cards_by_id[cid]
                 if refreshed and is_valid_card_name(refreshed.get("name", "")):
-                    current = cards_by_id[cid]
                     for key, value in refreshed.items():
                         if value not in (None, "", []):
                             current[key] = value
                     repaired_count += 1
+                elif cid in CARD_NAME_OVERRIDES:
+                    # 公式詳細に見出しが存在しない特殊カードは、照合済み名称を採用。
+                    current["name"] = CARD_NAME_OVERRIDES[cid]
+                    current["card_ruby"] = CARD_NAME_OVERRIDES[cid]
+                    current["ruby_checked"] = True
+                    current["ruby_source"] = "verified_override"
+                    current["name_source"] = "dmwiki_verified"
+                    repaired_count += 1
+                    print(f"確認済み名称を適用 {cid}: {current['name']}", flush=True)
                 if index % 10 == 0 or index == len(futures):
                     print(f"異常カード名の修復: {index}/{len(futures)} / 成功{repaired_count}", flush=True)
     print(f"異常カード名の修復成功: {repaired_count}/{len(repair_targets)}枚", flush=True)

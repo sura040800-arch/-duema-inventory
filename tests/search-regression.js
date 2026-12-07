@@ -80,6 +80,24 @@ function searchText(c) {
     appSource.indexOf('function deckNameTerms(c){'),
     appSource.indexOf('function image(c){')
   );
+  const imageHelperBlock = appSource.slice(
+    appSource.indexOf('function image(c){'),
+    appSource.indexOf('function img(c,')
+  );
+  if (!imageHelperBlock.includes('vals(c,k)')) {
+    failures.push('画像URL取得が入れ子データを参照していません');
+  }
+  if (!imageHelperBlock.includes('c.number||c.id')) {
+    failures.push('画像URLのカードIDフォールバックがありません');
+  }
+  const initialHelperBlock = appSource.slice(
+    appSource.indexOf('function printingDate(c){'),
+    appSource.indexOf('function renderInventory(){')
+  );
+  if (!initialHelperBlock.includes('bo-ao')) {
+    failures.push('初期版選定が公式一覧の古い掲載順を優先していません');
+  }
+
   const rubyOverrideStart = scraperSource.indexOf('CARD_RUBY_OVERRIDES = {');
 const rubyOverrideEnd = scraperSource.indexOf('}', rubyOverrideStart);
 const rubyOverrideBlock = scraperSource.slice(rubyOverrideStart, rubyOverrideEnd + 1);
@@ -210,8 +228,44 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
   if (missingReadingCards.length) {
     failures.push('読み検索に対応していないカードがあります: ' + missingReadingCards.length + '件');
   }
+  const imageUrlFieldKeys = ['image','imageUrl','image_url','cardImage','card_image','img','thumbnail','thumbnailUrl','thumbnail_url'];
+  const cardsWithStoredImageUrl = cards.filter(card =>
+    imageUrlFieldKeys.some(key => card[key] || (Array.isArray(card.sides) && card.sides.some(side => side?.[key])))
+  ).length;
+  const cardsWithoutStoredImageUrl = cards.length - cardsWithStoredImageUrl;
+  const cardsWithoutStableImageId = cards.filter(card => !(card.number || card.id)).length;
+  const printingGroups = new Map();
+  for (const card of cards) {
+    const key = norm(String(card.name || card.cardName || '').replace(/\\s*[（(]\\s*DM[A-Z0-9-]*\\s+[^()（）]*?\\/[^()（）]*?[）)]\\s*$/i, ''));
+    if (!key) continue;
+    if (!printingGroups.has(key)) printingGroups.set(key, []);
+    printingGroups.get(key).push(card);
+  }
+  let multiPrintingGroups = 0;
+  let groupsMissingReleaseOrder = 0;
+  let promoOnlyGroups = 0;
+  for (const group of printingGroups.values()) {
+    if (group.length < 2) continue;
+    multiPrintingGroups++;
+    const regular = group.filter(card => {
+      const raw = [card.number, card.id, card.rarity, card.rare, card.set, card.setName, card['収録弾']]
+        .flat(Infinity).filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
+      return !/プロモ|プロモーション|promotional|promo/.test(raw) &&
+        !/(?:^|[\\s/_-])(?:p|pr)(?:[\\s/_-]|\\d|$)/i.test(raw);
+    });
+    if (!regular.length) promoOnlyGroups++;
+    if (regular.length > 1 && regular.some(card => !Number.isFinite(Number(card.release_order)))) {
+      groupsMissingReleaseOrder++;
+    }
+  }
   console.log(JSON.stringify({
     cards: cards.length,
+    multiPrintingGroups,
+    groupsMissingReleaseOrder,
+    promoOnlyGroups,
+    cardsWithStoredImageUrl,
+    cardsWithoutStoredImageUrl,
+    cardsWithoutStableImageId,
     namesWithPageMetadata,
     namesWithCardNumberSuffix,
     aliases: aliasData.entries.length,

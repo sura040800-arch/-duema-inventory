@@ -123,3 +123,12 @@
 - 2026-12-07 02:39時点の回帰テストでは、カード24,135件中、読み検索対象24,135件、検索可能な読み欠落0件、公式ページ末尾情報0件、テスト失敗0件。run `47737165858` success。
 - 上記テストはデータ更新前後のコミット競合で一時的に旧版へ戻ったことがある。自動カード更新workflowのコミット処理を `git reset --mixed origin/main` に変更し、カードJSON以外の既存変更を誤ってステージ・巻き戻ししないよう修正。commit `c3c921d1bee8d532771daa621b58449217a6b1aa`。
 - 最新data commit `5986d0e4d90d4a864b2b24638c84ff46e0c76fe5` 後の回帰テストを再実行し、残存末尾情報チェックも含めて成功することを確認する。
+
+
+## 2026-12-07 最終回帰確認
+- 最新data commit `5986d0e4d90d4a864b2b24638c84ff46e0c76fe5` 後、検索回帰run `47737460467` がsuccess。
+- 出力: cards 24,135 / readingCards 24,135 / cardsWithoutSearchableReading 0 / namesWithPageMetadata 0 / namesWithCardNumberSuffix 0 / failures []。
+- 短い読みも検索対象に含める。3文字未満の検索語はインデックス候補を絞らず全カードfallbackで照合するため、1〜2文字の読みも検索可能として扱う。
+- 最新Pages deployment run `47737474895` success。GitHub Pagesへの公開反映完了。
+- 自動更新workflowのコミット処理は `git reset --mixed origin/main` に変更済み。カードデータ以外のファイルを自動更新時に誤って巻き戻さない。
+- 次の優先事項は、所持カード検索とデッキメーカー検索の実ブラウザ確認、および読みの正確性（特に機械生成読み）の品質監査。読みデータが存在することと読みが正確であることは別に検証する。

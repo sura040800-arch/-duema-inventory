@@ -9,6 +9,7 @@ on:
       - "index.html"
       - "tests/search-regression.js"
       - "scraper.py"
+      - "HANDOVER.md"
       - ".github/workflows/search-regression.yml"
   workflow_dispatch:
 

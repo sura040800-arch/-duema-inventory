@@ -104,7 +104,7 @@ function searchText(c) {
       readingTermsByPrefix.get(prefix).add(i);
     }
   }
-  if (!readingCards.size) failures.push('3文字以上の読みデータがありません');
+  if (!readingCards.size) failures.push('検索可能な読みデータがありません');
   // Check every card's reading prefix, grouped by unique prefix to keep this fast.
   for (const [term, expectedIndexes] of readingTermsByPrefix) {
     const candidates = index.candidates(term) || [];

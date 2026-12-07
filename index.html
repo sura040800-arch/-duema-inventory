@@ -339,7 +339,7 @@ function deckNameMatches(c,query){
 }
 function image(c){
  const keys=['image','imageUrl','image_url','cardImage','card_image','img','thumbnail','thumbnailUrl','thumbnail_url','data-src','data-original','data-lazy-src'];
- const candidates=keys.flatMap(k=>[c[k],...faces(c).map(f=>f?.[k])]);
+ const candidates=keys.flatMap(k=>vals(c,k));
  for(const raw of candidates){let u=String(raw||'').trim();if(!u)continue;u=u.split(/\s+/)[0].replace(/,.*$/,'');if(/^https?:\/\//i.test(u))return u;if(u.startsWith('//'))return 'https:'+u;if(u.startsWith('/'))return 'https://dm.takaratomy.co.jp'+u;if(u.startsWith('wp-content/'))return 'https://dm.takaratomy.co.jp/'+u}
  const x=String(c.number||c.id||'').trim();return x?'https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x)+'.jpg':''
 }

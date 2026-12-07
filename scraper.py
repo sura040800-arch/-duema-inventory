@@ -489,7 +489,11 @@ def discover_all_cards():
 def clean_card_name(value):
     """カード番号・商品情報などの末尾を除いたカード名。"""
     value = clean_text(value)
-    value = re.sub(r"\s*\|\s*デュエル・マスターズ\s*$", "", value)
+    value = re.sub(
+        r"\s*[-|｜:]\s*(?:デュエル・マスターズ|カード詳細).*$",
+        "",
+        value,
+    )
     value = re.sub(
         r"\s*[（(]\s*DM[A-Z0-9-]*\s+[^()（）]*?/[^()（）]*?[）)]\s*$",
         "",
@@ -1130,6 +1134,17 @@ def main():
     # 既存データ内の空欄名・ページタイトル等を、公式詳細ページから少数ずつ修復する。
     # 正式名が確認できた場合だけ反映し、失敗時は元レコードを保持する。
     repaired_count = 0
+    normalized_name_count = 0
+    # 公式ページのtitle文字列がそのまま保存されたレコードは、既存文字列から
+    # ページ共通の末尾情報・カード番号だけを除去する。新規通信は不要。
+    for current in cards_by_id.values():
+        raw_name = clean_text(current.get("name", ""))
+        if raw_name and not is_valid_card_name(raw_name):
+            normalized_name = clean_card_name(raw_name)
+            if is_valid_card_name(normalized_name):
+                current["name"] = normalized_name
+                normalized_name_count += 1
+
     # 詳細ページにカード名がないことを確認済みの特殊カードは、再通信せず名称を補完。
     for cid, name in CARD_NAME_OVERRIDES.items():
         current = cards_by_id.get(cid)
@@ -1183,6 +1198,7 @@ def main():
                     print(f"確認済み名称を適用 {cid}: {current['name']}", flush=True)
                 if index % 10 == 0 or index == len(futures):
                     print(f"異常カード名の修復: {index}/{len(futures)} / 成功{repaired_count}", flush=True)
+    print(f"ページ末尾情報の一括除去: {normalized_name_count}枚", flush=True)
     print(f"異常カード名の修復成功: {repaired_count}/{len(repair_targets)}枚", flush=True)
 
     # 公式検索から一時的に消えた既存カードも削除しない。
@@ -1406,6 +1422,7 @@ def main():
     print(f"カード数: {len(cards)}枚", flush=True)
     print(f"新規取得: {len(new_cards)}枚", flush=True)
     print(f"異常カード名の修復: {repaired_count}枚", flush=True)
+    print(f"ページ末尾情報の一括除去: {normalized_name_count}枚", flush=True)
     print(f"公式一覧外として保持: {archived_count}枚", flush=True)
     print(f"読みあり: {found_unique}/{len(groups)}種類", flush=True)
     print(f"Wiki確認ルビ: {wiki_unique}種類", flush=True)

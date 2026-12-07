@@ -261,9 +261,7 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
     }
     return {id: cardId, attempts};
   }));
-  const imageProbeFailures = imageProbeResults.filter(result =>
-    result.error || !(result.status === 200 || result.status === 206) || !result.image
-  );
+  const imageProbeFailures = imageProbeResults.filter(result => !result.workingSuffix);
 
   const printingGroups = new Map();
   for (const card of cards) {

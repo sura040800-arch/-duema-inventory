@@ -117,7 +117,17 @@ function searchText(c) {
     const source = card.ruby_source || 'unspecified';
     readingSourceCounts[source] = (readingSourceCounts[source] || 0) + 1;
     if (!cardReadings.some(value => norm(value).length >= 3)) {
-      missingReadingCards.push({id: card.id ?? null, name: sourceName, ruby_source: source});
+      missingReadingCards.push({
+        id: card.id ?? null,
+        name: sourceName,
+        card_ruby: card.card_ruby ?? null,
+        ruby_source: source,
+        ruby_checked: card.ruby_checked ?? null,
+        number: card.number ?? null,
+        url: card.url ?? null,
+        image: card.image ?? null,
+        sideNames: Array.isArray(card.sides) ? card.sides.map(side => side?.name || side?.cardName || '').filter(Boolean) : []
+      });
     }
     if (cardReadings.some(value => norm(value) === norm(sourceName) && norm(sourceName))) {
       identityReadingCards.push({id: card.id ?? null, name: sourceName, ruby_source: source});

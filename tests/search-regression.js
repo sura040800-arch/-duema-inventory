@@ -17,15 +17,29 @@ function norm(s) {
 function split(v) {
   if (Array.isArray(v)) return v.flatMap(split);
   if (v && typeof v === 'object') return Object.values(v).flatMap(split);
-  return typeof v === 'string' || typeof v === 'number' ? [String(v)] : [];
+  return typeof v === 'string' || typeof v === 'number' ? String(v).split(/[／\\/,、;；\\n\\r]+/).map(x => x.trim()).filter(Boolean) : [];
 }
 const readingKeys = ['card_ruby','cardRuby','ruby','reading','yomi','furigana','kana','kana_name','kanaName','読み','読み仮名','ルビ'];
+const nestedContainers = ['data','detail','details','card','cardData','card_data','metadata','info','attributes'];
+function values(c, key) {
+  const out = [];
+  const faces = Array.isArray(c?.sides) && c.sides.length ? c.sides : [c];
+  for (const face of [...new Set([c, ...faces])]) {
+    const roots = [face];
+    for (let i = 0; i < roots.length; i++) {
+      const root = roots[i];
+      if (!root || typeof root !== 'object') continue;
+      const value = root[key];
+      if (value != null && value !== '') out.push(...(Array.isArray(value) ? value : [value]));
+      if (i === 0) for (const container of nestedContainers) {
+        if (root[container] && typeof root[container] === 'object') roots.push(root[container]);
+      }
+    }
+  }
+  return out;
+}
 function readings(c) {
-  const nested = Array.isArray(c.sides) ? c.sides : [];
-  return [...new Set([
-    ...readingKeys.flatMap(k => split(c[k])),
-    ...nested.flatMap(f => readingKeys.flatMap(k => split(f && f[k])))
-  ].filter(Boolean))];
+  return [...new Set(readingKeys.flatMap(k => values(c, k).flatMap(split)).filter(Boolean))];
 }
 function names(c) {
   const nested = Array.isArray(c.sides) ? c.sides : [];

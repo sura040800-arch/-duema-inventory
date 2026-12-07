@@ -498,17 +498,23 @@ def clean_card_name(value):
 
 
 def is_valid_card_name(value):
-    """ページ見出しやカード番号だけの誤取得を正式カード名として扱わない。"""
-    value = clean_card_name(value)
-    if not value or len(value) > 120:
+    """ページ見出しやカード番号付きメタデータを正式カード名として扱わない。"""
+    # 検証時に先にclean_card_nameを通すと、異常な元タイトルを正常と誤判定し、
+    # cards.json側にメタデータ付き文字列が残るため、必ず生の候補を検査する。
+    value = clean_text(value)
+    if not value or len(value) > 160:
         return False
     if any(marker in value for marker in ("デュエル・マスターズ", "カード詳細", "404 Not Found")):
         return False
-    if re.fullmatch(r"[（(]?DM[A-Z0-9-]*\s+[^()（）]*?/[^()（）]*?[）)]?", value, re.I):
+    if re.search(
+        r"[（(]\\s*DM[A-Z0-9-]*\\s+[^()（）]*?/[^()（）]*?[）)](?:\\s*\\|.*)?$",
+        value,
+        re.I,
+    ):
         return False
-    # カード名そのものに「:||」等の記号を含むカードがあるため、
-    # 縦棒を一律禁止せず、公式ページ共通のメタデータ表記だけを除外する。
-    if re.search(r"\s\|\s*(?:デュエル・マスターズ|カード詳細)", value):
+    if re.fullmatch(r"[（(]?DM[A-Z0-9-]*\\s+[^()（）]*?/[^()（）]*?[）)]?", value, re.I):
+        return False
+    if re.search(r"\\s\\|\\s*(?:デュエル・マスターズ|カード詳細)", value):
         return False
     normalized = unicodedata.normalize("NFKC", value)
     return bool(re.search(r"[ぁ-ゖァ-ヺ一-龯々〆ヵヶA-Za-z0-9]", normalized))

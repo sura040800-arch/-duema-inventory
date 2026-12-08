@@ -1206,7 +1206,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-SP004",
     "release_order": 28,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -1290,7 +1290,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-SP006",
     "release_order": 30,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -1332,7 +1332,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-SP007",
     "release_order": 31,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -1374,7 +1374,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-014",
     "release_order": 32,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -1667,7 +1667,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-021",
     "release_order": 39,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -1709,7 +1709,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-022",
     "release_order": 40,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -2419,7 +2419,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26bd1-032",
     "release_order": 57,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -6790,7 +6790,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex5-029",
     "release_order": 162,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -11306,7 +11306,7 @@
     "url": "https://dm.takaratomy.co.jp/card/detail/?id=dm26ex4-032",
     "release_order": 270,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "ruby_source": "verified_override"
   },
   {
@@ -76937,7 +76937,7 @@
     ],
     "release_order": 2464,
     "official_listed": true,
-    "ruby_attempted_at": "2026-12-07T06:11:09+00:00",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00",
     "card_ruby": "せいじゃくのせいれいりゅう かーねる / さいれんと・じぇらしー",
     "ruby_checked": true,
     "ruby_source": "verified_override"
@@ -591024,9 +591024,9 @@
         "flavor": "古代の軍勢によって次元の狭間へと追いやられた騎士達は、さらにマッドでロックな存在に進化していった。 同名カードが含まれる商品を表示 DM-34 神化編 第3弾 烈火の刃(クロス・ジェネレーション) +1SUPER"
       }
     ],
-    "card_ruby": "じゃがんじゅうしだーく・るしふぁー",
-    "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-07T02:27:10+00:00"
+    "card_ruby": "じゃがんじゅうしダーク・ルシファー",
+    "ruby_source": "dmwiki",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00"
   },
   {
     "id": "dm34+1s-003",
@@ -622422,9 +622422,9 @@
         "flavor": "今、まさに戦国時代が始まらん！真の覇者はいったい誰だ！？ 同名カードが含まれる商品を表示 DM-27 極神編 第4弾 完全極神(パーフェクト・ヘヴン)+1DREAM"
       }
     ],
-    "card_ruby": "あるてぃめっと・かげとら・どらごん",
-    "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-07T02:27:10+00:00"
+    "card_ruby": "アルティメット・かげとら・ドラゴン",
+    "ruby_source": "dmwiki",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00"
   },
   {
     "id": "dm27+1d-002",
@@ -622505,9 +622505,9 @@
         "flavor": "同名カードが含まれる商品を表示 DM-27 極神編 第4弾 完全極神(パーフェクト・ヘヴン)+1DREAM"
       }
     ],
-    "card_ruby": "ほしりゅうぐれいてすと・あーす",
-    "ruby_source": "generated",
-    "ruby_attempted_at": "2026-12-07T02:27:10+00:00"
+    "card_ruby": "せいりゅうグレイテスト・アース",
+    "ruby_source": "dmwiki",
+    "ruby_attempted_at": "2026-12-08T06:22:55+00:00"
   },
   {
     "id": "dm27-s01",

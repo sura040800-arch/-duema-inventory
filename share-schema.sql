@@ -54,7 +54,7 @@ begin
   end if;
   loop
     new_code := upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
-    exit when not exists(select 1 from public.dm_share_groups where dm_share_groups.invite_code=new_code);
+    exit when not exists(select 1 from public.dm_share_groups as g where g.invite_code=new_code);
   end loop;
   insert into public.dm_share_groups(invite_code,owner_id) values(new_code,auth.uid()) returning id into new_group;
   insert into public.dm_share_members(group_id,user_id) values(new_group,auth.uid());

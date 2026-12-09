@@ -97,6 +97,9 @@ function searchText(c) {
   if (!initialHelperBlock.includes('bo-ao')) {
     failures.push('初期版選定が公式一覧の古い掲載順を優先していません');
   }
+  if (!initialHelperBlock.includes('versions.some(v=>!isPromoPrinting(v))')) {
+    failures.push('プロモ版しかないカードを初期版として表示しない判定がありません');
+  }
 
   const rubyOverrideStart = scraperSource.indexOf('CARD_RUBY_OVERRIDES = {');
 const rubyOverrideEnd = scraperSource.indexOf('}', rubyOverrideStart);

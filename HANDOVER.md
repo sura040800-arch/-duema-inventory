@@ -172,3 +172,5 @@
 
 - 追加確認: commit `a8329ff` の回帰run #61（`48197998970`）success、テスト追加commit `e0bb16b` のrun #62（`48198004271`）success。run #62の結果は cards 24,135 / multiPrintingGroups 4,916 / groupsMissingReleaseOrder 0 / promoOnlyGroups 21 / imageProbeCount 20 / imageProbeFailures 0 / readingCards 24,135 / cardsWithoutSearchableReading 0 / failures []。
 - 画像処理は保存済みURLが失敗した場合もカードID由来の公式URL候補へ順に切り替える `onerror` fallback を実装済み。20件サンプルは候補のHTTP応答確認まで成功。ただし、全16,343件のURL検査ではない。
+
+- 2026-12-09 画像監査を拡張。commit `7cb7a1e` で公式URLのサンプルを20件から100件へ増やし、同時接続を4件に制限。回帰run #65（`48218140176`）success。100件すべてで画像URL候補が見つかり、`imageProbeFailures=[]`。画像IDから生成する16,343件全体のうち100件の層化サンプル検査であり、全件検査ではない。

@@ -81,14 +81,24 @@ function searchText(c) {
     appSource.indexOf('function image(c){')
   );
   const inventoryRenderBlock = appSource.slice(
-    appSource.indexOf('function renderInventory(){'),
-    appSource.indexOf('function renderFav(){')
+    appSource.indexOf('function renderInventory('),
+    appSource.indexOf('function renderFav()')
   );
-  if (!inventoryRenderBlock.includes('groups.slice(0,S.limit)') || !inventoryRenderBlock.includes('id="invLoadMore"')) {
-    failures.push('所持カード一覧の追加表示ボタンまたは表示上限がありません');
+  const inventoryLoadBlock = appSource.slice(
+    appSource.indexOf('function loadMoreInventory()'),
+    appSource.indexOf('function renderFav()')
+  );
+  if (!inventoryLoadBlock.includes('slice(start,end)') || !inventoryLoadBlock.includes('start+150')) {
+    failures.push('所持カード一覧が150種類ずつ追加されません');
   }
-  if (!appSource.includes("if(e.target.closest('#invLoadMore')){S.limit+=150;renderInventory();return}")) {
-    failures.push('所持カード一覧の追加表示操作が登録されていません');
+  if (!inventoryLoadBlock.includes('IntersectionObserver') || !inventoryLoadBlock.includes('rootMargin')) {
+    failures.push('所持カード一覧が末尾到達時に自動追加読み込みされません');
+  }
+  if (!inventoryLoadBlock.includes("appendChild(template.content)")) {
+    failures.push('追加読み込みが既存一覧へ差分追加されません');
+  }
+  if (!appSource.includes("if(e.target.closest('#invLoadMore')){loadMoreInventory();return}")) {
+    failures.push('自動読み込み非対応環境向けの追加読み込み操作がありません');
   }
   if (appSource.includes('groups.slice(0,150)')) {
     failures.push('所持カード一覧が先頭150種類に固定されています');

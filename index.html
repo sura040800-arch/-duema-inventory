@@ -196,7 +196,7 @@ body.deck-mode .pcard img{width:100%!important;height:clamp(115px,19dvh,150px)!i
 <body>
 <header>
 <h1>デュエマ コレクション</h1>
-<div class="head"><input id="globalSearch" placeholder="カード名・読み方・番号・種族で検索"><button class="gear" id="settingsBtn">⚙️</button></div>
+<div class="head"><input id="globalSearch" placeholder="カード名・読み方・番号・種族で検索"><button class="gear" id="shareBtn" aria-label="共有">👥</button><button class="gear" id="settingsBtn">⚙️</button></div>
 </header>
 <main>
 <div class="tabs">
@@ -209,6 +209,18 @@ body.deck-mode .pcard img{width:100%!important;height:clamp(115px,19dvh,150px)!i
 <section id="decks" class="hidden"></section>
 </main>
 
+<div class="overlay" id="shareOverlay"><div class="sheet">
+<div class="sheet-head"><h2>👥 家族でコレクション共有</h2><button class="close" onclick="closeOverlay('shareOverlay')">×</button></div>
+<p class="muted">Supabase の接続情報を一度設定すると、この端末で保存されます。兄弟の端末でも同じ設定が必要です。</p>
+<div class="field"><label>Supabase Project URL</label><input id="shareUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="url"></div>
+<div class="field"><label>Supabase anon / publishable key</label><input id="shareKey" type="password" placeholder="公開用 anon key" autocomplete="off"></div>
+<button class="btn" style="width:100%" onclick="DuemaShare.configure()">接続設定を保存・接続確認</button>
+<div class="field"><label>新しく共有グループを作る</label><button class="btn green" style="width:100%" onclick="DuemaShare.create()">共有グループを作成</button></div>
+<div class="field"><label>招待コードで参加する</label><input id="shareJoinCode" placeholder="兄弟から受け取ったコード" autocapitalize="characters"><button class="btn" style="width:100%;margin-top:7px" onclick="DuemaShare.join()">この共有グループに参加</button></div>
+<div id="shareInviteBox" class="hidden" style="background:#eef0f2;border-radius:10px;padding:12px;text-align:center;margin-top:12px"><div class="muted">兄弟に伝える招待コード</div><div id="shareInviteCode" style="font-size:28px;font-weight:900;letter-spacing:4px;margin:7px"></div></div>
+<div id="shareConnected" class="hidden" style="margin-top:10px;color:#15803d;font-weight:800">共有グループに接続中</div>
+<div id="shareStatus" class="muted" style="margin-top:12px" aria-live="polite">未接続</div>
+</div></div>
 <div class="overlay" id="filterOverlay"><div class="sheet">
 <div class="sheet-head"><h2>絞り込み</h2><button class="close" onclick="closeOverlay('filterOverlay')">×</button></div>
 <div class="field"><label>文明</label><select id="fCiv"><option value="">すべて</option></select></div>
@@ -236,7 +248,7 @@ filter:{civ:'',race:'',rare:'',cost:''},deckFilter:{civ:'',civs:[],colorMode:'al
 };
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function save(){localStorage.setItem('duema_owned_v3',JSON.stringify(S.owned));localStorage.setItem('duema_favorites_v1',JSON.stringify(S.favs));localStorage.setItem('duema_decks_v3',JSON.stringify(S.decks))}
+function save(){localStorage.setItem('duema_owned_v3',JSON.stringify(S.owned));localStorage.setItem('duema_favorites_v1',JSON.stringify(S.favs));localStorage.setItem('duema_decks_v3',JSON.stringify(S.decks));window.DuemaShare?.queue?.()}
 function faces(c){return Array.isArray(c?.sides)&&c.sides.length?c.sides:[c]}
 function vals(c,k){
  const out=[]; const containers=['data','detail','details','card','cardData','card_data','metadata','info','attributes'];
@@ -628,8 +640,15 @@ document.body.addEventListener('click',e=>{if(e.target.closest('#invLoadMore')){
 async function load(){
 try{let r=await fetch('data/cards.json');let j=await r.json();S.cards=Array.isArray(j)?j:(j.cards||j.data||[]);try{let ar=await fetch('data/card_aliases.json');if(ar.ok)setAliasEntries(await ar.json());}catch(aliasError){console.warn('通称辞書の読み込みに失敗:',aliasError)}S.cardById=new Map(S.cards.map(c=>[id(c),c]));S.printingGroups=groupPrintings(S.cards);$('invStatus').textContent='検索データを準備中…';S.inventorySearchIndex=window.DuemaSearchIndex?await window.DuemaSearchIndex.build(S.cards,searchText,(done,total)=>{$('invStatus').textContent=`検索データ作成中 ${done.toLocaleString()} / ${total.toLocaleString()}`;}):null;$('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を表示（先頭150枚）`;populateFilters();renderInventory()}catch(e){$('invStatus').textContent='カードデータの読み込みに失敗しました。';console.error(e)}
 }
+window.DuemaData={
+get(){return {owned:S.owned,favs:S.favs,decks:S.decks}},
+set(p){S.owned=p?.owned&&typeof p.owned==='object'?p.owned:{};S.favs=p?.favs&&typeof p.favs==='object'?p.favs:{};S.decks=Array.isArray(p?.decks)?p.decks:[];save();renderInventory();renderFav();renderDecks()}
+};
+$('shareBtn').onclick=()=>window.DuemaShare?.open?.();
 load();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="share-client.js"></script>
 
 <style>
 /* Final mobile layout correction: larger deck cards, compact picker, less dead space. */

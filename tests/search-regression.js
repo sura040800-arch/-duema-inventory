@@ -84,7 +84,7 @@ function searchText(c) {
     appSource.indexOf('function renderInventory(){'),
     appSource.indexOf('function renderFav(){')
   );
-  if (!inventoryRenderBlock.includes('groups.slice(0,S.limit)') || !inventoryRenderBlock.includes('id=\\"invLoadMore\\"')) {
+  if (!inventoryRenderBlock.includes('groups.slice(0,S.limit)') || !inventoryRenderBlock.includes('id="invLoadMore"')) {
     failures.push('所持カード一覧の追加表示ボタンまたは表示上限がありません');
   }
   if (!appSource.includes("if(e.target.closest('#invLoadMore')){S.limit+=150;renderInventory();return}")) {

@@ -47,7 +47,7 @@
     if(mode==='create'){
       const {data,error}=await client.rpc('dm_create_share_group');if(error)throw error;
       groupId=data[0].group_id;const code=data[0].invite_code;
-      saveConfig({...config(),groupId});await write();subscribe(groupId);
+      saveConfig({...config(),groupId});await loadGroup(groupId);await write();subscribe(groupId);
       $('shareInviteCode').textContent=code;$('shareInviteBox').classList.remove('hidden');
       status('共有グループを作成しました。招待コードを兄弟に伝えてください。');
     } else {

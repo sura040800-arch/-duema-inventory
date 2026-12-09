@@ -291,7 +291,7 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
       const index = storedImageProbeCursor++;
       const card = storedImageProbeSamples[index];
       const rawUrls = imageUrlFieldKeys.flatMap(key => values(card, key))
-        .map(value => String(value || '').trim().split(/\\s+/)[0].replace(/,.*$/, ''))
+        .map(value => String(value || '').trim().split(/\s+/)[0].replace(/,.*$/, ''))
         .filter(Boolean)
         .map(value => value.startsWith('//') ? 'https:' + value :
           value.startsWith('/') ? 'https://dm.takaratomy.co.jp' + value :

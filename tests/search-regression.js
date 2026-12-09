@@ -280,7 +280,7 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
   const cardsWithImageCandidates = cards.filter(card =>
     imageUrlFieldKeys.some(key => values(card, key).some(value => String(value || '').trim()))
   );
-  const storedImageProbeTarget = Math.min(100, cardsWithImageCandidates.length);
+  const storedImageProbeTarget = Math.min(40, cardsWithImageCandidates.length);
   const storedImageProbeSamples = Array.from({length: storedImageProbeTarget}, (_, i) =>
     cardsWithImageCandidates[Math.floor(i * (cardsWithImageCandidates.length - 1) / Math.max(1, storedImageProbeTarget - 1))]
   );
@@ -299,9 +299,9 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
       const urls = [...new Set(rawUrls.filter(url => url.startsWith('http://') || url.startsWith('https://')))];
       const attempts = [];
       let workingUrl = null;
-      for (const url of urls.slice(0, 3)) {
+      for (const url of urls.slice(0, 1)) {
         try {
-          const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(8000)});
+          const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(5000)});
           const type = response.headers.get('content-type') || '';
           await response.body?.cancel();
           attempts.push({url, status: response.status, image: type.startsWith('image/')});

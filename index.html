@@ -557,11 +557,12 @@ function refreshDeckEditorLight(){
   else if(S.sort==='owned')cards.sort((a,b)=>(Number(S.owned[id(b.c)]||0)-Number(S.owned[id(a.c)]||0))||name(a.c).localeCompare(name(b.c),'ja'));
   else if(S.sort==='latest')cards.reverse();
   board.classList.toggle('many-cards',totalZone(currentZone())>40);
-  // Keep existing card/image DOM nodes. Only insert newly added copies or remove deleted copies.
-  const existing=new Map();let oldCounts={};
-  board.querySelectorAll('.dcard[data-deck-card]').forEach(node=>{
+  // Reconcile by stable keys and move only nodes outside the longest increasing subsequence.
+  // Adding one card therefore inserts one node instead of repeatedly moving/repainting the whole board.
+  const existing=new Map(),oldPosition=new Map();let oldCounts={};
+  board.querySelectorAll('.dcard[data-deck-card]').forEach((node,index)=>{
    const k=node.dataset.deckCard;const n=oldCounts[k]||0;oldCounts[k]=n+1;
-   node.dataset.deckKey=k+'#'+n;existing.set(node.dataset.deckKey,node);
+   const key=k+'#'+n;node.dataset.deckKey=key;existing.set(key,node);oldPosition.set(key,index);
   });
   const desired=[];
   cards.forEach(({c,q})=>{const k=id(c);for(let n=0;n<q;n++)desired.push({key:k+'#'+n,c,k})});
@@ -570,18 +571,33 @@ function refreshDeckEditorLight(){
    let empty=board.querySelector('.empty-board');if(!empty){empty=document.createElement('div');empty.className='empty-board';empty.textContent='カードを追加';board.appendChild(empty);}
   }else{
    board.querySelector('.empty-board')?.remove();
-   desired.forEach((item,index)=>{
+   const nodes=desired.map(item=>{
     let node=existing.get(item.key);
-    if(node)existing.delete(item.key);
-    else{
-     const tpl=document.createElement('template');
-     tpl.innerHTML='<div class="dcard" data-deck-card="'+esc(item.k)+'" data-deck-key="'+esc(item.key)+'">'+img(item.c)+'</div>';
-     node=tpl.content.firstElementChild;
-     node.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(t)swipeStart={kind:'remove',x:t.clientX,y:t.clientY,id:node.dataset.deckCard}},{passive:true});
-     node.addEventListener('touchend',e=>{if(!swipeStart||swipeStart.kind!=='remove')return;const t=e.changedTouches&&e.changedTouches[0];if(!t){swipeStart=null;return}const dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y,k0=swipeStart.id;swipeStart=null;if(k0&&dy>32&&Math.abs(dy)>Math.abs(dx)*1.15){ignoreGestureClickUntil=Date.now()+550;e.preventDefault();remove(k0)}},{passive:false});
-    }
-    const at=board.children[index];if(at!==node)board.insertBefore(node,at||null);
+    if(node){existing.delete(item.key);return node;}
+    const tpl=document.createElement('template');
+    tpl.innerHTML='<div class="dcard" data-deck-card="'+esc(item.k)+'" data-deck-key="'+esc(item.key)+'">'+img(item.c)+'</div>';
+    node=tpl.content.firstElementChild;
+    node.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(t)swipeStart={kind:'remove',x:t.clientX,y:t.clientY,id:node.dataset.deckCard}},{passive:true});
+    node.addEventListener('touchend',e=>{if(!swipeStart||swipeStart.kind!=='remove')return;const t=e.changedTouches&&e.changedTouches[0];if(!t){swipeStart=null;return}const dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y,k0=swipeStart.id;swipeStart=null;if(k0&&dy>32&&Math.abs(dy)>Math.abs(dx)*1.15){ignoreGestureClickUntil=Date.now()+550;e.preventDefault();remove(k0)}},{passive:false});
+    return node;
    });
+   const sequence=desired.map(item=>oldPosition.has(item.key)?oldPosition.get(item.key):-1);
+   const tails=[],tailIndexes=[],previous=new Array(sequence.length).fill(-1);
+   for(let i=0;i<sequence.length;i++){
+    const value=sequence[i];if(value<0)continue;
+    let lo=0,hi=tails.length;
+    while(lo<hi){const mid=(lo+hi)>>1;if(tails[mid]<value)lo=mid+1;else hi=mid;}
+    if(lo>0)previous[i]=tailIndexes[lo-1];
+    tails[lo]=value;tailIndexes[lo]=i;
+   }
+   const stable=new Set();let cursor=tailIndexes.length?tailIndexes[tails.length-1]:-1;
+   while(cursor>=0){stable.add(cursor);cursor=previous[cursor];}
+   let anchor=null;
+   for(let i=nodes.length-1;i>=0;i--){
+    const node=nodes[i];
+    if(!stable.has(i)||node.parentNode!==board)board.insertBefore(node,anchor);
+    anchor=node;
+   }
    existing.forEach(node=>node.remove());
   }
  }

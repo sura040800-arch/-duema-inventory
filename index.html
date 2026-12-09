@@ -703,7 +703,8 @@ function showCardDetail(k){
  const inDeck=document.body.classList.contains('deck-mode');
  // Twin cards store image URLs on the parent record; individual face objects often have no image URL.
  const rootImage=image(c);
- const imgs=isTwinPact(c)?(()=>{const base=rootImage.replace(/[ab]\.jpg$/i,'').replace(/\.jpg$/i,'');const fallbackId=String(c.number||c.id||'');const prefix=base||('https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(fallbackId));return [...new Set([prefix+'a.jpg',prefix+'b.jpg'])]})():[rootImage].filter(Boolean);
+ // Official Twinpact card art is a single combined image (a.jpg); do not fabricate a b.jpg thumbnail.
+ const imgs=[rootImage].filter(Boolean);
  const count=inDeck?(currentZone()[k]||0):0;
  $('detailContent').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="close" id="detailClose">×</button></div><div class="detail-layout"><div class="detail-main"><img id="detailMainImg" src="${esc(imgs[0]||'')}" alt="${esc(name(c))}">${imgs.length>1?`<div class="detail-thumbs">${imgs.map((u,i)=>`<img class="${i===0?'selected':''}" data-face="${i}" src="${esc(u)}">`).join('')}</div>`:''}</div><div class="detail-actions"><button id="detailIllustration">イラスト変更</button><button id="detailTags">関連タグ</button><button id="detailRelated">関連カード</button><button id="detailDecks">関連デッキ</button><button id="detailInfo">関連情報</button></div></div>${inDeck?`<div class="detail-count"><span>デッキ内</span><button id="detailMinus">−</button><b id="detailQty">${count}</b><span>/ ${S.zone==='main'?4:S.zone==='gr'?12:8}枚</span><button id="detailPlus">＋</button></div>`:''}<div style="font-size:13px;margin:4px 2px 8px;color:#ddd">${esc(name(c))}　${esc(num(c))}</div><div style="font-size:12px;color:#bbb">${esc(text(c).slice(0,500))}</div>`;
  $('detailOverlay').classList.add('open');$('detailClose').onclick=()=>closeOverlay('detailOverlay');

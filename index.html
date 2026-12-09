@@ -243,7 +243,7 @@ const S={
 cards:[],cardById:new Map(),printingGroups:[],inventorySearchIndex:null,owned:JSON.parse(localStorage.getItem('duema_owned_v3')||'{}'),
 favs:JSON.parse(localStorage.getItem('duema_favorites_v1')||'{}'),
 decks:JSON.parse(localStorage.getItem('duema_decks_v3')||'[]'),
-deck:null,zone:'main',q:'',deckListQuery:'',inventoryQ:'',limit:60,inventoryGroups:[],inventoryShown:0,inventoryObserver:null,inventoryLoading:false,sort:'cost',
+deck:null,zone:'main',q:'',deckListQuery:'',inventoryQ:'',limit:150,inventoryGroups:[],inventoryShown:0,inventoryObserver:null,inventoryLoading:false,sort:'cost',
 filter:{civ:'',race:'',rare:'',cost:''},deckFilter:{civ:'',civs:[],colorMode:'all',types:[],races:[],costMin:'',costMax:'',powerMin:'',powerMax:'',text:'',tags:[],tagMode:'or'},detailId:null
 };
 const $=id=>document.getElementById(id);
@@ -428,7 +428,7 @@ function loadMoreInventory(){
  if(S.inventoryLoading||S.inventoryShown>=S.inventoryGroups.length)return;
  S.inventoryLoading=true;
  if(S.inventoryObserver)S.inventoryObserver.disconnect();
- const start=S.inventoryShown,end=Math.min(start+S.limit,S.inventoryGroups.length);
+ const start=S.inventoryShown,end=Math.min(start+150,S.inventoryGroups.length);
  const html=S.inventoryGroups.slice(start,end).map(g=>cardHtml(preferredPrinting(g),g)).join('');
  const template=document.createElement('template');template.innerHTML=html;
  $('cards').appendChild(template.content);

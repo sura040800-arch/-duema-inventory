@@ -169,3 +169,6 @@
 - 初期版の選定は公式一覧の古い掲載順を優先し、通常版4,916グループすべてに掲載順データがあることを確認。ただし、プロモ版しかない21グループも従来は代表版を「初期版」と表示し得る問題を発見。
 - 2026-12-09 commit `a8329ff` で、同名グループに通常版が1つもない場合は「初期版」ラベルを付けないよう修正。commit `e0bb16b` で同条件の回帰チェックを追加。
 - 今回の2コミットは `update-cards.yml` の起動条件（scraper.py / workflowファイル変更時）には該当しないため、同workflowの自動実行は発生しない。別の検索回帰workflowの実行状況を確認すること。iPhone実機での表示確認は未実施。
+
+- 追加確認: commit `a8329ff` の回帰run #61（`48197998970`）success、テスト追加commit `e0bb16b` のrun #62（`48198004271`）success。run #62の結果は cards 24,135 / multiPrintingGroups 4,916 / groupsMissingReleaseOrder 0 / promoOnlyGroups 21 / imageProbeCount 20 / imageProbeFailures 0 / readingCards 24,135 / cardsWithoutSearchableReading 0 / failures []。
+- 画像処理は保存済みURLが失敗した場合もカードID由来の公式URL候補へ順に切り替える `onerror` fallback を実装済み。20件サンプルは候補のHTTP応答確認まで成功。ただし、全16,343件のURL検査ではない。

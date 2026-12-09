@@ -33,8 +33,10 @@
   async function write(){
     if(!client||!groupId||applying)return;
     const payload=snapshot();if(!payload)return;
-    const {data,error}=await client.from('dm_shared_collections').update({payload,revision:revision+1,updated_at:new Date().toISOString()}).eq('group_id',groupId).select('revision').single();
-    if(error)throw error;revision=data.revision;
+    const {data,error}=await client.from('dm_shared_collections').update({payload,revision:revision+1,updated_at:new Date().toISOString()}).eq('group_id',groupId).eq('revision',revision).select('revision').maybeSingle();
+    if(error)throw error;
+    if(!data){const latest=await loadGroup(groupId);apply(latest);status('同時更新を検出したため、クラウド側の最新データを読み込みました');return;}
+    revision=data.revision;
   }
   function queue(){
     if(!client||!groupId||applying)return;
@@ -53,11 +55,11 @@
       const {data,error}=await client.rpc('dm_join_share_group',{p_invite_code:code});if(error)throw error;
       groupId=data;saveConfig({...config(),groupId});
       const payload=await loadGroup(groupId);
-      if(confirm('共有グループのデータで、この端末のカード枚数・お気に入り・デッキを置き換えます。事前に現在のデータをバックアップしましたか？')){
-        localStorage.setItem('duema_pre_share_backup_'+Date.now(),JSON.stringify(snapshot()));
-        apply(payload);
+      if(!confirm('共有グループのデータで、この端末のカード枚数・お気に入り・デッキを置き換えます。事前に現在のデータをバックアップしましたか？')){
+        await client.rpc('dm_leave_share_group');saveConfig({...config(),groupId:null});groupId=null;status('参加をキャンセルしました。端末内のデータは変更していません');return;
       }
-      subscribe(groupId);status('共有グループに接続しました');
+      localStorage.setItem('duema_pre_share_backup_'+Date.now(),JSON.stringify(snapshot()));
+      apply(payload);subscribe(groupId);status('共有グループに接続しました');
     }
     $('shareConnected').classList.remove('hidden');
   }

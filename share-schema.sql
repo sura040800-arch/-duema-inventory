@@ -88,3 +88,12 @@ grant execute on function public.dm_join_share_group(text) to authenticated;
 grant execute on function public.dm_leave_share_group() to authenticated;
 grant select on public.dm_share_groups,public.dm_share_members,public.dm_shared_collections to authenticated;
 grant update on public.dm_shared_collections to authenticated;
+
+-- Enable live updates for connected family devices.
+do $$
+begin
+  if exists(select 1 from pg_publication where pubname='supabase_realtime')
+     and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='dm_shared_collections') then
+    alter publication supabase_realtime add table public.dm_shared_collections;
+  end if;
+end $$;

@@ -296,7 +296,7 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
         .map(value => value.startsWith('//') ? 'https:' + value :
           value.startsWith('/') ? 'https://dm.takaratomy.co.jp' + value :
           value.startsWith('wp-content/') ? 'https://dm.takaratomy.co.jp/' + value : value);
-      const urls = [...new Set(rawUrls.filter(url => /^https?:\\/\\//i.test(url)))];
+      const urls = [...new Set(rawUrls.filter(url => url.startsWith('http://') || url.startsWith('https://')))];
       const attempts = [];
       let workingUrl = null;
       for (const url of urls.slice(0, 3)) {

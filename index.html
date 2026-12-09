@@ -527,7 +527,7 @@ const deckQuery=norm(S.q);const deckCandidates=deckQuery&&S.inventorySearchIndex
 
 let resultGroups=groupPrintings(results),visGroups=resultGroups.slice(0,100),vis=visGroups.map(g=>preferredPrinting(g)),mainCount=totalZone(d.main);
 $('decks').innerHTML=`<div class="dm">
-<div class="dm-head"><div class="dm-brand"><button class="dm-back" id="deckBack" aria-label="デッキ一覧に戻る">‹ 戻る</button><div class="dm-brandmark"><span class="forge-mark">✦</span> チャッピー式・デッキ工房<small>デュエル・マスターズ　／　戦略構築室</small></div><div class="dm-topactions"><button id="clearZone"><strong>▤</strong>全削除</button><button id="save"><strong>☑</strong>保存</button></div></div>
+<div class="dm-head"><div class="dm-brand"><button class="dm-back" id="deckBack" aria-label="デッキ一覧に戻る">‹ 戻る</button><div class="dm-brandmark"><span class="forge-mark">✦</span> ${esc(d.name||'デッキ')}<small>デッキ名・タップで一覧へ</small></div><div class="dm-topactions"><button id="deckRename"><strong>✎</strong>名前変更</button><button id="clearZone"><strong>▤</strong>全削除</button><button id="save"><strong>☑</strong>保存</button></div></div>
 <div class="zone-tabs"><button class="${S.zone==='main'?'active':''}" data-zone="main">メイン ${mainCount}</button><div class="zone-combined"><button class="${S.zone==='gr'?'active':''}" data-zone="gr">GR ${totalZone(d.gr)}／12</button><button class="${S.zone==='extra'?'active':''}" data-zone="extra">超次元 ${totalZone(d.extra)}／8</button></div></div></div>
 <div class="board-wrap"><div class="board"><div class="board-grid ${totalZone(currentZone())>40?'many-cards':''}">${cards.length?cards.flatMap(({c,q})=>Array.from({length:q},()=>`<div class="dcard" data-deck-card="${esc(id(c))}">${img(c)}</div>`)).join(''):`<div class="empty-board">カードを追加</div>`}</div></div></div>
 
@@ -535,6 +535,7 @@ $('decks').innerHTML=`<div class="dm">
 <div class="picker-grid">${vis.map((c,i)=>`<div class="pcard" data-printings="${esc(visGroups[i].map(id).join('|'))}">${img(c)}${isInitialPrinting(c,visGroups[i])?'<span class="initial-version-tag">初期版</span>':''}${visGroups[i].length>1?`<span class="owned">別イラスト ${visGroups[i].length-1}種</span>`:''}${ownershipUsage(visGroups[i]).owned?`<span class="owned">所持計 ${ownershipUsage(visGroups[i]).owned}</span>`:''}${ownershipUsage(visGroups[i]).used?`<span class="owned usage">使用 ${ownershipUsage(visGroups[i]).used}</span>`:''}</div>`).join('')||'<div class="status">該当カードがありません</div>'}</div></div>
 </div>`;
 $('save').onclick=()=>{save();alert('保存しました')};
+$('deckRename').onclick=()=>{const next=prompt('新しいデッキ名を入力してください',d.name||'デッキ');if(next===null)return;const value=next.trim();if(!value){alert('デッキ名を入力してください');return}d.name=value;save();renderEditor()};
 $('clearZone').onclick=()=>{if(confirm('メイン・GR・超次元のカードをすべて削除しますか？')){d.main={};d.gr={};d.extra={};save();renderEditor()}};
 const goDeckList=()=>{S.deck=null;document.body.classList.remove('deck-mode');renderDecks()};$('deckBack').onclick=goDeckList;$('decks').querySelector('.dm-brandmark').title='デッキ一覧に戻る';$('decks').querySelector('.dm-brandmark').onclick=goDeckList;
 $('decks').querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{S.zone=b.dataset.zone==='special'?'extra':b.dataset.zone;renderEditor()});

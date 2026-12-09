@@ -80,6 +80,19 @@ function searchText(c) {
     appSource.indexOf('function deckNameTerms(c){'),
     appSource.indexOf('function image(c){')
   );
+  const inventoryRenderBlock = appSource.slice(
+    appSource.indexOf('function renderInventory(){'),
+    appSource.indexOf('function renderFav(){')
+  );
+  if (!inventoryRenderBlock.includes('groups.slice(0,S.limit)') || !inventoryRenderBlock.includes('id=\\"invLoadMore\\"')) {
+    failures.push('所持カード一覧の追加表示ボタンまたは表示上限がありません');
+  }
+  if (!appSource.includes("if(e.target.closest('#invLoadMore')){S.limit+=150;renderInventory();return}")) {
+    failures.push('所持カード一覧の追加表示操作が登録されていません');
+  }
+  if (appSource.includes('groups.slice(0,150)')) {
+    failures.push('所持カード一覧が先頭150種類に固定されています');
+  }
   const imageHelperBlock = appSource.slice(
     appSource.indexOf('function image(c){'),
     appSource.indexOf('function img(c,')

@@ -275,6 +275,49 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
   }
   await Promise.all(Array.from({length: Math.min(4, imageProbeSamples.length)}, () => probeImageSample()));
   const imageProbeFailures = imageProbeResults.filter(result => !result.workingSuffix);
+  // Also audit records that already contain an image URL: stale or malformed stored URLs
+  // can fail even when ID-based fallback works.
+  const cardsWithImageCandidates = cards.filter(card =>
+    imageUrlFieldKeys.some(key => values(card, key).some(value => String(value || '').trim()))
+  );
+  const storedImageProbeTarget = Math.min(100, cardsWithImageCandidates.length);
+  const storedImageProbeSamples = Array.from({length: storedImageProbeTarget}, (_, i) =>
+    cardsWithImageCandidates[Math.floor(i * (cardsWithImageCandidates.length - 1) / Math.max(1, storedImageProbeTarget - 1))]
+  );
+  const storedImageProbeResults = new Array(storedImageProbeSamples.length);
+  let storedImageProbeCursor = 0;
+  async function probeStoredImageSample() {
+    while (storedImageProbeCursor < storedImageProbeSamples.length) {
+      const index = storedImageProbeCursor++;
+      const card = storedImageProbeSamples[index];
+      const rawUrls = imageUrlFieldKeys.flatMap(key => values(card, key))
+        .map(value => String(value || '').trim().split(/\\s+/)[0].replace(/,.*$/, ''))
+        .filter(Boolean)
+        .map(value => value.startsWith('//') ? 'https:' + value :
+          value.startsWith('/') ? 'https://dm.takaratomy.co.jp' + value :
+          value.startsWith('wp-content/') ? 'https://dm.takaratomy.co.jp/' + value : value);
+      const urls = [...new Set(rawUrls.filter(url => /^https?:\\/\\//i.test(url)))];
+      const attempts = [];
+      let workingUrl = null;
+      for (const url of urls.slice(0, 3)) {
+        try {
+          const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(8000)});
+          const type = response.headers.get('content-type') || '';
+          await response.body?.cancel();
+          attempts.push({url, status: response.status, image: type.startsWith('image/')});
+          if ((response.status === 200 || response.status === 206) && type.startsWith('image/')) {
+            workingUrl = url;
+            break;
+          }
+        } catch (error) {
+          attempts.push({url, error: String(error.message || error)});
+        }
+      }
+      storedImageProbeResults[index] = {id: String(card.number || card.id || ''), urlCount: urls.length, workingUrl, attempts};
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(4, storedImageProbeSamples.length)}, () => probeStoredImageSample()));
+  const storedImageProbeFailures = storedImageProbeResults.filter(result => !result.workingUrl);
 
   const printingGroups = new Map();
   for (const card of cards) {
@@ -310,6 +353,8 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
     cardsWithoutStableImageId,
     imageProbeCount: imageProbeResults.length,
     imageProbeFailures,
+    storedImageProbeCount: storedImageProbeResults.length,
+    storedImageProbeFailures,
     namesWithPageMetadata,
     namesWithCardNumberSuffix,
     aliases: aliasData.entries.length,

@@ -241,29 +241,39 @@ if (!inventorySearchBlock.includes('...readingTerms(c)') || !inventorySearchBloc
     !imageUrlFieldKeys.some(key => card[key] || (Array.isArray(card.sides) && card.sides.some(side => side?.[key]))) &&
     (card.number || card.id)
   );
-  const imageProbeSamples = Array.from({length: Math.min(20, cardsNeedingGeneratedImageUrl.length)}, (_, i) =>
-    cardsNeedingGeneratedImageUrl[Math.floor(i * (cardsNeedingGeneratedImageUrl.length - 1) / Math.max(1, Math.min(20, cardsNeedingGeneratedImageUrl.length) - 1))]
+  // Probe a broader deterministic sample without flooding the official site.
+  const imageProbeTarget = Math.min(100, cardsNeedingGeneratedImageUrl.length);
+  const imageProbeSamples = Array.from({length: imageProbeTarget}, (_, i) =>
+    cardsNeedingGeneratedImageUrl[Math.floor(i * (cardsNeedingGeneratedImageUrl.length - 1) / Math.max(1, imageProbeTarget - 1))]
   );
-  const imageProbeResults = await Promise.all(imageProbeSamples.map(async card => {
-    const cardId = String(card.number || card.id);
-    const suffixes = ['.jpg', '-a.jpg', '-b.jpg', 'a.jpg', 'b.jpg', '.png'];
-    const attempts = [];
-    for (const suffix of suffixes) {
-      const url = 'https://dm.takaratomy.co.jp/wp-content/card/cardimage/' + encodeURIComponent(cardId + suffix);
-      try {
-        const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(8000)});
-        const type = response.headers.get('content-type') || '';
-        await response.body?.cancel();
-        attempts.push({suffix, status: response.status, image: type.startsWith('image/')});
-        if ((response.status === 200 || response.status === 206) && type.startsWith('image/')) {
-          return {id: cardId, workingSuffix: suffix, attempts};
+  const imageProbeResults = new Array(imageProbeSamples.length);
+  let imageProbeCursor = 0;
+  async function probeImageSample() {
+    while (imageProbeCursor < imageProbeSamples.length) {
+      const index = imageProbeCursor++;
+      const card = imageProbeSamples[index];
+      const cardId = String(card.number || card.id);
+      const suffixes = ['.jpg', '-a.jpg', '-b.jpg', 'a.jpg', 'b.jpg', '.png'];
+      const attempts = [];
+      for (const suffix of suffixes) {
+        const url = 'https://dm.takaratomy.co.jp/wp-content/card/cardimage/' + encodeURIComponent(cardId + suffix);
+        try {
+          const response = await fetch(url, {headers: {Range: 'bytes=0-0'}, signal: AbortSignal.timeout(8000)});
+          const type = response.headers.get('content-type') || '';
+          await response.body?.cancel();
+          attempts.push({suffix, status: response.status, image: type.startsWith('image/')});
+          if ((response.status === 200 || response.status === 206) && type.startsWith('image/')) {
+            imageProbeResults[index] = {id: cardId, workingSuffix: suffix, attempts};
+            break;
+          }
+        } catch (error) {
+          attempts.push({suffix, error: String(error.message || error)});
         }
-      } catch (error) {
-        attempts.push({suffix, error: String(error.message || error)});
       }
+      if (!imageProbeResults[index]) imageProbeResults[index] = {id: cardId, attempts};
     }
-    return {id: cardId, attempts};
-  }));
+  }
+  await Promise.all(Array.from({length: Math.min(4, imageProbeSamples.length)}, () => probeImageSample()));
   const imageProbeFailures = imageProbeResults.filter(result => !result.workingSuffix);
 
   const printingGroups = new Map();

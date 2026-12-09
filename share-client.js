@@ -27,7 +27,7 @@
     if(channel)client.removeChannel(channel);
     channel=client.channel('dm-share-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'dm_shared_collections',filter:'group_id=eq.'+id},p=>{
       if(applying)return;
-      const next=p.new;if(next&&next.payload){revision=next.revision||revision;apply(next.payload);status('共有中・同期済み');}
+      const next=p.new;if(next&&next.payload){revision=next.revision||revision;const local=snapshot();if(local&&JSON.stringify(local)===JSON.stringify(next.payload)){status('共有中・同期済み');return;}apply(next.payload);status('共有中・同期済み');}
     }).subscribe();
   }
   async function write(){

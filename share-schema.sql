@@ -53,7 +53,7 @@ begin
     raise exception 'この端末は既に共有グループに参加しています';
   end if;
   loop
-    new_code := upper(substr(encode(gen_random_bytes(6),'hex'),1,8));
+    new_code := upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
     exit when not exists(select 1 from public.dm_share_groups where dm_share_groups.invite_code=new_code);
   end loop;
   insert into public.dm_share_groups(invite_code,owner_id) values(new_code,auth.uid()) returning id into new_group;

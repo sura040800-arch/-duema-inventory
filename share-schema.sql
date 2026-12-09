@@ -19,23 +19,28 @@ create table if not exists public.dm_shared_collections (
   updated_at timestamptz not null default now()
 );
 
+create or replace function public.dm_is_share_member(p_group_id uuid)
+returns boolean language sql stable security definer set search_path=public
+as $ select exists(select 1 from public.dm_share_members where group_id=p_group_id and user_id=auth.uid()) $;
+grant execute on function public.dm_is_share_member(uuid) to authenticated;
+
 alter table public.dm_share_groups enable row level security;
 alter table public.dm_share_members enable row level security;
 alter table public.dm_shared_collections enable row level security;
 
 drop policy if exists dm_groups_member_read on public.dm_share_groups;
 create policy dm_groups_member_read on public.dm_share_groups for select
-using (exists (select 1 from public.dm_share_members m where m.group_id=id and m.user_id=auth.uid()));
+using (public.dm_is_share_member(id));
 drop policy if exists dm_members_read on public.dm_share_members;
 create policy dm_members_read on public.dm_share_members for select
-using (exists (select 1 from public.dm_share_members m where m.group_id=dm_share_members.group_id and m.user_id=auth.uid()));
+using (user_id=auth.uid() or public.dm_is_share_member(group_id));
 drop policy if exists dm_collection_member_read on public.dm_shared_collections;
 create policy dm_collection_member_read on public.dm_shared_collections for select
-using (exists (select 1 from public.dm_share_members m where m.group_id=dm_shared_collections.group_id and m.user_id=auth.uid()));
+using (public.dm_is_share_member(group_id));
 drop policy if exists dm_collection_member_update on public.dm_shared_collections;
 create policy dm_collection_member_update on public.dm_shared_collections for update
 using (exists (select 1 from public.dm_share_members m where m.group_id=dm_shared_collections.group_id and m.user_id=auth.uid()))
-with check (exists (select 1 from public.dm_share_members m where m.group_id=dm_shared_collections.group_id and m.user_id=auth.uid()));
+with check (public.dm_is_share_member(group_id));
 
 create or replace function public.dm_create_share_group()
 returns table(group_id uuid, invite_code text)

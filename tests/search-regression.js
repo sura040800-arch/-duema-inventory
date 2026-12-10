@@ -88,6 +88,10 @@ function searchText(c) {
     appSource.indexOf('function loadMoreInventory()'),
     appSource.indexOf('function renderFav()')
   );
+  const deckPickerBlock = appSource.slice(appSource.indexOf('// Deck Maker picker loads 100 card groups'), appSource.indexOf("document.querySelectorAll('.dcard[data-deck-card]')"));
+  if (!appSource.includes('id="deckPickerLoadMore"') || !deckPickerBlock.includes('resultGroups.slice(pickerShown,pickerShown+100)') || !deckPickerBlock.includes('picker.insertAdjacentHTML')) {
+    failures.push('デッキメーカーのカード一覧が100種類ずつ追加読み込みされません');
+  }
   if (!inventoryLoadBlock.includes('slice(start,end)') || !inventoryLoadBlock.includes('start+150')) {
     failures.push('所持カード一覧が150種類ずつ追加されません');
   }

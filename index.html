@@ -403,7 +403,7 @@ function imageUrls(c){
  const roots=[c,...faces(c)];
  const supplied=keys.flatMap(k=>vals(c,k)).concat(roots.flatMap(root=>keys.flatMap(k=>imageCandidates(root?.[k])))).map(normalizeImageUrl).filter(Boolean);
  const ids=imageIds(c),twin=isTwinPact(c);
- const generated=ids.flatMap(x=>(twin?[x+'a.jpg',x+'b.jpg',x+'.jpg',x+'-a.jpg',x+'-b.jpg',x+'.png']:[x+'.jpg',x+'-a.jpg',x+'-b.jpg',x+'a.jpg',x+'b.jpg',x+'.png']).map(x=>'https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x)));
+ const generated=ids.flatMap(x=>(twin?[x+'a.jpg',x+'.jpg',x+'.png']:[x+'.jpg',x+'-a.jpg',x+'-b.jpg',x+'a.jpg',x+'b.jpg',x+'.png']).map(x=>'https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x)));
  // Try all official URLs in the card record before generated filename fallbacks.
  return [...new Set([...supplied,...generated])];
 }

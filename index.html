@@ -196,7 +196,7 @@ body.deck-mode .pcard img{width:100%!important;height:clamp(115px,19dvh,150px)!i
 <body>
 <header>
 <h1>デュエマ コレクション</h1>
-<div class="head"><input id="globalSearch" placeholder="カード名・読み方・番号・種族で検索"><button class="gear" id="shareBtn" aria-label="共有">👥</button><button class="gear" id="settingsBtn">⚙️</button></div>
+<div class="head"><input id="globalSearch" placeholder="カード名・読み方・番号・種族で検索"><button class="gear" id="shareBtn" aria-label="共有">👥</button><button class="gear" id="settingsBtn">⚙️</button><button class="gear" id="backupBtn" aria-label="バックアップ">💾</button></div>
 </header>
 <main>
 <div class="tabs">
@@ -221,6 +221,12 @@ body.deck-mode .pcard img{width:100%!important;height:clamp(115px,19dvh,150px)!i
 <div id="shareConnected" class="hidden" style="margin-top:10px;color:#15803d;font-weight:800">共有グループに接続中</div>
 <div id="shareStatus" class="muted" style="margin-top:12px" aria-live="polite">未接続</div>
 </div></div>
+<div class="overlay" id="backupOverlay"><div class="sheet">
+<div class="sheet-head"><h2>💾 データのバックアップ</h2><button class="close" id="backupClose">×</button></div>
+<p class="muted">所持枚数・お気に入り・デッキをファイルに保存できます。機種変更や万一のデータ消失に備えて、定期的に保存してください。</p>
+<button class="btn green" id="exportBackup" style="width:100%">バックアップを書き出す</button>
+<div class="field"><label>バックアップから復元</label><input id="importBackupFile" type="file" accept=".json,application/json"><small class="muted">復元すると、この端末の所持枚数・お気に入り・デッキが置き換わります。</small></div>
+<div id="backupStatus" class="muted" aria-live="polite"></div></div></div>
 <div class="overlay" id="filterOverlay"><div class="sheet">
 <div class="sheet-head"><h2>絞り込み</h2><button class="close" onclick="closeOverlay('filterOverlay')">×</button></div>
 <div class="field"><label>文明</label><select id="fCiv"><option value="">すべて</option></select></div>
@@ -746,6 +752,32 @@ function showCardDetail(k){
 function showAnalysis(){let d=S.decks[S.deck],a=deckCards();let total=totalZone(d.main),civ={};a.forEach(({c,q})=>civ[civ(c)[0]||'不明']=(civ[civ(c)[0]||'不明']||0)+q);$('analysisContent').innerHTML=`<div class="analysis"><div class="abox"><b>${total}</b><span>メイン枚数</span></div><div class="abox"><b>${a.length}</b><span>採用種類</span></div>${Object.entries(civ).map(([k,v])=>`<div class="abox"><b>${v}</b><span>${esc(k)}</span></div>`).join('')}</div>`;$('analysisOverlay').classList.add('open')}
 function drawHand(){let d=S.decks[S.deck],a=[];Object.entries(d.main).forEach(([k,q])=>{let c=S.cardById.get(String(k));for(let i=0;i<q;i++)if(c)a.push(c)});for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}let h=a.slice(0,5);$('analysisContent').innerHTML=`<h2 style="margin-bottom:10px">初手5枚</h2><div class="picker-grid">${h.map(c=>`<div class="pcard">${img(c)}</div>`).join('')}</div>`;$('analysisOverlay').classList.add('open')}
 function closeOverlay(id){$(id).classList.remove('open')}
+function exportBackup(){
+ const payload={app:'duema-inventory',schemaVersion:1,exportedAt:new Date().toISOString(),owned:S.owned,favs:S.favs,decks:S.decks};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+ a.href=url;a.download='duema-backup-'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('backupStatus').textContent='バックアップを書き出しました。ファイルを安全な場所に保管してください。';
+}
+async function importBackupFile(file){
+ if(!file)return;
+ try{
+  if(file.size>20971520)throw new Error('ファイルが大きすぎます（上限20MB）');
+  const data=JSON.parse(await file.text());
+  if(!data||data.app!=='duema-inventory'||data.schemaVersion!==1)throw new Error('デュエマアプリのバックアップ形式ではありません');
+  const rec=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  if(!rec(data.owned)||!rec(data.favs)||!Array.isArray(data.decks))throw new Error('バックアップ内のデータ形式が正しくありません');
+  if(!confirm('現在の所持枚数・お気に入り・デッキをバックアップの内容に置き換えます。現在のデータを先に書き出しましたか？'))return;
+  S.owned=data.owned;S.favs=data.favs;S.decks=data.decks;save();
+  if(document.body.classList.contains('deck-mode'))document.body.classList.remove('deck-mode');
+  if(!$('inventory').classList.contains('hidden'))renderInventory();
+  if(!$('favorites').classList.contains('hidden'))renderFav();
+  if(!$('decks').classList.contains('hidden'))renderDecks();
+  $('backupStatus').textContent='復元しました。所持枚数・お気に入り・デッキを読み込みました。';
+ }catch(e){$('backupStatus').textContent='復元できませんでした：'+e.message}
+}
 function populateFilters(){let cs=[...new Set(S.cards.flatMap(civ))].filter(Boolean).sort();$('fCiv').innerHTML='<option value="">すべて</option>'+cs.map(x=>`<option>${esc(x)}</option>`).join('');let rs=[...new Set(S.cards.flatMap(rare))].filter(Boolean).sort();$('fRare').innerHTML='<option value="">すべて</option>'+rs.map(x=>`<option>${esc(x)}</option>`).join('')}
 let inventorySearchTimer=null;
 let searchIndexBuildPromise=null;
@@ -768,6 +800,10 @@ function ensureSearchIndex(){
 }
 $('globalSearch').addEventListener('input',e=>{S.inventoryQ=e.target.value;if(S.inventoryQ.trim())ensureSearchIndex();clearTimeout(inventorySearchTimer);inventorySearchTimer=setTimeout(()=>renderInventory(),140)});
 $('settingsBtn').onclick=()=>{if(!$('inventory').classList.contains('hidden'))$('filterOverlay').classList.add('open')};
+$('backupBtn').onclick=()=>$('backupOverlay').classList.add('open');
+$('backupClose').onclick=()=>closeOverlay('backupOverlay');
+$('exportBackup').onclick=exportBackup;
+$('importBackupFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(file)importBackupFile(file);e.target.value=''});
 $('applyFilter').onclick=()=>{S.filter={civ:$('fCiv').value,race:$('fRace').value.trim(),rare:$('fRare').value,cost:$('fCost').value};closeOverlay('filterOverlay');renderInventory()};
 $('invTab').onclick=()=>switchTab('inv');$('favTab').onclick=()=>switchTab('fav');$('deckTab').onclick=()=>switchTab('deck');
 document.body.addEventListener('click',e=>{if(e.target.closest('#invLoadMore')){loadMoreInventory();return}const versionButton=e.target.closest('[data-open-versions]');if(versionButton){showVersions(versionButton.dataset.openVersions);return}const row=e.target.closest('.card[data-versions]');if(row&&!e.target.closest('button')){showVersions(row.dataset.versions||row.dataset.id);return}let p=e.target.dataset.plus,m=e.target.dataset.minus,f=e.target.dataset.fav;if(p){S.owned[p]=(S.owned[p]||0)+1;save();renderInventory()}if(m){S.owned[m]=Math.max(0,(S.owned[m]||0)-1);save();renderInventory()}if(f){S.favs[f]=!S.favs[f];if(!S.favs[f])delete S.favs[f];save();renderInventory()}});

@@ -19,4 +19,4 @@ ratio = compressed.stat().st_size / source.stat().st_size
 if ratio >= 0.8:
     raise SystemExit(f"gzip compression is unexpectedly weak: {ratio:.1%} of original")
 print(f"PASS: {len(cards):,} cards; exact decompression match")
-print(f"Original: {len(raw):,} bytes; gzip: {len(decoded) if False else compressed.stat().st_size:,} bytes ({ratio:.1%})")
+print(f"Original: {len(raw):,} bytes; gzip: {compressed.stat().st_size:,} bytes ({ratio:.1%})")

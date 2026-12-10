@@ -389,20 +389,27 @@ function imageIds(c){
  return [...new Set([c,...faces(c)].flatMap(root=>['number','id','cardId','card_id','cardNo','card_no'].map(k=>String(root?.[k]||'').trim()).filter(Boolean)))];
 }
 function isTwinPact(c){return faces(c).length>1||/ツインパクト/.test(String(vals(c,'type').join(' ')))||/\s\/\s/.test(String(name(c)||''))}
-function image(c){
+function normalizeImageUrl(raw){
+ let u=String(raw||'').trim();if(!u)return '';
+ u=u.split(/\\s+/)[0].replace(/,.*$/,'');
+ if(/^https?:\\/\\//i.test(u))return u;
+ if(u.startsWith('//'))return 'https:'+u;
+ if(u.startsWith('/'))return 'https://dm.takaratomy.co.jp'+u;
+ if(u.startsWith('wp-content/'))return 'https://dm.takaratomy.co.jp/'+u;
+ return '';
+}
+function imageUrls(c){
  const keys=['image','imageUrl','image_url','cardImage','card_image','img','thumbnail','thumbnailUrl','thumbnail_url','data-src','data-original','data-lazy-src','src','url'];
  const roots=[c,...faces(c)];
- const candidates=[...keys.flatMap(k=>vals(c,k)),...roots.flatMap(root=>keys.flatMap(k=>imageCandidates(root?.[k])))];
- for(const raw of candidates){let u=String(raw||'').trim();if(!u)continue;u=u.split(/\s+/)[0].replace(/,.*$/,'');if(/^https?:\/\//i.test(u))return u;if(u.startsWith('//'))return 'https:'+u;if(u.startsWith('/'))return 'https://dm.takaratomy.co.jp'+u;if(u.startsWith('wp-content/'))return 'https://dm.takaratomy.co.jp/'+u}
- const x=String(c.number||c.id||imageIds(c)[0]||'').trim();if(!x)return '';
- const base='https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x);
- return base+(isTwinPact(c)?'a.jpg':'.jpg')
+ const supplied=keys.flatMap(k=>vals(c,k)).concat(roots.flatMap(root=>keys.flatMap(k=>imageCandidates(root?.[k])))).map(normalizeImageUrl).filter(Boolean);
+ const ids=imageIds(c),twin=isTwinPact(c);
+ const generated=ids.flatMap(x=>(twin?[x+'a.jpg',x+'b.jpg',x+'.jpg',x+'-a.jpg',x+'-b.jpg',x+'.png']:[x+'.jpg',x+'-a.jpg',x+'-b.jpg',x+'a.jpg',x+'b.jpg',x+'.png']).map(x=>'https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x)));
+ // Try all official URLs in the card record before generated filename fallbacks.
+ return [...new Set([...supplied,...generated])];
 }
+function image(c){return imageUrls(c)[0]||''}
 function img(c,cls=''){
- const ids=imageIds(c);
- const twin=isTwinPact(c);
- const fallbacks=[...new Set(ids.flatMap(x=>(twin?[x+'a.jpg',x+'b.jpg',x+'.jpg',x+'-a.jpg',x+'-b.jpg',x+'.png']:[x+'.jpg',x+'-a.jpg',x+'-b.jpg',x+'a.jpg',x+'b.jpg',x+'.png']).map(x=>'https://dm.takaratomy.co.jp/wp-content/card/cardimage/'+encodeURIComponent(x))))];
- const src=image(c),remaining=fallbacks.filter(u=>u!==src);
+ const urls=imageUrls(c),src=urls[0]||'',remaining=urls.slice(1);
  return `<img class="${cls}" data-detail="${esc(id(c))}" alt="${esc(name(c))}" loading="lazy" decoding="async" src="${esc(src)}" data-fallbacks="${esc(JSON.stringify(remaining))}" onerror="try{const a=JSON.parse(this.dataset.fallbacks||'[]');const n=Number(this.dataset.fallbackIndex||0);if(n<a.length){this.dataset.fallbackIndex=n+1;this.src=a[n]}else{this.style.visibility='hidden'}}catch(e){this.style.visibility='hidden'}">`
 }
 function filtered(){let q=norm(S.inventoryQ),f=S.filter,targets=aliasTargets(S.inventoryQ);let indexes=q&&S.inventorySearchIndex?S.inventorySearchIndex.candidates(q):null;let source=indexes?indexes.map(i=>S.cards[i]):S.cards;return source.filter(c=>{if(q){let st=searchText(c);if(!((targets.length&&nicknameSearchMatches(c,q,targets))||st.includes(q)))return false;}if(f.civ&&!civ(c).includes(f.civ))return false;if(f.race&&!race(c).some(x=>norm(x).includes(norm(f.race))))return false;if(f.rare&&!rare(c).includes(f.rare))return false;if(f.cost!==''&&cost(c)!==Number(f.cost))return false;return true})}
@@ -747,7 +754,7 @@ function showCardDetail(k){
  // Official Twinpact card art is a single combined image (a.jpg); do not fabricate a b.jpg thumbnail.
  const imgs=[rootImage].filter(Boolean);
  const count=inDeck?(currentZone()[k]||0):0;
- $('detailContent').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="close" id="detailClose">×</button></div><div class="detail-layout"><div class="detail-main"><img id="detailMainImg" src="${esc(imgs[0]||'')}" alt="${esc(name(c))}">${imgs.length>1?`<div class="detail-thumbs">${imgs.map((u,i)=>`<img class="${i===0?'selected':''}" data-face="${i}" src="${esc(u)}">`).join('')}</div>`:''}</div><div class="detail-actions"><button id="detailIllustration">イラスト変更</button><button id="detailTags">関連タグ</button><button id="detailRelated">関連カード</button><button id="detailDecks">関連デッキ</button><button id="detailInfo">関連情報</button></div></div>${inDeck?`<div class="detail-count"><span>デッキ内</span><button id="detailMinus">−</button><b id="detailQty">${count}</b><span>/ ${S.zone==='main'?4:S.zone==='gr'?12:8}枚</span><button id="detailPlus">＋</button></div>`:''}<div style="font-size:13px;margin:4px 2px 8px;color:#ddd">${esc(name(c))}　${esc(num(c))}</div><div style="font-size:12px;color:#bbb">${esc(text(c).slice(0,500))}</div>`;
+ $('detailContent').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="close" id="detailClose">×</button></div><div class="detail-layout"><div class="detail-main">${img(c,'detail-main-image').replace('<img ','<img id="detailMainImg" ')}${imgs.length>1?`<div class="detail-thumbs">${imgs.map((u,i)=>`<img class="${i===0?'selected':''}" data-face="${i}" src="${esc(u)}">`).join('')}</div>`:''}</div><div class="detail-actions"><button id="detailIllustration">イラスト変更</button><button id="detailTags">関連タグ</button><button id="detailRelated">関連カード</button><button id="detailDecks">関連デッキ</button><button id="detailInfo">関連情報</button></div></div>${inDeck?`<div class="detail-count"><span>デッキ内</span><button id="detailMinus">−</button><b id="detailQty">${count}</b><span>/ ${S.zone==='main'?4:S.zone==='gr'?12:8}枚</span><button id="detailPlus">＋</button></div>`:''}<div style="font-size:13px;margin:4px 2px 8px;color:#ddd">${esc(name(c))}　${esc(num(c))}</div><div style="font-size:12px;color:#bbb">${esc(text(c).slice(0,500))}</div>`;
  $('detailOverlay').classList.add('open');$('detailClose').onclick=()=>closeOverlay('detailOverlay');
  $('detailContent').querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>{$('detailMainImg').src=imgs[+b.dataset.face];$('detailContent').querySelectorAll('[data-face]').forEach(x=>x.classList.toggle('selected',x===b))});
  if(inDeck){$('detailPlus').onclick=()=>{add(k);showCardDetail(k)};$('detailMinus').onclick=()=>{remove(k);showCardDetail(k)}}

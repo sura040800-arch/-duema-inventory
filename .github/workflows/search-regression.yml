@@ -9,6 +9,9 @@ on:
       - "index.html"
       - "tests/search-regression.js"
       - "scraper.py"
+      - "share-client.js"
+      - "share-schema.sql"
+      - "tests/share-conflict-regression.js"
       - "HANDOVER.md"
       - ".github/workflows/search-regression.yml"
   workflow_dispatch:
@@ -31,3 +34,5 @@ jobs:
         run: python -m py_compile scraper.py
       - name: Verify full-card search index and nickname aliases
         run: node tests/search-regression.js
+      - name: Verify shared collection conflict protection
+        run: node tests/share-conflict-regression.js

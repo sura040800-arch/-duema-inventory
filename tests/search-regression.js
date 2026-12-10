@@ -103,6 +103,11 @@ function searchText(c) {
   if (appSource.includes('groups.slice(0,150)')) {
     failures.push('所持カード一覧が先頭150種類に固定されています');
   }
+  const twinPactDetector = appSource.slice(appSource.indexOf('function isTwinPact('), appSource.indexOf('function image(c)'));
+  if (!twinPactDetector.includes('faces(c).length>1')) failures.push('ツインパクトの複数面データを画像判定できません');
+  if (!appSource.includes("const cardImage=e.target.closest('.card img[data-detail]')") || !appSource.includes('showCardDetail(cardImage.dataset.detail)')) {
+    failures.push('所持カード一覧の画像タップで拡大表示されません');
+  }
   const imageHelperBlock = appSource.slice(
     appSource.indexOf('function image(c){'),
     appSource.indexOf('function img(c,')

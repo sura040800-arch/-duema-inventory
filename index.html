@@ -291,9 +291,15 @@ function cost(c){let v=costCache.get(c);if(v!==undefined)return v;let n=parseInt
 const effectTextCache=new WeakMap();
 function text(c){let v=effectTextCache.get(c);if(v!==undefined)return v;let ks=['specialAbility','special_ability','specialAbilities','abilities','ability','card_text','text','effect','effects'];let a=[];faces(c).forEach(f=>ks.forEach(k=>{let x=f?.[k];if(Array.isArray(x))a.push(x.join(' '));else if(x)a.push(String(x))}));v=a.join(' ');effectTextCache.set(c,v);return v}
 let aliases={};
-function setAliasEntries(data){const entries=Array.isArray(data?.entries)?data.entries:[];aliases=Object.fromEntries(entries.filter(e=>e&&typeof e.canonical_name==='string'&&Array.isArray(e.aliases)).map(e=>[e.canonical_name,e.aliases.filter(a=>typeof a==='string'&&a.trim())]));}
+let normalizedAliasEntries=[];
+function setAliasEntries(data){
+ const entries=Array.isArray(data?.entries)?data.entries:[];
+ aliases=Object.fromEntries(entries.filter(e=>e&&typeof e.canonical_name==='string'&&Array.isArray(e.aliases)).map(e=>[e.canonical_name,e.aliases.filter(a=>typeof a==='string'&&a.trim())]));
+ // Normalize the relatively small alias dictionary once, not once for every card.
+ normalizedAliasEntries=Object.entries(aliases).map(([canonical,as])=>[norm(canonical),as.map(norm).filter(Boolean)]);
+}
 // Exact nickname queries take precedence over ordinary substring matches, preventing aliases such as ビクトリー／ドルガン from returning unrelated printed names.
-function aliasTargets(query){const q=norm(query);return Object.entries(aliases).filter(([,as])=>as.some(a=>norm(a)===q)).map(([canonical])=>norm(canonical))}
+function aliasTargets(query){const q=norm(query);return normalizedAliasEntries.filter(([,as])=>as.includes(q)).map(([canonical])=>canonical)}
 function matchesAliasTarget(c,targets){if(!targets.length)return false;const names=[cleanCardName(c),c.cardName,c.card_name,c._name,c.title,c.displayName,c.display_name,...faces(c).flatMap(f=>[f?.name,f?.cardName,f?.card_name,f?.title])].filter(v=>typeof v==='string').map(norm);return targets.some(t=>names.some(n=>n===t||n.includes(t)))}
 function nicknameSearchMatches(c,q,targets=[]){if(!q)return false;if(targets.length&&matchesAliasTarget(c,targets))return true;const names=[cleanCardName(c),c.cardName,c.card_name,c._name,c.title,c.displayName,c.display_name,...faces(c).flatMap(f=>[f?.name,f?.cardName,f?.card_name,f?.title])].filter(v=>typeof v==='string').map(norm);return names.some(n=>n.includes(q))||readingTerms(c).some(v=>norm(v).includes(q))}
 function norm(s){return String(s||'').toLowerCase().normalize('NFKC').replace(/[\s　・･\-‐‑–—ー_「」『』【】〔〕（）()\[\]“”‘’"'’]/g,'').replace(/[ぁ-ゖ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+96))}
@@ -311,7 +317,7 @@ function searchText(c){
  // Attach registered nicknames only to their matching canonical card, never to a
  // different card whose name happens to contain the nickname.
  const allNames=names.map(norm);
- Object.entries(aliases).forEach(([canonical,as])=>{const cn=norm(canonical);if(allNames.some(n=>n===cn||n.includes(cn)))a.push(...as)});
+ normalizedAliasEntries.forEach(([cn,as])=>{if(allNames.some(n=>n===cn||n.includes(cn)))a.push(...as)});
  cached=norm(a.join(' '));searchTextCache.set(c,cached);return cached
 }
 // デッキメーカーのカード名検索は、種族・効果・カード番号ではなくカード名だけを対象にする。既知の通称は検索語としてのみ補助する。
@@ -321,8 +327,7 @@ function normalizedCardName(c){let v=normalizedCardNameCache.get(c);if(v!==undef
 function deckNameTerms(c){
  let cached=deckNameCache.get(c);if(cached)return cached;
  const n=normalizedCardName(c),terms=[n,...readingTerms(c).map(norm)];
- for(const [canonical,as] of Object.entries(aliases)){
-  const cn=norm(canonical),nas=as.map(norm);
+ for(const [cn,nas] of normalizedAliasEntries){
   // Only attach nicknames to the canonical card itself. A different card whose
   // printed name merely contains a nickname (e.g. バクアドルガン) must not
   // inherit the alias for 龍装チュリス.

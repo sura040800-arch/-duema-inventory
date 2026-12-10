@@ -45,7 +45,7 @@
         const payload=snapshot();if(!payload)return;
         const {data,error}=await client.from('dm_shared_collections').update({payload,revision:revision+1,updated_at:new Date().toISOString()}).eq('group_id',groupId).eq('revision',revision).select('revision').maybeSingle();
         if(error)throw error;
-        if(data){revision=data.revision;dirty=false;try{localStorage.removeItem('duema_share_conflict_'+groupId)}catch(e){}return;}
+        if(data){revision=data.revision;dirty=false;if(!conflictLocked){try{localStorage.removeItem('duema_share_conflict_'+groupId)}catch(e){}}return;}
         const latest=await client.from('dm_shared_collections').select('revision').eq('group_id',groupId).single();
         if(latest.error)throw latest.error;
         const remote=await client.from('dm_shared_collections').select('payload,revision').eq('group_id',groupId).single();

@@ -12,7 +12,7 @@ const checks=[
  ['conflict copy persists locally',/localStorage\.setItem\(key,JSON\.stringify\(record\)\)/],
  ['writes use optimistic revision guard',/\.eq\('revision',revision\)/],
  ['conflict handler fetches latest payload',/select\('payload,revision'\)/],
- ['conflict stops automatic retry',/dirty=false;revision=remoteRevision\|\|revision/],
+ ['conflict stops automatic retry',/if\(timer!==null\)\{clearTimeout\(timer\);timer=null;\}[\s\S]*?dirty=false;conflictLocked=true;revision=remoteRevision\|\|revision/],
  ['manual local restore requires confirmation',/choice==='local'[\s\S]*?confirm\(/],
  ['manual remote restore requires confirmation',/choice==='remote'[\s\S]*?confirm\(/],
  ['successful write clears conflict backup',/localStorage\.removeItem\('duema_share_conflict_'\+groupId\)/]

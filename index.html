@@ -219,6 +219,13 @@ body.deck-mode .pcard img{width:100%!important;height:clamp(115px,19dvh,150px)!i
 <div class="field"><label>招待コードで参加する</label><input id="shareJoinCode" placeholder="兄弟から受け取ったコード" autocapitalize="characters"><button class="btn" style="width:100%;margin-top:7px" onclick="DuemaShare.join()">この共有グループに参加</button></div>
 <div id="shareInviteBox" class="hidden" style="background:#eef0f2;border-radius:10px;padding:12px;text-align:center;margin-top:12px"><div class="muted">兄弟に伝える招待コード</div><div id="shareInviteCode" style="font-size:28px;font-weight:900;letter-spacing:4px;margin:7px"></div></div>
 <div id="shareConnected" class="hidden" style="margin-top:10px;color:#15803d;font-weight:800">共有グループに接続中</div>
+<div id="shareConflictBox" class="hidden" style="margin-top:14px;padding:12px;border:1px solid #d97706;border-radius:10px;background:#fff7ed;color:#7c2d12">
+<b>⚠️ 共有データの編集が競合しています</b>
+<p id="shareConflictInfo" style="font-size:13px"></p>
+<p style="font-size:13px">どちらの内容を残すか選んでください。競合バックアップは選択が完了するまで保存されています。</p>
+<button class="btn" id="shareUseRemote" style="width:100%;margin:5px 0">共有先の最新データを採用</button>
+<button class="btn green" id="shareUseLocal" style="width:100%;margin:5px 0">この端末の変更を共有先へ反映</button>
+</div>
 <div id="shareStatus" class="muted" style="margin-top:12px" aria-live="polite">未接続</div>
 </div></div>
 <div class="overlay" id="backupOverlay"><div class="sheet">

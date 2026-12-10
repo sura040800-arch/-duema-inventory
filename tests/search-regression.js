@@ -103,6 +103,15 @@ function searchText(c) {
   if (appSource.includes('groups.slice(0,150)')) {
     failures.push('所持カード一覧が先頭150種類に固定されています');
   }
+  if (!appSource.includes("dy<-32&&Math.abs(dy)>Math.abs(dx)*1.15") || !appSource.includes("ignoreGestureClickUntil=Date.now()+550;e.preventDefault();add(id0)")) {
+    failures.push('デッキメーカーの上スワイプ追加操作がありません');
+  }
+  if (!appSource.includes("dy>32&&Math.abs(dy)>Math.abs(dx)*1.15") || !appSource.includes("ignoreGestureClickUntil=Date.now()+550;e.preventDefault();remove(id0)")) {
+    failures.push('デッキメーカーの下スワイプ削除操作がありません');
+  }
+  if (!appSource.includes("$('decks').querySelectorAll('[data-rename]')") || !appSource.includes("prompt('新しいデッキ名を入力してください'")) {
+    failures.push('デッキ名の変更操作がありません');
+  }
   const twinPactDetector = appSource.slice(appSource.indexOf('function isTwinPact('), appSource.indexOf('function image(c)'));
   if (!twinPactDetector.includes('faces(c).length>1')) failures.push('ツインパクトの複数面データを画像判定できません');
   if (!appSource.includes("const cardImage=e.target.closest('.card img[data-detail]')") || !appSource.includes('showCardDetail(cardImage.dataset.detail)')) {

@@ -2,7 +2,7 @@
    Requires Supabase anonymous sign-in enabled and share-schema.sql applied. */
 (()=> {
   const KEY='duema_share_config_v1';
-  let client=null, groupId=null, channel=null, timer=null, applying=false, revision=0;
+  let client=null, groupId=null, channel=null, timer=null, applying=false, writing=false, revision=0, dirty=false;
   const $=id=>document.getElementById(id);
   const status=(s)=>{const el=$('shareStatus');if(el)el.textContent=s;};
   const config=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
@@ -32,22 +32,33 @@
         if(local&&JSON.stringify(local)===JSON.stringify(next.payload)){revision=next.revision||revision;status('共有中・同期済み');return;}
         // Do not replace a just-edited local deck with an older realtime snapshot while its save is queued.
         // Advance the optimistic revision and resend the local snapshot instead.
-        if(timer!==null){revision=next.revision||revision;status('共有中・ローカル変更を同期中');queue();return;}
+        if(timer!==null||writing||dirty){revision=next.revision||revision;status('共有中・ローカル変更を同期中');queue();return;}
         revision=next.revision||revision;apply(next.payload);status('共有中・同期済み');
       }
     }).subscribe();
   }
   async function write(){
-    if(!client||!groupId||applying)return;
-    const payload=snapshot();if(!payload)return;
-    const {data,error}=await client.from('dm_shared_collections').update({payload,revision:revision+1,updated_at:new Date().toISOString()}).eq('group_id',groupId).eq('revision',revision).select('revision').maybeSingle();
-    if(error)throw error;
-    if(!data){const latest=await loadGroup(groupId);apply(latest);status('同時更新を検出したため、クラウド側の最新データを読み込みました');return;}
-    revision=data.revision;
+    if(!client||!groupId||applying||writing)return;
+    writing=true;
+    try{
+      // Keep local edits; a stale realtime event must never roll back the deck.
+      for(let attempt=0;attempt<3;attempt++){
+        const payload=snapshot();if(!payload)return;
+        const {data,error}=await client.from('dm_shared_collections').update({payload,revision:revision+1,updated_at:new Date().toISOString()}).eq('group_id',groupId).eq('revision',revision).select('revision').maybeSingle();
+        if(error)throw error;
+        if(data){revision=data.revision;dirty=false;return;}
+        const latest=await client.from('dm_shared_collections').select('revision').eq('group_id',groupId).single();
+        if(latest.error)throw latest.error;
+        revision=latest.data.revision||revision;
+        // Retry with the current local snapshot instead of applying the older cloud payload.
+      }
+      dirty=true;throw new Error('共有更新が競合しています。再同期を待っています');
+    }finally{writing=false;if(dirty)queue();}
   }
   function queue(){
     if(!client||!groupId||applying)return;
-    clearTimeout(timer);timer=setTimeout(()=>write().then(()=>status('共有中・同期済み')).catch(e=>status('同期エラー：'+e.message)),500);
+    dirty=true;clearTimeout(timer);
+    timer=setTimeout(()=>{timer=null;write().then(()=>{if(!dirty)status('共有中・同期済み')}).catch(e=>status('同期エラー：'+e.message))},350);
   }
   async function start(mode){
     status('接続中…');await connect();

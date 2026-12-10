@@ -12,6 +12,7 @@ on:
       - "ruby_update.py"
       - "merge_ruby_updates.py"
       - ".github/workflows/update-ruby.yml"
+      - "scripts/build-card-data-gzip.py"
 
 permissions:
   contents: write

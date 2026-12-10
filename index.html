@@ -388,7 +388,7 @@ function imageCandidates(value,depth=0){
 function imageIds(c){
  return [...new Set([c,...faces(c)].flatMap(root=>['number','id','cardId','card_id','cardNo','card_no'].map(k=>String(root?.[k]||'').trim()).filter(Boolean)))];
 }
-function isTwinPact(c){return /ツインパクト/.test(String(vals(c,'type').join(' ')))||/\s\/\s/.test(String(name(c)||''))}
+function isTwinPact(c){return faces(c).length>1||/ツインパクト/.test(String(vals(c,'type').join(' ')))||/\s\/\s/.test(String(name(c)||''))}
 function image(c){
  const keys=['image','imageUrl','image_url','cardImage','card_image','img','thumbnail','thumbnailUrl','thumbnail_url','data-src','data-original','data-lazy-src','src','url'];
  const roots=[c,...faces(c)];

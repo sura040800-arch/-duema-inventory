@@ -35,8 +35,22 @@
       if (lists.some(list => list.length === 0)) return [];
       lists.sort((a, b) => a.length - b.length);
       const smallest = lists[0];
-      const rest = lists.slice(1).map(list => new Set(list));
-      return smallest.filter(index => rest.every(set => set.has(index)));
+      const rest = lists.slice(1);
+      // Posting lists are appended in card-index order, so binary search avoids
+      // allocating a temporary Set for every trigram on every search.
+      function containsSorted(list, target) {
+        let low = 0;
+        let high = list.length - 1;
+        while (low <= high) {
+          const mid = (low + high) >>> 1;
+          const value = list[mid];
+          if (value === target) return true;
+          if (value < target) low = mid + 1;
+          else high = mid - 1;
+        }
+        return false;
+      }
+      return smallest.filter(index => rest.every(list => containsSorted(list, index)));
     }
   }
   window.DuemaSearchIndex = DuemaSearchIndex;

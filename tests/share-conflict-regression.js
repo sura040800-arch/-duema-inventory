@@ -15,6 +15,8 @@ const checks=[
  ['conflict stops automatic retry',/if\(timer!==null\)\{clearTimeout\(timer\);timer=null;\}[\s\S]*?dirty=false;conflictLocked=true;revision=remoteRevision\|\|revision/],
  ['manual local restore requires confirmation',/choice==='local'[\s\S]*?confirm\(/],
  ['manual remote restore requires confirmation',/choice==='remote'[\s\S]*?confirm\(/],
+ ['cancelled join leaves only the selected group',/rpc\('dm_leave_share_group',\{p_group_id:groupId\}\)/],
+ ['leave SQL is scoped to the selected group',/delete from public\.dm_share_members where group_id=p_group_id and user_id=auth\.uid\(\)/],
  ['successful write clears conflict backup',/localStorage\.removeItem\('duema_share_conflict_'\+groupId\)/]
 ];
 const failures=checks.filter(([name,re])=>{if(!re.test(source)){console.error('FAIL '+name);return true;}console.log('PASS '+name);return false;});

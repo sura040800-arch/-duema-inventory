@@ -111,14 +111,18 @@ function searchText(c) {
   if (!appSource.includes("const deckImage=e.target.closest('.dcard img[data-detail]')") || !appSource.includes('showCardDetail(deckImage.dataset.detail)')) {
     failures.push('デッキに追加したカード画像のタップで拡大表示されません');
   }
-  const imageHelperBlock = appSource.slice(
-    appSource.indexOf('function image(c){'),
-    appSource.indexOf('function img(c,')
-  );
-  if (!imageHelperBlock.includes('vals(c,k)')) {
+  const imageHelperStart = appSource.indexOf('function imageCandidates(');
+  const imageHelperEnd = appSource.indexOf('function img(c,');
+  const imageHelperBlock = imageHelperStart >= 0 && imageHelperEnd > imageHelperStart
+    ? appSource.slice(imageHelperStart, imageHelperEnd)
+    : '';
+  if (!imageHelperBlock.includes('function imageUrls(c)') ||
+      !imageHelperBlock.includes('vals(c,k)') ||
+      !imageHelperBlock.includes('imageCandidates(root?.[k])')) {
     failures.push('画像URL取得が入れ子データを参照していません');
   }
-  if (!imageHelperBlock.includes('c.number||c.id')) {
+  if (!imageHelperBlock.includes('function imageIds(c)') ||
+      !/number.*id.*cardId.*card_id/.test(imageHelperBlock)) {
     failures.push('画像URLのカードIDフォールバックがありません');
   }
   const initialHelperBlock = appSource.slice(

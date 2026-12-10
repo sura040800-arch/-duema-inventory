@@ -30,9 +30,8 @@
       const next=p.new;if(next&&next.payload){
         const local=snapshot();
         if(local&&JSON.stringify(local)===JSON.stringify(next.payload)){revision=next.revision||revision;status('共有中・同期済み');return;}
-        // Do not replace a just-edited local deck with an older realtime snapshot while its save is queued.
-        // Advance the optimistic revision and resend the local snapshot instead.
-        if(timer!==null||writing||dirty){revision=next.revision||revision;status('共有中・ローカル変更を同期中');queue();return;}
+        // Preserve pending local edits; never blindly resend a stale full snapshot over newer cloud data.
+        if(timer!==null||writing||dirty){preserveConflict(local,next.payload,next.revision,'他の端末で先に更新されました');return;}
         revision=next.revision||revision;apply(next.payload);status('共有中・同期済み');
       }
     }).subscribe();
@@ -49,11 +48,23 @@
         if(data){revision=data.revision;dirty=false;return;}
         const latest=await client.from('dm_shared_collections').select('revision').eq('group_id',groupId).single();
         if(latest.error)throw latest.error;
-        revision=latest.data.revision||revision;
-        // Retry with the current local snapshot instead of applying the older cloud payload.
+        const remote=await client.from('dm_shared_collections').select('payload,revision').eq('group_id',groupId).single();
+        if(remote.error)throw remote.error;
+        preserveConflict(payload,remote.data.payload,remote.data.revision,'他の端末の変更と競合しました');
+        return;
       }
-      dirty=true;throw new Error('共有更新が競合しています。再同期を待っています');
+      dirty=true;throw new Error('共有更新が競合しています。ローカル変更は保護されています');
     }finally{writing=false;if(dirty)queue();}
+  }
+  function preserveConflict(localPayload,remotePayload,remoteRevision,reason){
+    try{
+      const key='duema_share_conflict_'+(groupId||'unknown');
+      const record={savedAt:new Date().toISOString(),reason,localPayload,remotePayload,remoteRevision:remoteRevision||revision};
+      localStorage.setItem(key,JSON.stringify(record));
+    }catch(e){console.error('共有競合バックアップの保存に失敗:',e)}
+    if(timer!==null){clearTimeout(timer);timer=null;}
+    dirty=false;revision=remoteRevision||revision;
+    status('同期競合：この端末の変更は競合バックアップに保護しました。上書きせず同期を停止しています');
   }
   function queue(){
     if(!client||!groupId||applying)return;

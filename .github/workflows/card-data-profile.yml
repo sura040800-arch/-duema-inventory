@@ -1,0 +1,26 @@
+name: Card data payload profile
+on:
+  workflow_dispatch:
+  push:
+    branches: [perf/card-data-profile]
+    paths:
+      - 'tests/card-data-profile.js'
+      - 'data/cards.json'
+      - '.github/workflows/card-data-profile.yml'
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Profile card payload without changing it
+        run: node tests/card-data-profile.js | tee card-data-profile.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: card-data-profile
+          path: card-data-profile.json
+          retention-days: 3

@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - "data/cards.json"
+      - "data/cards.json.gz"
+      - "scripts/**"
+      - "tests/card-data-gzip-regression.py"
       - "data/card_aliases.json"
       - "search-index.js"
       - "index.html"
@@ -30,8 +33,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify scraper Python syntax
-        run: python -m py_compile scraper.py
+      - name: Verify scraper and compression scripts
+        run: python -m py_compile scraper.py scripts/build-card-data-gzip.py tests/card-data-gzip-regression.py
+      - name: Verify compressed card payload parity
+        run: |
+          python scripts/build-card-data-gzip.py
+          python tests/card-data-gzip-regression.py
       - name: Verify full-card search index and nickname aliases
         run: node tests/search-regression.js
       - name: Verify shared collection conflict protection

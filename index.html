@@ -660,7 +660,7 @@ $('deckFilterBtn').onclick=()=>openDeckFilter();$('deckSortBtn').onclick=()=>ope
 document.querySelectorAll('[data-quick-civ]').forEach(b=>b.onclick=()=>{let v=b.dataset.quickCiv;let f=S.deckFilter||(S.deckFilter={civ:'',civs:[],colorMode:'all',types:[],races:[],costMin:'',costMax:'',powerMin:'',powerMax:'',text:'',tags:[],tagMode:'or'});if(!v){f.civs=[];f.civ=''}else{f.civs=f.civs||[];f.civs=f.civs.includes(v)?f.civs.filter(x=>x!==v):[...f.civs,v];f.civ=''}renderEditor()});
 const quickCostMin=$('quickCostMin'),quickCostMax=$('quickCostMax');const applyQuickCost=()=>{let f=S.deckFilter||(S.deckFilter={});f.costMin=quickCostMin?.value??'';f.costMax=quickCostMax?.value??'';if(f.costMin!==''&&f.costMax!==''&&Number(f.costMin)>Number(f.costMax)){if(document.activeElement===quickCostMin)f.costMax=f.costMin;else f.costMin=f.costMax}renderEditor()};if(quickCostMin)quickCostMin.onchange=applyQuickCost;if(quickCostMax)quickCostMax.onchange=applyQuickCost;
 const quickReset=$('quickFilterReset');if(quickReset)quickReset.onclick=()=>{let f=S.deckFilter||(S.deckFilter={});f.civ='';f.civs=[];f.costMin='';f.costMax='';S.q='';clearTimeout(searchTimer);renderEditor()};
-let composing=false,searchTimer=null;const applyDeckSearch=(value,pos,immediate=false)=>{S.q=value;clearTimeout(searchTimer);const update=()=>{renderEditor();const el=$('deckSearch');if(el){el.focus({preventScroll:true});try{el.setSelectionRange(pos??el.value.length,pos??el.value.length)}catch(_){}}};if(immediate)update();else searchTimer=setTimeout(update,80)};const deckSearchInput=$('deckSearch');deckSearchInput.addEventListener('compositionstart',()=>{composing=true;clearTimeout(searchTimer)});deckSearchInput.addEventListener('compositionend',e=>{composing=false;const v=e.target.value;applyDeckSearch(v,v.length,true)});deckSearchInput.addEventListener('input',e=>{if(composing)return;const value=e.target.value,pos=e.target.selectionStart;applyDeckSearch(value,pos)});deckSearchInput.addEventListener('change',e=>{if(!composing)applyDeckSearch(e.target.value,e.target.value.length,true)});deckSearchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyDeckSearch(e.target.value,e.target.value.length,true)}});
+let composing=false,searchTimer=null;const applyDeckSearch=(value,pos,immediate=false)=>{S.q=value;if(S.q.trim())ensureSearchIndex();clearTimeout(searchTimer);const update=()=>{renderEditor();const el=$('deckSearch');if(el){el.focus({preventScroll:true});try{el.setSelectionRange(pos??el.value.length,pos??el.value.length)}catch(_){}}};if(immediate)update();else searchTimer=setTimeout(update,80)};const deckSearchInput=$('deckSearch');deckSearchInput.addEventListener('compositionstart',()=>{composing=true;clearTimeout(searchTimer)});deckSearchInput.addEventListener('compositionend',e=>{composing=false;const v=e.target.value;applyDeckSearch(v,v.length,true)});deckSearchInput.addEventListener('input',e=>{if(composing)return;const value=e.target.value,pos=e.target.selectionStart;applyDeckSearch(value,pos)});deckSearchInput.addEventListener('change',e=>{if(!composing)applyDeckSearch(e.target.value,e.target.value.length,true)});deckSearchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyDeckSearch(e.target.value,e.target.value.length,true)}});
 requestAnimationFrame(()=>{let pg=document.querySelector('.picker-grid'),bd=document.querySelector('.board');if(pg){pg.scrollTop=pickerTop;pg.scrollLeft=pickerLeft}if(bd)bd.scrollTop=boardTop;window.scrollTo(0,pageY)});
 }
 function openDeckSort(){
@@ -748,13 +748,31 @@ function drawHand(){let d=S.decks[S.deck],a=[];Object.entries(d.main).forEach(([
 function closeOverlay(id){$(id).classList.remove('open')}
 function populateFilters(){let cs=[...new Set(S.cards.flatMap(civ))].filter(Boolean).sort();$('fCiv').innerHTML='<option value="">すべて</option>'+cs.map(x=>`<option>${esc(x)}</option>`).join('');let rs=[...new Set(S.cards.flatMap(rare))].filter(Boolean).sort();$('fRare').innerHTML='<option value="">すべて</option>'+rs.map(x=>`<option>${esc(x)}</option>`).join('')}
 let inventorySearchTimer=null;
-$('globalSearch').addEventListener('input',e=>{S.inventoryQ=e.target.value;clearTimeout(inventorySearchTimer);inventorySearchTimer=setTimeout(()=>renderInventory(),140)});
+let searchIndexBuildPromise=null;
+function ensureSearchIndex(){
+ if(S.inventorySearchIndex)return Promise.resolve(S.inventorySearchIndex);
+ if(searchIndexBuildPromise)return searchIndexBuildPromise;
+ if(!S.cards.length||!window.DuemaSearchIndex)return Promise.resolve(null);
+ searchIndexBuildPromise=window.DuemaSearchIndex.build(S.cards,searchText,(done,total)=>{
+  if($('globalSearch').value||S.q)$('invStatus').textContent=`検索データ作成中 ${done.toLocaleString()} / ${total.toLocaleString()}`;
+ }).then(index=>{
+  S.inventorySearchIndex=index;
+  $('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を読み込み済み`;
+  return index;
+ }).catch(error=>{
+  searchIndexBuildPromise=null;
+  console.warn('検索インデックスの作成に失敗。通常検索を継続します:',error);
+  return null;
+ });
+ return searchIndexBuildPromise;
+}
+$('globalSearch').addEventListener('input',e=>{S.inventoryQ=e.target.value;if(S.inventoryQ.trim())ensureSearchIndex();clearTimeout(inventorySearchTimer);inventorySearchTimer=setTimeout(()=>renderInventory(),140)});
 $('settingsBtn').onclick=()=>{if(!$('inventory').classList.contains('hidden'))$('filterOverlay').classList.add('open')};
 $('applyFilter').onclick=()=>{S.filter={civ:$('fCiv').value,race:$('fRace').value.trim(),rare:$('fRare').value,cost:$('fCost').value};closeOverlay('filterOverlay');renderInventory()};
 $('invTab').onclick=()=>switchTab('inv');$('favTab').onclick=()=>switchTab('fav');$('deckTab').onclick=()=>switchTab('deck');
 document.body.addEventListener('click',e=>{if(e.target.closest('#invLoadMore')){loadMoreInventory();return}const versionButton=e.target.closest('[data-open-versions]');if(versionButton){showVersions(versionButton.dataset.openVersions);return}const row=e.target.closest('.card[data-versions]');if(row&&!e.target.closest('button')){showVersions(row.dataset.versions||row.dataset.id);return}let p=e.target.dataset.plus,m=e.target.dataset.minus,f=e.target.dataset.fav;if(p){S.owned[p]=(S.owned[p]||0)+1;save();renderInventory()}if(m){S.owned[m]=Math.max(0,(S.owned[m]||0)-1);save();renderInventory()}if(f){S.favs[f]=!S.favs[f];if(!S.favs[f])delete S.favs[f];save();renderInventory()}});
 async function load(){
-try{const r=await fetch('data/cards.json');const j=await r.json();S.cards=Array.isArray(j)?j:(j.cards||j.data||[]);try{const ar=await fetch('data/card_aliases.json');if(ar.ok)setAliasEntries(await ar.json())}catch(aliasError){console.warn('通称辞書の読み込みに失敗:',aliasError)}S.cardById=new Map(S.cards.map(c=>[id(c),c]));S.printingGroups=groupPrintings(S.cards);populateFilters();$('invStatus').textContent='カードを表示中…';renderInventory();if(window.DuemaSearchIndex){S.inventorySearchIndex=await window.DuemaSearchIndex.build(S.cards,searchText,(done,total)=>{if($('globalSearch').value)$('invStatus').textContent=`検索データ作成中 ${done.toLocaleString()} / ${total.toLocaleString()}`})}if(!$('globalSearch').value)$('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を読み込み済み（最初の${S.limit}種類を表示）`}catch(e){$('invStatus').textContent='カードデータの読み込みに失敗しました。';console.error(e)}
+try{const r=await fetch('data/cards.json');const j=await r.json();S.cards=Array.isArray(j)?j:(j.cards||j.data||[]);try{const ar=await fetch('data/card_aliases.json');if(ar.ok)setAliasEntries(await ar.json())}catch(aliasError){console.warn('通称辞書の読み込みに失敗:',aliasError)}S.cardById=new Map(S.cards.map(c=>[id(c),c]));S.printingGroups=groupPrintings(S.cards);populateFilters();$('invStatus').textContent='カードを表示中…';renderInventory();if($('globalSearch').value.trim())ensureSearchIndex();if(!$('globalSearch').value)$('invStatus').textContent=`カード ${S.cards.length.toLocaleString()} 枚を読み込み済み（検索データは検索開始時に準備）`}catch(e){$('invStatus').textContent='カードデータの読み込みに失敗しました。';console.error(e)}
 }
 window.DuemaData={
 get(){return {owned:S.owned,favs:S.favs,decks:S.decks}},

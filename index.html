@@ -558,62 +558,59 @@ function hasTag(c,t){
  return has(t);
 }
 function deckCards(){let z=currentZone();return Object.entries(z).map(([k,q])=>{let c=S.cardById.get(String(k));return c?{c,q:Number(q)}:null}).filter(Boolean)}
+function deckSortCompare(a,b){
+ if(S.sort==='cost')return cost(a)-cost(b)||name(a).localeCompare(name(b),'ja');
+ if(S.sort==='name')return name(a).localeCompare(name(b),'ja');
+ if(S.sort==='owned')return (Number(S.owned[id(b)]||0)-Number(S.owned[id(a)]||0))||name(a).localeCompare(name(b),'ja');
+ return 0;
+}
+function makeDeckCardNode(c,k,copy){
+ const node=document.createElement('div');node.className='dcard';node.dataset.deckCard=k;node.dataset.deckKey=k+'#'+copy;node.innerHTML=img(c);
+ node.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(t)swipeStart={kind:'remove',x:t.clientX,y:t.clientY,id:node.dataset.deckCard}},{passive:true});
+ node.addEventListener('touchend',e=>{if(!swipeStart||swipeStart.kind!=='remove')return;const t=e.changedTouches&&e.changedTouches[0];if(!t){swipeStart=null;return}const dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y,k0=swipeStart.id;swipeStart=null;if(k0&&dy>32&&Math.abs(dy)>Math.abs(dx)*1.15){ignoreGestureClickUntil=Date.now()+550;e.preventDefault();remove(k0)}},{passive:false});
+ return node;
+}
+function updateDeckTabs(){
+ const d=S.decks[S.deck],tabs=document.querySelector('.zone-tabs');if(!tabs)return;
+ const labels={main:'メイン '+totalZone(d.main),gr:'GR '+totalZone(d.gr)+'／12',extra:'超次元 '+totalZone(d.extra)+'／8'};
+ tabs.querySelectorAll('[data-zone]').forEach(b=>{const z=b.dataset.zone==='special'?'extra':b.dataset.zone;b.textContent=labels[z]||b.textContent;b.classList.toggle('active',z===S.zone)});
+}
 function refreshDeckEditorLight(){
  const d=S.decks[S.deck];if(!d)return;const board=document.querySelector('.board-grid');
  if(board){
-  let cards=deckCards();
-  if(S.sort==='cost')cards.sort((a,b)=>cost(a.c)-cost(b.c)||name(a.c).localeCompare(name(b.c),'ja'));
-  else if(S.sort==='name')cards.sort((a,b)=>name(a.c).localeCompare(name(b.c),'ja'));
-  else if(S.sort==='owned')cards.sort((a,b)=>(Number(S.owned[id(b.c)]||0)-Number(S.owned[id(a.c)]||0))||name(a.c).localeCompare(name(b.c),'ja'));
-  else if(S.sort==='latest')cards.reverse();
+  const cards=deckCards().sort((a,b)=>deckSortCompare(a.c,b.c));
+  if(S.sort==='latest')cards.reverse();
   board.classList.toggle('many-cards',totalZone(currentZone())>40);
-  // Reconcile by stable keys and move only nodes outside the longest increasing subsequence.
-  // Adding one card therefore inserts one node instead of repeatedly moving/repainting the whole board.
   const existing=new Map(),oldPosition=new Map();let oldCounts={};
-  board.querySelectorAll('.dcard[data-deck-card]').forEach((node,index)=>{
-   const k=node.dataset.deckCard;const n=oldCounts[k]||0;oldCounts[k]=n+1;
-   const key=k+'#'+n;node.dataset.deckKey=key;existing.set(key,node);oldPosition.set(key,index);
-  });
-  const desired=[];
-  cards.forEach(({c,q})=>{const k=id(c);for(let n=0;n<q;n++)desired.push({key:k+'#'+n,c,k})});
-  if(!desired.length){
-   board.querySelectorAll('.dcard').forEach(node=>node.remove());
-   let empty=board.querySelector('.empty-board');if(!empty){empty=document.createElement('div');empty.className='empty-board';empty.textContent='カードを追加';board.appendChild(empty);}
-  }else{
+  board.querySelectorAll('.dcard[data-deck-card]').forEach((node,index)=>{const k=node.dataset.deckCard,n=oldCounts[k]||0;oldCounts[k]=n+1;const key=k+'#'+n;node.dataset.deckKey=key;existing.set(key,node);oldPosition.set(key,index)});
+  const desired=[];cards.forEach(({c,q})=>{const k=id(c);for(let n=0;n<q;n++)desired.push({key:k+'#'+n,c,k})});
+  if(!desired.length){board.querySelectorAll('.dcard').forEach(node=>node.remove());let empty=board.querySelector('.empty-board');if(!empty){empty=document.createElement('div');empty.className='empty-board';empty.textContent='カードを追加';board.appendChild(empty)}}
+  else{
    board.querySelector('.empty-board')?.remove();
-   const nodes=desired.map(item=>{
-    let node=existing.get(item.key);
-    if(node){existing.delete(item.key);return node;}
-    const tpl=document.createElement('template');
-    tpl.innerHTML='<div class="dcard" data-deck-card="'+esc(item.k)+'" data-deck-key="'+esc(item.key)+'">'+img(item.c)+'</div>';
-    node=tpl.content.firstElementChild;
-    node.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(t)swipeStart={kind:'remove',x:t.clientX,y:t.clientY,id:node.dataset.deckCard}},{passive:true});
-    node.addEventListener('touchend',e=>{if(!swipeStart||swipeStart.kind!=='remove')return;const t=e.changedTouches&&e.changedTouches[0];if(!t){swipeStart=null;return}const dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y,k0=swipeStart.id;swipeStart=null;if(k0&&dy>32&&Math.abs(dy)>Math.abs(dx)*1.15){ignoreGestureClickUntil=Date.now()+550;e.preventDefault();remove(k0)}},{passive:false});
-    return node;
-   });
-   const sequence=desired.map(item=>oldPosition.has(item.key)?oldPosition.get(item.key):-1);
-   const tails=[],tailIndexes=[],previous=new Array(sequence.length).fill(-1);
-   for(let i=0;i<sequence.length;i++){
-    const value=sequence[i];if(value<0)continue;
-    let lo=0,hi=tails.length;
-    while(lo<hi){const mid=(lo+hi)>>1;if(tails[mid]<value)lo=mid+1;else hi=mid;}
-    if(lo>0)previous[i]=tailIndexes[lo-1];
-    tails[lo]=value;tailIndexes[lo]=i;
-   }
-   const stable=new Set();let cursor=tailIndexes.length?tailIndexes[tails.length-1]:-1;
-   while(cursor>=0){stable.add(cursor);cursor=previous[cursor];}
-   let anchor=null;
-   for(let i=nodes.length-1;i>=0;i--){
-    const node=nodes[i];
-    if(!stable.has(i)||node.parentNode!==board)board.insertBefore(node,anchor);
-    anchor=node;
-   }
-   existing.forEach(node=>node.remove());
+   const nodes=desired.map(item=>{let node=existing.get(item.key);if(node){existing.delete(item.key);return node}return makeDeckCardNode(item.c,item.k,Number(item.key.split('#').pop()))});
+   const sequence=desired.map(item=>oldPosition.has(item.key)?oldPosition.get(item.key):-1),tails=[],tailIndexes=[],previous=new Array(sequence.length).fill(-1);
+   for(let i=0;i<sequence.length;i++){const value=sequence[i];if(value<0)continue;let lo=0,hi=tails.length;while(lo<hi){const mid=(lo+hi)>>1;if(tails[mid]<value)lo=mid+1;else hi=mid}if(lo>0)previous[i]=tailIndexes[lo-1];tails[lo]=value;tailIndexes[lo]=i}
+   const stable=new Set();let cursor=tailIndexes.length?tailIndexes[tails.length-1]:-1;while(cursor>=0){stable.add(cursor);cursor=previous[cursor]}
+   let anchor=null;for(let i=nodes.length-1;i>=0;i--){const node=nodes[i];if(!stable.has(i)||node.parentNode!==board)board.insertBefore(node,anchor);anchor=node}existing.forEach(node=>node.remove());
   }
  }
- const tabs=document.querySelector('.zone-tabs');if(tabs){const labels={main:'メイン '+totalZone(d.main),gr:'GR '+totalZone(d.gr)+'／12',extra:'超次元 '+totalZone(d.extra)+'／8'};tabs.querySelectorAll('[data-zone]').forEach(b=>{const z=b.dataset.zone==='special'?'extra':b.dataset.zone;b.textContent=labels[z]||b.textContent;b.classList.toggle('active',z===S.zone)})}
+ updateDeckTabs();
 }
-function add(k){let z=currentZone();let cur=Number(z[k]||0);if(zoneMax()!==Infinity&&zoneTotal()>=zoneMax())return;if(S.zone==='main'&&cur>=4)return;z[k]=cur+1;saveDecksOnly();refreshDeckEditorLight()}
+function refreshDeckAfterAdd(k,oldCount){
+ const board=document.querySelector('.board-grid'),c=S.cardById.get(String(k));if(!board||!c){refreshDeckEditorLight();return}
+ board.querySelector('.empty-board')?.remove();
+ const node=makeDeckCardNode(c,String(k),oldCount);
+ const peers=[...board.querySelectorAll('.dcard[data-deck-card]')];
+ if(S.sort==='latest'){board.insertBefore(node,peers[0]||null)}
+ else{
+  let before=null;
+  for(const peer of peers){const other=S.cardById.get(String(peer.dataset.deckCard));if(!other)continue;if(deckSortCompare(other,c)>0){before=peer;break}}
+  board.insertBefore(node,before);
+ }
+ board.classList.toggle('many-cards',totalZone(currentZone())>40);
+ updateDeckTabs();
+}
+function add(k){let z=currentZone();let cur=Number(z[k]||0);if(zoneMax()!==Infinity&&zoneTotal()>=zoneMax())return;if(S.zone==='main'&&cur>=4)return;z[k]=cur+1;saveDecksOnly();refreshDeckAfterAdd(k,cur)}
 function remove(k){let z=currentZone();if(!z[k])return;z[k]--;if(z[k]<=0)delete z[k];saveDecksOnly();refreshDeckEditorLight()}
 let ignoreGestureClickUntil=0;
 document.addEventListener('click',e=>{if(Date.now()<ignoreGestureClickUntil){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);

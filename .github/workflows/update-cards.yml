@@ -40,6 +40,7 @@ jobs:
 
   update:
 
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     timeout-minutes: 360
@@ -88,6 +89,9 @@ jobs:
           RUBY_RETRY_BATCH: ${{ github.event_name == 'push' && '0' || (github.event.inputs.mode == 'ruby_only' && '500' || '100') }}
         run: python scraper.py
 
+      - name: Build compressed card payload
+        run: python scripts/build-card-data-gzip.py
+
       - name: Commit if changed
         run: |
 
@@ -97,7 +101,7 @@ jobs:
           git fetch origin main
           git reset --mixed origin/main
 
-          git add data/cards.json
+          git add data/cards.json data/cards.json.gz
           git add data/card_ids.json
 
           if git diff --cached --quiet; then

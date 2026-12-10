@@ -18,4 +18,9 @@ jobs:
         with:
           node-version: 20
       - name: Profile card payload without changing it
-        run: node tests/card-data-profile.js
+        run: node tests/card-data-profile.js | tee card-data-profile.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: card-data-profile
+          path: card-data-profile.json
+          retention-days: 3

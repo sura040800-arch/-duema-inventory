@@ -100,7 +100,7 @@
       groupId=data;saveConfig({...config(),groupId});
       const payload=await loadGroup(groupId);
       if(!confirm('共有グループのデータで、この端末のカード枚数・お気に入り・デッキを置き換えます。事前に現在のデータをバックアップしましたか？')){
-        await client.rpc('dm_leave_share_group');saveConfig({...config(),groupId:null});groupId=null;status('参加をキャンセルしました。端末内のデータは変更していません');return;
+        await client.rpc('dm_leave_share_group',{p_group_id:groupId});saveConfig({...config(),groupId:null});groupId=null;status('参加をキャンセルしました。端末内のデータは変更していません');return;
       }
       localStorage.setItem('duema_pre_share_backup_'+Date.now(),JSON.stringify(snapshot()));
       apply(payload);subscribe(groupId);status('共有グループに接続しました');

@@ -21,7 +21,12 @@ create table if not exists public.dm_shared_collections (
 
 create or replace function public.dm_is_share_member(p_group_id uuid)
 returns boolean language sql stable security definer set search_path=public
-as $ select exists(select 1 from public.dm_share_members where group_id=p_group_id and user_id=auth.uid()) $;
+as $func$
+  select exists(
+    select 1 from public.dm_share_members
+    where group_id=p_group_id and user_id=auth.uid()
+  );
+$func$;
 grant execute on function public.dm_is_share_member(uuid) to authenticated;
 
 alter table public.dm_share_groups enable row level security;

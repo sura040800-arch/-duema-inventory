@@ -54,6 +54,7 @@ jobs:
         run: |
           node --version
           node tests/search-regression.js
+          node tests/share-conflict-regression.js
 
       - name: Setup Python
         uses: actions/setup-python@v5

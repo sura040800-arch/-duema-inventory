@@ -7,6 +7,7 @@ on:
       - "scraper.py"
       - "index.html"
       - "search-index.js"
+      - "share-client.js"
       - "tests/**"
 
   workflow_dispatch:

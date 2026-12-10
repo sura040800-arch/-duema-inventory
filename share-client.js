@@ -26,7 +26,7 @@
   function subscribe(id){
     if(channel)client.removeChannel(channel);
     channel=client.channel('dm-share-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'dm_shared_collections',filter:'group_id=eq.'+id},p=>{
-      if(applying)return;
+      if(applying||conflictLocked)return;
       const next=p.new;if(next&&next.payload){
         const local=snapshot();
         if(local&&JSON.stringify(local)===JSON.stringify(next.payload)){revision=next.revision||revision;status('共有中・同期済み');return;}
@@ -63,7 +63,7 @@
       localStorage.setItem(key,JSON.stringify(record));
     }catch(e){console.error('共有競合バックアップの保存に失敗:',e)}
     if(timer!==null){clearTimeout(timer);timer=null;}
-    dirty=false;revision=remoteRevision||revision;
+    dirty=false;conflictLocked=true;revision=remoteRevision||revision;
     status('同期競合：この端末の変更は競合バックアップに保護しました。上書きせず同期を停止しています');
   }
   function conflictKey(){return 'duema_share_conflict_'+(groupId||'unknown')}
@@ -82,7 +82,7 @@
     }
   }
   function queue(){
-    if(!client||!groupId||applying)return;
+    if(!client||!groupId||applying||conflictLocked)return;
     dirty=true;clearTimeout(timer);
     timer=setTimeout(()=>{timer=null;write().then(()=>{if(!dirty)status('共有中・同期済み')}).catch(e=>status('同期エラー：'+e.message))},350);
   }

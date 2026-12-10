@@ -134,6 +134,7 @@ function searchText(c) {
       !imageHelperBlock.includes('imageCandidates(root?.[k])')) {
     failures.push('画像URL取得が入れ子データを参照していません');
   }
+  if (!imageHelperBlock.includes("twin?[x+'a.jpg',x+'.jpg',x+'.png']")) failures.push('ツインパクト画像で公式の合成画像を優先し、存在しない裏面候補を連続取得しない設定がありません');
   if (!imageHelperBlock.includes('function imageIds(c)') ||
       !/number.*id.*cardId.*card_id/.test(imageHelperBlock)) {
     failures.push('画像URLのカードIDフォールバックがありません');

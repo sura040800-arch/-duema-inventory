@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   update-ruby:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -63,7 +64,8 @@ jobs:
             fi
 
             python merge_ruby_updates.py /tmp/ruby_updated_cards.json data/cards.json
-            git add data/cards.json data/ruby_recheck_cursor.json data/ruby_recheck_started data/ruby_recheck_stats.json
+            python scripts/build-card-data-gzip.py
+            git add data/cards.json data/cards.json.gz data/ruby_recheck_cursor.json data/ruby_recheck_started data/ruby_recheck_stats.json
 
             if git diff --cached --quiet; then
               echo "ルビに変更なし"

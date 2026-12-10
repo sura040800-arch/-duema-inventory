@@ -249,7 +249,17 @@ filter:{civ:'',race:'',rare:'',cost:''},deckFilter:{civ:'',civs:[],colorMode:'al
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function save(){localStorage.setItem('duema_owned_v3',JSON.stringify(S.owned));localStorage.setItem('duema_favorites_v1',JSON.stringify(S.favs));localStorage.setItem('duema_decks_v3',JSON.stringify(S.decks));window.DuemaShare?.queue?.()}
-function saveDecksOnly(){localStorage.setItem('duema_decks_v3',JSON.stringify(S.decks));window.DuemaShare?.queue?.()}
+let deckSaveTimer=null;
+function flushDeckSave(){
+ if(deckSaveTimer!==null){clearTimeout(deckSaveTimer);deckSaveTimer=null;}
+ try{localStorage.setItem('duema_decks_v3',JSON.stringify(S.decks));window.DuemaShare?.queue?.()}catch(e){console.error('デッキ保存エラー',e)}
+}
+function saveDecksOnly(){
+ // Batch rapid additions into one storage serialization without delaying the visual update.
+ if(deckSaveTimer!==null)clearTimeout(deckSaveTimer);
+ deckSaveTimer=setTimeout(flushDeckSave,120);
+}
+window.addEventListener('pagehide',flushDeckSave);
 function faces(c){return Array.isArray(c?.sides)&&c.sides.length?c.sides:[c]}
 function vals(c,k){
  const out=[]; const containers=['data','detail','details','card','cardData','card_data','metadata','info','attributes'];

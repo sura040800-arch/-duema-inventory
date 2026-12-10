@@ -80,11 +80,11 @@ end $$;
 drop function if exists public.dm_leave_share_group();
 create or replace function public.dm_leave_share_group(p_group_id uuid)
 returns void language plpgsql security definer set search_path=public
-as $
+as $func$
 begin
   if auth.uid() is null then raise exception 'ログインが必要です'; end if;
   delete from public.dm_share_members where group_id=p_group_id and user_id=auth.uid();
-end $;
+end $func$;
 
 grant execute on function public.dm_create_share_group() to authenticated;
 grant execute on function public.dm_join_share_group(text) to authenticated;

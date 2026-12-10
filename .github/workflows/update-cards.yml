@@ -9,6 +9,7 @@ on:
       - "search-index.js"
       - "share-client.js"
       - "tests/**"
+      - "scripts/**"
 
   workflow_dispatch:
     inputs:

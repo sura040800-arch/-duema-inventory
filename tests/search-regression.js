@@ -108,6 +108,9 @@ function searchText(c) {
   if (!appSource.includes("const cardImage=e.target.closest('.card img[data-detail]')") || !appSource.includes('showCardDetail(cardImage.dataset.detail)')) {
     failures.push('所持カード一覧の画像タップで拡大表示されません');
   }
+  if (!appSource.includes("const deckImage=e.target.closest('.dcard img[data-detail]')") || !appSource.includes('showCardDetail(deckImage.dataset.detail)')) {
+    failures.push('デッキに追加したカード画像のタップで拡大表示されません');
+  }
   const imageHelperBlock = appSource.slice(
     appSource.indexOf('function image(c){'),
     appSource.indexOf('function img(c,')

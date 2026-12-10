@@ -45,7 +45,7 @@
         const payload=snapshot();if(!payload)return;
         const {data,error}=await client.from('dm_shared_collections').update({payload,revision:revision+1,updated_at:new Date().toISOString()}).eq('group_id',groupId).eq('revision',revision).select('revision').maybeSingle();
         if(error)throw error;
-        if(data){revision=data.revision;dirty=false;return;}
+        if(data){revision=data.revision;dirty=false;try{localStorage.removeItem('duema_share_conflict_'+groupId)}catch(e){}return;}
         const latest=await client.from('dm_shared_collections').select('revision').eq('group_id',groupId).single();
         if(latest.error)throw latest.error;
         const remote=await client.from('dm_shared_collections').select('payload,revision').eq('group_id',groupId).single();
@@ -65,6 +65,21 @@
     if(timer!==null){clearTimeout(timer);timer=null;}
     dirty=false;revision=remoteRevision||revision;
     status('同期競合：この端末の変更は競合バックアップに保護しました。上書きせず同期を停止しています');
+  }
+  function conflictKey(){return 'duema_share_conflict_'+(groupId||'unknown')}
+  function getConflict(){try{return JSON.parse(localStorage.getItem(conflictKey())||'null')}catch{return null}}
+  function resolveConflict(choice){
+    const record=getConflict();if(!record)return status('競合バックアップはありません');
+    if(choice==='local'){
+      if(!record.localPayload)return status('この端末側のバックアップがありません');
+      if(!confirm('この端末側の変更を共有データへ反映します。相手側の最新データを上書きする可能性があります。続けますか？'))return;
+      apply(record.localPayload);revision=record.remoteRevision||revision;queue();status('この端末側の変更を共有先へ反映しています…');return;
+    }
+    if(choice==='remote'){
+      if(!record.remotePayload)return status('共有先の最新データがありません');
+      if(!confirm('共有先の最新データでこの端末を置き換えます。競合バックアップは削除されます。続けますか？'))return;
+      revision=record.remoteRevision||revision;apply(record.remotePayload);try{localStorage.removeItem(conflictKey())}catch(e){}status('共有先の最新データに戻しました');return;
+    }
   }
   function queue(){
     if(!client||!groupId||applying)return;
@@ -97,6 +112,6 @@
     try{await connect();groupId=c.groupId;const payload=await loadGroup(groupId);apply(payload);subscribe(groupId);$('shareConnected')?.classList.remove('hidden');status('共有グループに接続しました');}
     catch(e){status('共有再接続待ち：'+e.message);}
   }
-  window.DuemaShare={open(){const c=config();$('shareUrl').value=c.url||'';$('shareKey').value=c.key||'';$('shareOverlay').classList.add('open');},async configure(){const url=$('shareUrl').value.trim(),key=$('shareKey').value.trim();if(!url||!key){status('URL と anon key を入力してください');return;}saveConfig({...config(),url,key});try{await connect();status('Supabase 接続成功。共有グループを作成するか招待コードを入力してください。');}catch(e){status('接続エラー：'+e.message);}},create(){start('create').catch(e=>status('エラー：'+e.message));},join(){start('join').catch(e=>status('エラー：'+e.message));},queue};
+  window.DuemaShare={open(){const c=config();$('shareUrl').value=c.url||'';$('shareKey').value=c.key||'';const conflict=getConflict();$('shareConflictBox')?.classList.toggle('hidden',!conflict);if(conflict)$('shareConflictInfo').textContent='競合検出：'+new Date(conflict.savedAt).toLocaleString()+' / '+conflict.reason;$('shareOverlay').classList.add('open');},resolveConflict,getConflict,async configure(){const url=$('shareUrl').value.trim(),key=$('shareKey').value.trim();if(!url||!key){status('URL と anon key を入力してください');return;}saveConfig({...config(),url,key});try{await connect();status('Supabase 接続成功。共有グループを作成するか招待コードを入力してください。');}catch(e){status('接続エラー：'+e.message);}},create(){start('create').catch(e=>status('エラー：'+e.message));},join(){start('join').catch(e=>status('エラー：'+e.message));},queue};
   init();
 })();

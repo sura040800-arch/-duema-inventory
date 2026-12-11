@@ -68,19 +68,11 @@ jobs:
         run: |
           pip install requests beautifulsoup4 pykakasi
 
-      - name: Install browser and OCR dependencies for full refresh
+      - name: Install browser dependencies for full refresh
         if: github.event_name != 'push' && github.event.inputs.mode != 'ruby_only'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn
-          pip install playwright pillow pytesseract
+          python -m pip install playwright
           python -m playwright install --with-deps chromium
-
-      - name: Verify Japanese OCR language data
-        if: github.event_name != 'push' && github.event.inputs.mode != 'ruby_only'
-        run: |
-          tesseract --list-langs
-          python ruby_ocr_test.py
 
       - name: Scrape official card list
         env:

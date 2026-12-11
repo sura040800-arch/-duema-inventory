@@ -155,3 +155,27 @@
 - Wiki由来の既存 `ruby_source=dmwiki` と、通称辞書の歴史的な出典文字列は記録として保持する。これは過去データの由来であり、今後の自動処理がWikiへアクセスすることを意味しない。
 - 公開アプリのHTML/画面自体は今回変更していないため、今回の変更に伴うPages再デプロイやiPhone実機画面確認は対象外。
 - 確認時点のmain HEAD: 1f56825dc7e1315ef2a803f3180507df5f2f6aed（自動更新: 公式カードID）。
+
+
+## 2026-12-11 最新監査・Wiki依存の最終整理（main HEAD: d3f3a38）
+
+### 前回メモの訂正
+- 先行する「Wiki依存の現状 — 撤去未完了」「OCRとWiki撤去の実装依存」は、当時の調査メモであり、その後のmainのコード状態を反映していない古い記述。現在の判断にはこの節を優先する。
+- 現行mainの `scraper.py` と `ruby_update.py` を全文検索し、WikiのURL、`WIKI_BASE_URL`、`fetch_wiki_reading`、`fetch_search_reading` は存在しないことを確認。
+- 以前残っていたWikiに言及するコメントを修正。新しい名称補正の出典ラベルも `verified_reference` に統一。過去カードデータの `ruby_source=dmwiki` は取得元の履歴として保持し、読みの値は変更しない。
+- `tests/search-regression.js` にWiki URL・旧Wiki取得関数・旧定数が自動更新コードへ戻らないための回帰チェックを追加。
+
+### 実行結果
+- GitHub Actions: https://github.com/sura040800-arch/-duema-inventory/actions/runs/48684923848
+- 実行結果: success。検索インデックス/通称辞書テスト、共有競合テスト、Python依存導入、ルビ専用更新、圧縮データ生成、コミット処理が成功。
+- ルビ専用更新ログ: 既存カード24,135枚、新規取得0枚、機械読み再照合候補0種類、読みあり11,986/11,986正式名、読み未取得0種類。
+- 更新後の `data/cards.json`: 24,135枚、`card_ruby` 空欄0枚。出典内訳は identity 6,869 / generated 2,081 / dmwiki（過去由来）15,148 / verified_override 19 / existing 18。今回の更新で内訳・既存読みを消していない。
+- 「“龍装”チュリス」3印刷版は引き続き `card_ruby=ドルガンチュリス`。通称辞書の「ドルガン」も保持され、検索回帰テスト成功。
+- 自動更新で作られたデータコミット: `d3f3a38e2fcaa8124b7949c3919273a087c506c7`。
+- 現在のmain HEAD: `d3f3a38e2fcaa8124b7949c3919273a087c506c7`。
+
+### 完了判定
+- Wikiへのライブアクセス依存: 撤去済み・回帰ガード追加済み。
+- 過去のWiki由来読みデータ: 保持済み（出典ラベルは履歴として残す）。
+- 検索/共有の自動テスト: 成功。
+- GitHub Pagesの画面変更は今回なし。iPhone実機での検索表示・カード画像の最終確認は別途。

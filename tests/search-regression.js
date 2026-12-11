@@ -8,6 +8,7 @@ const aliasData = JSON.parse(fs.readFileSync('data/card_aliases.json', 'utf8'));
 const source = fs.readFileSync('search-index.js', 'utf8');
 const appSource = fs.readFileSync('index.html', 'utf8');
 const scraperSource = fs.readFileSync('scraper.py', 'utf8');
+const rubyUpdateSource = fs.readFileSync('ruby_update.py', 'utf8');
 const sandbox = { window: {}, setTimeout };
 vm.runInNewContext(source, sandbox, { filename: 'search-index.js' });
 const SearchIndex = sandbox.window.DuemaSearchIndex;
@@ -72,6 +73,19 @@ function searchText(c) {
   ).length;
   const index = await SearchIndex.build(cards, searchText);
   const failures = [];
+  // Wiki must never be contacted by the automatic reading/update path.
+  const liveWikiForbidden = [
+    /https?:\\/\\/[^\\s"'\x60]*wiki/i,
+    /\\bWIKI_BASE_URL\\b/,
+    /\\bfetch_wiki_reading\\b/,
+    /\\bfetch_search_reading\\b/
+  ];
+  for (const pattern of liveWikiForbidden) {
+    if (pattern.test(scraperSource) || pattern.test(rubyUpdateSource)) {
+      failures.push('自動更新コードにWikiへのライブ依存が残っています: ' + pattern);
+    }
+  }
+
   const inventorySearchBlock = appSource.slice(
     appSource.indexOf('function searchText(c){'),
     appSource.indexOf('// デッキメーカーのカード名検索')

@@ -5,7 +5,7 @@ import time
 import threading
 import unicodedata
 import requests
-from urllib.parse import quote, urljoin
+from urllib.parse import urljoin
 from datetime import datetime, timezone, timedelta
 
 from bs4 import BeautifulSoup
@@ -32,9 +32,6 @@ IDS_FILE = os.path.join(DATA_DIR, "card_ids.json")
 MAX_WORKERS = 6
 TIMEOUT = 30
 REQUEST_INTERVAL = 0.25
-WIKI_BASE_URL = "https://dmwiki.net/"
-WIKI_REQUEST_INTERVAL = 0.75
-WIKI_MAX_WORKERS = 5
 RUBY_RETRY_DAYS = 1
 RUBY_RETRY_BATCH = 100
 
@@ -52,7 +49,7 @@ CARD_NAME_OVERRIDES = {
     "promoy16-061": "ジョーカード",
 }
 
-# DM Wikiで読みを確認できたカード名。機械生成の誤読を避けるため、同名版にも適用する。
+# 手動で読みを確認したカード名。機械生成の誤読を避けるため、同名版にも適用する。
 CARD_RUBY_OVERRIDES = {
     "剛撃戦攻ドルゲーザ / ドンドン吸い込むナウ": "ごうげきせんこうどるげーざ / どんどんすいこむなう",
     "西虎の炎 ボルメテウス・イエロー / ボルメテウス・スパーク": "せいこのほのお ぼるめてうす・いえろー / ぼるめてうす・すぱーく",
@@ -62,12 +59,6 @@ CARD_RUBY_OVERRIDES = {
 }
 _request_lock = threading.Lock()
 _last_request_at = 0.0
-_wiki_request_lock = threading.Lock()
-_last_wiki_request_at = 0.0
-_wiki_api_blocked = False
-_wiki_api_block_lock = threading.Lock()
-_wiki_direct_blocked_hosts = set()
-_wiki_direct_block_lock = threading.Lock()
 
 HEADERS = {
     "User-Agent": (
@@ -539,210 +530,6 @@ def normalize_card_title(value):
     value = unicodedata.normalize("NFKC", str(value or "")).lower()
     return re.sub(r"[^0-9a-zぁ-ゖァ-ヺ一-龯々〆ヵヶ]", "", value)
 
-
-def clean_reading_punctuation(value):
-    """読み文字列に残るカード名用の括弧・引用符を取り除く。"""
-    return re.sub(r"[《》「」『』“”‘’]", "", str(value or "")).strip()
-
-
-def ruby_heading_text(node):
-    """Wiki見出しのruby/括弧ルビを読みへ置換した文字列を返す。"""
-    clone = BeautifulSoup(str(node), "html.parser")
-    for ruby in clone.find_all("ruby"):
-        rt = ruby.find("rt")
-        rb = ruby.find("rb")
-        reading = clean_text(rt.get_text("", strip=True)) if rt else ""
-        base = clean_text(rb.get_text("", strip=True)) if rb else ""
-        if reading:
-            ruby.replace_with(reading)
-        elif base:
-            ruby.replace_with(base)
-    for tag in clone.find_all(("rt", "rp")):
-        tag.decompose()
-    value = clean_text(clone.get_text("", strip=True))
-    # Wiki側の表示形式が「漢字(かな)」のテキストになっている場合も処理。
-    value = re.sub(
-        r"([一-龯々〆ヵヶ]+[”’」』】〕]*)[（(]([ぁ-ゖァ-ヺー]+)[）)]",
-        lambda m: m.group(2),
-        value,
-    )
-    return re.sub(r"\[\s*編集\s*\]", "", clean_reading_punctuation(value))
-
-
-def extract_wiki_card_reading(html, card_name):
-    """DM Wikiのカード記事見出しから、カード名全体のルビ読みを抽出。"""
-    soup = BeautifulSoup(html, "html.parser")
-
-    # MediaWikiはh1、PukiWikiミラーはh2等で記事タイトルを出すため、
-    # 見出しレベルを固定せず、正式カード名と一致する見出しを探す。
-    headings = soup.select("h1, h2, h3, h4, h5, h6")
-    for heading in headings:
-        base = BeautifulSoup(str(heading), "html.parser")
-        for tag in base.find_all(("rt", "rp")):
-            tag.decompose()
-        base_text = re.sub(
-            r"\[\s*編集\s*\]",
-            "",
-            clean_text(base.get_text("", strip=True)),
-        ).strip("《》")
-        # 括弧ルビ形式も比較用に取り除く。
-        base_text = re.sub(
-            r"([一-龯々〆ヵヶ]+[”’」』】〕]*)[（(][ぁ-ゖァ-ヺー]+[）)]",
-            r"\1",
-            base_text,
-        )
-        if normalize_card_title(base_text) != normalize_card_title(card_name):
-            continue
-
-        has_ruby = bool(heading.find("ruby")) or bool(
-            re.search(
-                r"[一-龯々〆ヵヶ]+[”’」』】〕]*[（(][ぁ-ゖァ-ヺー]+[）)]",
-                heading.get_text("", strip=True),
-            )
-        )
-        if not has_ruby:
-            continue
-        reading = ruby_heading_text(heading)
-        if reading and normalize_card_title(reading) != normalize_card_title(card_name):
-            return clean_reading_punctuation(reading)
-
-    return ""
-
-
-def _wiki_get(url, params=None):
-    """Wikiへのアクセスを全ワーカーで共有レート制限する。"""
-    global _last_wiki_request_at
-    with _wiki_request_lock:
-        now = time.monotonic()
-        wait = WIKI_REQUEST_INTERVAL - (now - _last_wiki_request_at)
-        if wait > 0:
-            time.sleep(wait)
-        _last_wiki_request_at = time.monotonic()
-    response = requests.get(
-        url,
-        params=params,
-        headers={**HEADERS, "Referer": "https://dmwiki.net/"},
-        timeout=TIMEOUT,
-    )
-    response.raise_for_status()
-    return response
-
-
-def fetch_wiki_reading(card_name):
-    """DM Wikiのカード記事から読みを取得。URL直引きに失敗した場合はMediaWiki APIも使う。"""
-    global _wiki_api_blocked
-    title = f"《{card_name}》"
-    encoded_title = quote(title, safe="")
-    urls = (
-        WIKI_BASE_URL + encoded_title,
-        "https://m.dmwiki.net/" + encoded_title,
-    )
-    hosts = ("dmwiki.net", "m.dmwiki.net")
-    with _wiki_direct_block_lock:
-        direct_blocked = set(_wiki_direct_blocked_hosts)
-
-    # 既に両ホストが403/429で拒否している場合、全カードで同じ要求を繰り返さない。
-    if len(direct_blocked) < len(hosts):
-        for url, host in zip(urls, hosts):
-            if host in direct_blocked:
-                continue
-            try:
-                response = _wiki_get(url)
-                reading = extract_wiki_card_reading(response.text, card_name)
-                if reading:
-                    return reading
-            except requests.RequestException as exc:
-                print(f"Wiki読み取得失敗: {card_name}: {exc}", flush=True)
-                response = getattr(exc, "response", None)
-                if response is not None and response.status_code in (403, 429):
-                    with _wiki_direct_block_lock:
-                        _wiki_direct_blocked_hosts.add(host)
-                        direct_blocked = set(_wiki_direct_blocked_hosts)
-                    continue
-            except Exception as exc:
-                print(f"Wiki読み解析失敗: {card_name}: {exc}", flush=True)
-
-        # 直URLが拒否されてもAPI/別取得経路の検証を妨げない。
-
-    # 直接URLで記事が見つからない場合は、通常版・ミラー版のAPIを順に試す。
-    # 片方でも403/429を返した場合はアクセス制限と判断し、全カードで同じ失敗を
-    # 繰り返さない。通常版が制限されていてもミラー版は一度だけ確認する。
-    with _wiki_api_block_lock:
-        if _wiki_api_blocked:
-            return ""
-
-    api_urls = (
-        "https://dmwiki.net/api.php",
-        "https://m.dmwiki.net/api.php",
-    )
-    title_candidates = (title, card_name)
-    for api_url in api_urls:
-        endpoint_blocked = False
-        for candidate in title_candidates:
-            try:
-                response = _wiki_get(api_url, {
-                    "action": "parse", "page": candidate, "prop": "text",
-                    "format": "json", "formatversion": 2,
-                })
-                payload = response.json()
-                html = payload.get("parse", {}).get("text", "")
-                if html:
-                    reading = extract_wiki_card_reading(html, card_name)
-                    if reading:
-                        return reading
-            except requests.RequestException as exc:
-                print(f"Wiki API読み取得失敗: {card_name}: {exc}", flush=True)
-                response = getattr(exc, "response", None)
-                if response is not None and response.status_code in (403, 429):
-                    endpoint_blocked = True
-                    break
-            except (ValueError, TypeError, AttributeError) as exc:
-                print(f"Wiki API読み解析失敗: {card_name}: {exc}", flush=True)
-        if endpoint_blocked:
-            # ミラーAPIも一度だけ試す。両方拒否されたら今回の実行では停止。
-            if api_url == api_urls[-1]:
-                with _wiki_api_block_lock:
-                    _wiki_api_blocked = True
-            continue
-
-    return ""
-
-
-
-def fetch_search_reading(card_name):
-    """検索エンジンのインデックスに残るDM Wiki見出しから、カード名と一致するルビだけを取得する。"""
-    query = f'site:dmwiki.net "{card_name}"'
-    url = "https://www.bing.com/search"
-    try:
-        response = requests.get(
-            url,
-            params={"format": "rss", "q": query},
-            headers={**HEADERS, "Accept": "application/rss+xml, application/xml"},
-            timeout=TIMEOUT,
-        )
-        response.raise_for_status()
-        soup = BeautifulSoup(response.content, "xml")
-        for item in soup.find_all("item"):
-            title = clean_text(item.title.get_text(" ", strip=True)) if item.title else ""
-            description = clean_text(item.description.get_text(" ", strip=True)) if item.description else ""
-            source_text = " ".join((title, description))
-            # 検索結果内の「《カード名(ルビ)》」形式だけを対象にする。
-            for bracketed in re.findall(r"《([^《》]{1,120})》", source_text):
-                base = re.sub(r"[（(][ぁ-ゖァ-ヺー]+[）)]", "", bracketed)
-                if normalize_card_title(base) != normalize_card_title(card_name):
-                    continue
-                readings = re.findall(
-                    r"[一-龯々〆ヵヶ]+[”’」』】〕]*[（(]([ぁ-ゖァ-ヺー]+)[）)]",
-                    bracketed,
-                )
-                if readings:
-                    reading = "".join(readings)
-                    if re.fullmatch(r"[ぁ-ゖァ-ヺー]+", reading):
-                        print(f"検索インデックスでルビ確認: {card_name} -> {reading}", flush=True)
-                        return reading
-    except Exception as exc:
-        print(f"検索インデックス取得失敗: {card_name}: {exc}", flush=True)
-    return ""
 
 def ruby_attempt_is_recent(card, now=None):
     """Wiki等の確定読みは保持し、機械生成読みは定期的に再照合する。"""
@@ -1253,7 +1040,6 @@ def main():
         groups.setdefault(card_name, []).append(card)
 
     now = datetime.now(timezone.utc)
-    wiki_targets = []
     retry_candidates = []
     # 新規カードは毎回読み取得を実施。既存の機械生成読みも7日ごとに再照合し、
     # 取得元の復旧や別ソース追加後に、より正確な読みへ自動更新できるようにする。
@@ -1292,7 +1078,6 @@ def main():
             continue
 
         if card_name in new_card_names:
-            wiki_targets.append(card_name)
             continue
 
         # 既存の機械生成読みは期限が来たものだけ再照合候補にする。
@@ -1361,77 +1146,29 @@ def main():
                 card["ruby_checked"] = True
                 card["ruby_source"] = "official"
                 card["ruby_attempted_at"] = attempted_at
-        else:
-            wiki_targets.append(card_name)
-
-    wiki_targets = list(dict.fromkeys(wiki_targets))
-    print(f"DM Wiki読み取得対象: {len(wiki_targets)}種類", flush=True)
-    wiki_results = {}
-    if wiki_targets:
-        with ThreadPoolExecutor(max_workers=WIKI_MAX_WORKERS) as executor:
-            futures = {executor.submit(fetch_wiki_reading, name): name for name in wiki_targets}
-            for index, future in enumerate(as_completed(futures), 1):
-                card_name = futures[future]
-                try:
-                    wiki_results[card_name] = future.result() or ""
-                except Exception as exc:
-                    print(f"Wiki取得エラー {card_name}: {exc}", flush=True)
-                    wiki_results[card_name] = ""
-                if index % 100 == 0 or index == len(futures):
-                    found = sum(bool(v) for v in wiki_results.values())
-                    print(f"読み取得: {index}/{len(futures)} / 成功{found}", flush=True)
-
-    # Wiki本体へのアクセスが拒否された場合、検索エンジンに残る記事見出しを
-    # 少数ずつ確認する。カード名の一致を厳密に検証できた読みだけ採用する。
-    search_results = {}
-    search_targets = [name for name in wiki_targets if not wiki_results.get(name)]
-    search_batch = int(os.environ.get("RUBY_SEARCH_BATCH", "30"))
-    search_targets = search_targets[:search_batch]
-    if search_targets:
-        print(f"検索インデックス照合対象: {len(search_targets)}種類", flush=True)
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            futures = {executor.submit(fetch_search_reading, name): name for name in search_targets}
-            for index, future in enumerate(as_completed(futures), 1):
-                name = futures[future]
-                try:
-                    search_results[name] = future.result() or ""
-                except Exception as exc:
-                    print(f"検索インデックス照合エラー {name}: {exc}", flush=True)
-                    search_results[name] = ""
-                if index % 10 == 0 or index == len(futures):
-                    print(f"検索インデックス照合: {index}/{len(futures)} / 成功{sum(bool(v) for v in search_results.values())}", flush=True)
-
     attempted_at = now.isoformat(timespec="seconds")
     for card_name, group in groups.items():
-        if card_name in wiki_results:
-            reading = wiki_results[card_name] or search_results.get(card_name, "")
+        # 既存の確認済み読み（過去のDM Wiki由来を含む）は変更せず保持する。
+        existing_reading = next((
+            card.get("card_ruby") for card in group
+            if card.get("card_ruby")
+            and card.get("ruby_source") not in ("generated", "fallback", "not_found")
+        ), "")
+        if existing_reading:
             for card in group:
-                card["ruby_attempted_at"] = attempted_at
-                if wiki_results[card_name]:
-                    card["card_ruby"] = reading
-                    card["ruby_checked"] = True
-                    card["ruby_source"] = "dmwiki"
-                elif reading:
-                    card["card_ruby"] = reading
-                    card["ruby_checked"] = True
-                    card["ruby_source"] = "search_index"
-                else:
-                    fallback = generate_fallback_reading(card_name)
-                    card["card_ruby"] = fallback
-                    card["ruby_checked"] = bool(fallback)
-                    card["ruby_source"] = "generated" if fallback else "not_found"
-        elif any(c.get("card_ruby") and c.get("ruby_source") not in ("generated", "fallback") for c in group):
-            reading = next(c["card_ruby"] for c in group if c.get("card_ruby") and c.get("ruby_source") not in ("generated", "fallback"))
-            for card in group:
-                card["card_ruby"] = reading
+                card["card_ruby"] = existing_reading
                 card["ruby_checked"] = True
                 card["ruby_source"] = card.get("ruby_source") or "existing"
-        elif any(re.search(r"[一-龯々〆ヵヶ]", card_name) for _ in (0,)):
-            fallback = generate_fallback_reading(card_name)
-            for card in group:
-                card["card_ruby"] = fallback
-                card["ruby_checked"] = bool(fallback)
-                card["ruby_source"] = "generated" if fallback else "not_found"
+            continue
+
+        fallback = generate_fallback_reading(card_name)
+        for card in group:
+            card["card_ruby"] = fallback
+            card["ruby_checked"] = bool(fallback)
+            if fallback:
+                card["ruby_source"] = "generated" if re.search(r"[一-龯々〆ヵヶ]", card_name) else "identity"
+            else:
+                card["ruby_source"] = "not_found"
 
     cards = list(cards_by_id.values())
     cards.sort(key=lambda x: x.get("release_order", 999999999))
@@ -1447,7 +1184,6 @@ def main():
     os.replace(ids_tmp, IDS_FILE)
 
     found_unique = sum(1 for group in groups.values() if any(c.get("card_ruby") for c in group))
-    wiki_unique = sum(1 for group in groups.values() if any(c.get("ruby_source") == "dmwiki" for c in group))
     generated_unique = sum(1 for group in groups.values() if any(c.get("ruby_source") == "generated" for c in group))
     missing_ruby = len(groups) - found_unique
     print("========================================", flush=True)
@@ -1457,7 +1193,7 @@ def main():
     print(f"ページ末尾情報の一括除去: {normalized_name_count}枚", flush=True)
     print(f"公式一覧外として保持: {archived_count}枚", flush=True)
     print(f"読みあり: {found_unique}/{len(groups)}種類", flush=True)
-    print(f"Wiki確認ルビ: {wiki_unique}種類", flush=True)
+    print("既存の確認済み読みは保持し、新規・未確認分は機械読みで補完", flush=True)
     print(f"機械生成ルビ: {generated_unique}種類", flush=True)
     print(f"読み未取得: {missing_ruby}種類（7日後に再試行）", flush=True)
     print("========================================", flush=True)

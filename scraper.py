@@ -532,7 +532,7 @@ def normalize_card_title(value):
 
 
 def ruby_attempt_is_recent(card, now=None):
-    """Wiki等の確定読みは保持し、機械生成読みは定期的に再照合する。"""
+    """既存の確認済み読みは保持し、機械生成読みは定期的に再照合する。"""
     source = card.get("ruby_source", "")
     if card.get("card_ruby") and source not in ("generated", "fallback"):
         return True
@@ -851,8 +851,8 @@ def fetch_official_reading(item):
 def generate_fallback_reading(card_name):
     """確定ルビが見つからないカード向けの読み仮名フォールバック。
 
-    pykakasiは一般的な漢字読みを生成する。特殊な当て字・固有読みはDM Wikiの
-    ルビを優先し、機械生成した読みにはruby_source=generatedを付けて区別する。
+    pykakasiは一般的な漢字読みを生成する。特殊な当て字・固有読みは既存の確認済み読みを
+    優先し、機械生成した読みにはruby_source=generatedを付けて区別する。
     """
     if not card_name:
         return ""
@@ -1015,7 +1015,7 @@ def main():
                     current["card_ruby"] = CARD_NAME_OVERRIDES[cid]
                     current["ruby_checked"] = True
                     current["ruby_source"] = "verified_override"
-                    current["name_source"] = "dmwiki_verified"
+                    current["name_source"] = "verified_reference"
                     repaired_count += 1
                     print(f"確認済み名称を適用 {cid}: {current['name']}", flush=True)
                 if index % 10 == 0 or index == len(futures):
@@ -1105,7 +1105,7 @@ def main():
     print(f"機械生成ルビの再照合候補: {len(retry_candidates)}種類", flush=True)
 
     # 既存の機械生成読みは、まず保存済みの公式カードURLから読みを再取得する。
-    # 公式で確認できなかったカードだけ、従来どおりDM Wikiへ進む。
+    # 公式で確認できなかったカードは、既存の読みを保持したうえで機械読みへフォールバックする。
     official_results = {}
     if official_retry_targets:
         print(
@@ -1148,7 +1148,7 @@ def main():
                 card["ruby_attempted_at"] = attempted_at
     attempted_at = now.isoformat(timespec="seconds")
     for card_name, group in groups.items():
-        # 既存の確認済み読み（過去のDM Wiki由来を含む）は変更せず保持する。
+        # 既存の確認済み読みは取得元にかかわらず変更せず保持する。
         existing_reading = next((
             card.get("card_ruby") for card in group
             if card.get("card_ruby")

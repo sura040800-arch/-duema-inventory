@@ -1,4 +1,4 @@
-"""既存カードの機械生成ルビをDM Wikiで再照合する専用ジョブ。"""
+"""既存カードの機械生成ルビを公式カード情報で再照合する専用ジョブ。"""
 import json
 import os
 from datetime import datetime, timezone
@@ -14,7 +14,7 @@ BATCH_SIZE = 1000
 
 
 def lookup_card_reading(name, group):
-    """公式カード詳細の読みを最優先し、なければDM Wikiで確認する。"""
+    """公式カード詳細から読みを取得する。取得できなければ空文字を返す。"""
     # 同一カード名の代表印刷版を1件だけ公式詳細で確認して負荷を抑える。
     for card in group:
         card_id = card.get("id")
@@ -29,17 +29,10 @@ def lookup_card_reading(name, group):
                 return official_reading, "official"
         break
 
-    wiki_reading = scraper.fetch_wiki_reading(name)
-    if wiki_reading:
-        return wiki_reading, "dmwiki"
     return "", ""
 
 
 def main():
-    # 固有名の実ルビがWikiから取得できるかを毎回確認し、取得元の障害を早期検知する。
-    smoke_reading = scraper.fetch_wiki_reading("“龍装”チュリス")
-    print(f"Wikiルビ動作確認: {smoke_reading or '取得できず'}", flush=True)
-
     with open(CARDS_FILE, "r", encoding="utf-8") as f:
         cards = json.load(f)
     if not isinstance(cards, list):
@@ -112,7 +105,7 @@ def main():
     print(f"ルビ再照合対象: {len(candidates)}種類 / 全{len(groups)}種類", flush=True)
     results = {}
     if candidates:
-        with ThreadPoolExecutor(max_workers=scraper.WIKI_MAX_WORKERS) as pool:
+        with ThreadPoolExecutor(max_workers=scraper.MAX_WORKERS) as pool:
             futures = {
                 pool.submit(lookup_card_reading, name, groups[name]): name
                 for name in candidates
@@ -122,15 +115,15 @@ def main():
                 try:
                     results[name] = future.result() or ("", "")
                 except Exception as exc:
-                    print(f"公式/Wiki読み取得失敗 {name}: {exc}", flush=True)
+                    print(f"公式読み取得失敗 {name}: {exc}", flush=True)
                     results[name] = ("", "")
                 if i % 50 == 0 or i == len(futures):
                     found = sum(bool(v[0]) for v in results.values())
-                    print(f"ルビ照合: {i}/{len(futures)} / 公式・Wiki確定{found}", flush=True)
+                    print(f"ルビ照合: {i}/{len(futures)} / 公式確定{found}", flush=True)
 
     stamp = now.isoformat(timespec="seconds")
     official_confirmed_names = 0
-    wiki_confirmed_names = 0
+    wiki_confirmed_names = 0  # 旧統計との互換性のため常に0
     fallback_names = 0
     not_found_names = 0
     affected_cards = 0
@@ -145,8 +138,6 @@ def main():
         fallback = scraper.generate_fallback_reading(name) if not reading else ""
         if reading_source == "official":
             official_confirmed_names += 1
-        elif reading_source == "dmwiki":
-            wiki_confirmed_names += 1
         elif fallback:
             fallback_names += 1
         else:
@@ -215,7 +206,7 @@ def main():
         json.dump(stats, f, ensure_ascii=False, indent=2)
     print(
         f"今回の取得結果: 公式確定={official_confirmed_names}種類 / "
-        f"Wiki確定={wiki_confirmed_names}種類 / "
+        f"Wikiアクセスなし・旧Wiki由来データは保持 / "
         f"機械読み={fallback_names}種類 / 未取得={not_found_names}種類 / "
         f"更新対象カード={affected_cards}枚",
         flush=True,

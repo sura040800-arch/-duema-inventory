@@ -75,14 +75,16 @@ function searchText(c) {
   const failures = [];
   // Wiki must never be contacted by the automatic reading/update path.
   const liveWikiForbidden = [
-    /https?:\\/\\/[^\\s"'\x60]*wiki/i,
-    /\\bWIKI_BASE_URL\\b/,
-    /\\bfetch_wiki_reading\\b/,
-    /\\bfetch_search_reading\\b/
+    'WIKI_BASE_URL',
+    'fetch_wiki_reading',
+    'fetch_search_reading',
+    'dmwiki.net',
+    'dmwiki.com'
   ];
-  for (const pattern of liveWikiForbidden) {
-    if (pattern.test(scraperSource) || pattern.test(rubyUpdateSource)) {
-      failures.push('自動更新コードにWikiへのライブ依存が残っています: ' + pattern);
+  for (const marker of liveWikiForbidden) {
+    if (scraperSource.toLowerCase().includes(marker.toLowerCase()) ||
+        rubyUpdateSource.toLowerCase().includes(marker.toLowerCase())) {
+      failures.push('自動更新コードにWikiへのライブ依存が残っています: ' + marker);
     }
   }
 

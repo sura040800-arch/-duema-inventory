@@ -140,3 +140,18 @@
 - `ruby_source=dmwiki` は過去データの由来を示す履歴ラベルとして残すが、今後の自動取得でWikiへ接続しない。Wiki由来の既存読みを消したり、機械読みで上書きしたりしない。
 - OCRは実カードの読みを自動取得する本番経路として未検証のため、今回の完成優先対応では採用しない。
 - 変更後はGitHub Actionsの検索回帰テスト・共有競合テストの結果を確認する。Pages反映とiPhone実機確認は別途判定する。
+
+
+### 2026-12-11 Wikiアクセス停止後の自動テスト結果
+- `scraper.py` と `ruby_update.py` からWikiへのライブ取得処理・検索エンジン経由のWiki取得を削除済み。
+- `.github/workflows/update-cards.yml` から本番処理に未接続だったTesseract導入/テストを削除済み。フル更新用Playwrightは維持。
+- 検索回帰テスト（通称辞書58件を含む）と共有競合回帰テストがGitHub Actionsで成功。
+  - 検索回帰: https://github.com/sura040800-arch/-duema-inventory/actions/runs/48682245923
+  - Wikiアクセス停止後の自動更新ワークフロー: https://github.com/sura040800-arch/-duema-inventory/actions/runs/48682257586
+  - 公式のみの読み再照合ジョブ: https://github.com/sura040800-arch/-duema-inventory/actions/runs/48682247738
+- 自動更新ワークフローの全ステップ成功。OCR依存インストールはスキップされ、カード取得スクリプトと圧縮データ生成が成功。
+- 実行後もカードデータは24,135枚、読み空欄0枚。読み出典内訳は identity 6,869 / generated 2,081 / dmwiki（過去由来データ）15,148 / verified_override 19 / existing 18。今回の変更でカードデータを消去・再生成していない。
+- 「“龍装”チュリス」3印刷版は引き続き `ドルガンチュリス` を保持。通称辞書の「ドルガン」登録も維持され、検索回帰テスト成功。
+- Wiki由来の既存 `ruby_source=dmwiki` と、通称辞書の歴史的な出典文字列は記録として保持する。これは過去データの由来であり、今後の自動処理がWikiへアクセスすることを意味しない。
+- 公開アプリのHTML/画面自体は今回変更していないため、今回の変更に伴うPages再デプロイやiPhone実機画面確認は対象外。
+- 確認時点のmain HEAD: 1f56825dc7e1315ef2a803f3180507df5f2f6aed（自動更新: 公式カードID）。

@@ -129,6 +129,30 @@ function searchText(c) {
   if (!appSource.includes("dy>32&&Math.abs(dy)>Math.abs(dx)*1.15") || !appSource.includes("ignoreGestureClickUntil=Date.now()+550;e.preventDefault();remove(id0)")) {
     failures.push('デッキメーカーの下スワイプ削除操作がありません');
   }
+
+  // Deck editing must update counts immediately and persist additions/removals safely.
+  const deckAddBlock = appSource.slice(
+    appSource.indexOf('function add(k){'),
+    appSource.indexOf('let ignoreGestureClickUntil')
+  );
+  if (!deckAddBlock.includes("if(zoneMax()!==Infinity&&zoneTotal()>=zoneMax())return") ||
+      !deckAddBlock.includes("if(S.zone==='main'&&cur>=4)return")) {
+    failures.push('デッキ追加時のゾーン上限・同名4枚制限がありません');
+  }
+  if (!deckAddBlock.includes('z[k]=cur+1;saveDecksOnly();refreshDeckAfterAdd(k,cur)')) {
+    failures.push('カード追加時に枚数更新・保存・差分描画が行われません');
+  }
+  if (!deckAddBlock.includes('z[k]--;if(z[k]<=0)delete z[k];saveDecksOnly();refreshDeckEditorLight()')) {
+    failures.push('カード削除時に枚数更新・保存・差分描画が行われません');
+  }
+  const deckSaveBlock = appSource.slice(
+    appSource.indexOf('function flushDeckSave()'),
+    appSource.indexOf('function faces(c)')
+  );
+  if (!deckSaveBlock.includes("localStorage.setItem('duema_decks_v3'") ||
+      !deckSaveBlock.includes('setTimeout(flushDeckSave,120)')) {
+    failures.push('デッキ変更の遅延保存またはページ離脱時保存がありません');
+  }
   if (!appSource.includes("$('decks').querySelectorAll('[data-rename]')") || !appSource.includes("prompt('新しいデッキ名を入力してください'")) {
     failures.push('デッキ名の変更操作がありません');
   }

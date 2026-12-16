@@ -41,5 +41,10 @@ assert.equal(onlyOpponent.appliedEffectId, 'nonactive-effect');
 
 const unchanged = resolveReplacementWindow({ id: 'evt-2', type: 'tap' }, [star], { turnPlayerId: 'A' });
 assert.equal(unchanged.status, 'unchanged');
+assert.equal(unchanged.event.replacementWindowClosed, true);
+assert.equal(resolveReplacementWindow(unchanged.event, [star], { turnPlayerId: 'A' }).status, 'already-processed');
+
+const broken = { id: 'broken', controllerId: 'A', canReplace: () => { throw new Error('missing rule basis'); }, replace: event => event };
+assert.equal(resolveReplacementWindow(destroy, [broken], { turnPlayerId: 'A' }).status, 'unsupported');
 
 process.stdout.write('AI Lab replacement-engine tests: OK\\n');

@@ -5,6 +5,8 @@
  * This is not itself a Duel Masters rules engine.
  */
 
+const { verifyMatchLog } = require('./match-log.js');
+
 async function replayMatch(log, engine, options = {}) {
   if (!engine || typeof engine.createInitialState !== 'function' ||
       typeof engine.applyRecordedEvent !== 'function' ||
@@ -15,6 +17,11 @@ async function replayMatch(log, engine, options = {}) {
     return { status: 'invalid', appliedEvents: 0, error: 'invalid match log' };
   }
 
+  const integrity = await verifyMatchLog(log, options.hash);
+  if (!integrity.valid) {
+    return { status: 'invalid', appliedEvents: 0, error: integrity.errors.join('; ') };
+  }
+
   let state = await engine.createInitialState(log.header);
   const checkpoints = Array.isArray(options.checkpoints) ? options.checkpoints : [];
   let appliedEvents = 0;
@@ -23,9 +30,14 @@ async function replayMatch(log, engine, options = {}) {
     for (const event of log.events) {
       if (event.visibility === 'private' && options.viewerId &&
           event.actor !== options.viewerId && options.allowPrivate !== true) {
-        // The authoritative replay adapter may still need private data; an observer-facing
-        // replay must not expose it. Skip only in a redacted-view replay.
-        if (options.redactedView === true) continue;
+        if (options.redactedView === true) {
+          return {
+            status: 'incomplete',
+            appliedEvents,
+            failedEventSeq: event.seq,
+            error: 'redacted logs cannot be used for authoritative replay'
+          };
+        }
       }
       const result = await engine.applyRecordedEvent(state, event, log.header);
       if (!result || result.status !== 'applied') {

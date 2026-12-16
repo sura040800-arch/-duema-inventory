@@ -149,5 +149,25 @@
     "Each implemented keyword must have a dedicated test suite.",
     "Any card text that cannot yet be interpreted safely must stop the simulation or be flagged unsupported; it must not be silently ignored."
   ],
-  "notice": "This file records the authoritative rule baseline and implementation plan. The current game-state module is only a state/step skeleton; it does not implement automatic turn actions or playable matches."
+  "notice": "This file records the authoritative rule baseline and implementation plan. The current game-state module is only a state/step skeleton; it does not implement automatic turn actions or playable matches.",
+  "rulebook_study": {
+    "source_version": "1.54",
+    "source_updated": "2026-11-06",
+    "source_pdf_pages": 91,
+    "ledger": "ai-lab/rules/official-rulebook-v1.54.md",
+    "status": "in_progress",
+    "completed": [
+      "official_source_identified",
+      "chapter_and_section_index_created",
+      "selected_core_sections_reviewed"
+    ],
+    "not_completed": [
+      "all_sections_read_and_reviewed",
+      "official_rulings_cross_checked",
+      "section_level_specs_written",
+      "section_level_tests_passed",
+      "full_rules_engine_verified"
+    ],
+    "gameplay_learning_blocked_until_verified": true
+  }
 }

@@ -51,7 +51,7 @@ function resolveReplacementWindow(event, effects, context = {}, chooseEffect = n
   // Comprehensive Rules 609.8a: a spell effect replacing its own movement
   // takes precedence over other replacement effects (selfReplacement is a
   // verified classification supplied by the card/effect rules module).
-  const selfReplacementCandidates = eligible.filter(effect => effect.selfReplacement === true);
+  const selfReplacementCandidates = eligible.filter(effect => effect.spellOwnMovementReplacement === true);
   const priorityPool = selfReplacementCandidates.length > 0 ? selfReplacementCandidates : eligible;
   const turnPlayerId = String(context.turnPlayerId || '');
   const priorityGroup = turnPlayerId

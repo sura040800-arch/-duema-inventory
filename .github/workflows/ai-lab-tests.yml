@@ -1,0 +1,30 @@
+name: Duel Masters AI Lab tests
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+    paths:
+      - "ai-lab/**"
+      - ".github/workflows/ai-lab-tests.yml"
+  pull_request:
+    paths:
+      - "ai-lab/**"
+      - ".github/workflows/ai-lab-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run AI Lab smoke tests
+        run: node ai-lab/tests/smoke.test.js

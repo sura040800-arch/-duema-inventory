@@ -19,13 +19,126 @@
     "record_rule_version_in_match_log": true
   },
   "implementation_domains": [
-    {"id":"game-setup","sections":["100","103","104"],"status":"planned"},
-    {"id":"core-state","sections":["105","106","107","108","109"],"status":"planned"},
-    {"id":"abilities-effects","sections":["110","111","112","600","601","602","603","604","605","606","607","608","609"],"status":"planned"},
-    {"id":"zones","sections":["113","114","116","117","118","400","401","402","403","404","405","406","407","408","409","410"],"status":"planned"},
-    {"id":"battle","sections":["115","500","501","502","503","504","505","506","507","508","509","510","511","512"],"status":"planned"},
-    {"id":"keyword-and-state-actions","sections":["700","701","702","703"],"status":"planned"},
-    {"id":"special-cards","sections":["800","801","802","803","804","805","806","807","808","809","810","811","812","813","814","815","816","817","818","819","820","821","822"],"status":"planned"}
+    {
+      "id": "game-setup",
+      "sections": [
+        "100",
+        "103",
+        "104"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "core-state",
+      "sections": [
+        "105",
+        "106",
+        "107",
+        "108",
+        "109"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "abilities-effects",
+      "sections": [
+        "110",
+        "111",
+        "112",
+        "600",
+        "601",
+        "602",
+        "603",
+        "604",
+        "605",
+        "606",
+        "607",
+        "608",
+        "609"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "zones",
+      "sections": [
+        "113",
+        "114",
+        "116",
+        "117",
+        "118",
+        "400",
+        "401",
+        "402",
+        "403",
+        "404",
+        "405",
+        "406",
+        "407",
+        "408",
+        "409",
+        "410"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "battle",
+      "sections": [
+        "115",
+        "500",
+        "501",
+        "502",
+        "503",
+        "504",
+        "505",
+        "506",
+        "507",
+        "508",
+        "509",
+        "510",
+        "511",
+        "512"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "keyword-and-state-actions",
+      "sections": [
+        "700",
+        "701",
+        "702",
+        "703"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "special-cards",
+      "sections": [
+        "800",
+        "801",
+        "802",
+        "803",
+        "804",
+        "805",
+        "806",
+        "807",
+        "808",
+        "809",
+        "810",
+        "811",
+        "812",
+        "813",
+        "814",
+        "815",
+        "816",
+        "817",
+        "818",
+        "819",
+        "820",
+        "821",
+        "822"
+      ],
+      "status": "planned"
+    }
   ],
   "acceptance_rules": [
     "Deck construction and all card-zone movements must be represented explicitly.",
@@ -36,5 +149,5 @@
     "Each implemented keyword must have a dedicated test suite.",
     "Any card text that cannot yet be interpreted safely must stop the simulation or be flagged unsupported; it must not be silently ignored."
   ],
-  "notice": "This file records the authoritative rule baseline and implementation plan. It does not claim that the engine already implements these rules."
+  "notice": "This file records the authoritative rule baseline and implementation plan. The current game-state module is only a state/step skeleton; it does not implement automatic turn actions or playable matches."
 }

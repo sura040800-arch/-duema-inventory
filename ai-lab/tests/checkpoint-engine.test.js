@@ -97,7 +97,7 @@ const repeatedRules = {
     }
     return { status: 'applied', state };
   },
-  collectStateBasedActions: state => state.winnerId === null ? [] : [{ id: 'would-check-loss', kind: 'loss-check' }],
+  collectStateBasedActions: () => [],
   applyStateBasedBatch: state => ({ status: 'applied', state })
 };
 const repeated = stabilizeState(repeatedState, repeatedRules);

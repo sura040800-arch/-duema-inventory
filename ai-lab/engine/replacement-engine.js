@@ -20,8 +20,11 @@ function resolveReplacementWindow(event, effects, context = {}, chooseEffect = n
   if (!Array.isArray(effects)) {
     return { status: 'invalid', reason: 'effects must be an array' };
   }
-  if (event.replacementWindowClosed === true || event.replacementApplied === true) {
+  if (event.replacementApplied === true) {
     return { status: 'already-replaced', event: clone(event), appliedEffectId: event.replacedBy || null };
+  }
+  if (event.replacementWindowClosed === true) {
+    return { status: 'already-processed', event: clone(event), appliedEffectId: null };
   }
 
   const eligible = [];
@@ -31,11 +34,18 @@ function resolveReplacementWindow(event, effects, context = {}, chooseEffect = n
         typeof effect.replace !== 'function') {
       return { status: 'invalid', reason: 'each replacement effect needs id, controllerId, canReplace, and replace' };
     }
-    if (effect.canReplace(clone(event), context) === true) eligible.push(effect);
+    try {
+      if (effect.canReplace(clone(event), context) === true) eligible.push(effect);
+    } catch (error) {
+      return { status: 'unsupported', reason: 'replacement eligibility check failed: ' + (error && error.message || String(error)) };
+    }
   }
 
   if (eligible.length === 0) {
-    return { status: 'unchanged', event: clone(event), appliedEffectId: null };
+    const unchanged = clone(event);
+    unchanged.replacementWindowClosed = true;
+    unchanged.replacementApplied = false;
+    return { status: 'unchanged', event: unchanged, appliedEffectId: null };
   }
 
   const turnPlayerId = String(context.turnPlayerId || '');

@@ -6,6 +6,13 @@ const {
   verifyLoopCandidate, rankLoopFindings
 } = require('../ai/loop-research.js');
 
+(async () => {
+const assert = require('node:assert/strict');
+const {
+  LOOP_MODES, createLoopResearchConfig, normalizeLoopCandidate,
+  verifyLoopCandidate, rankLoopFindings
+} = require('../ai/loop-research.js');
+
 const config = createLoopResearchConfig({ mode: LOOP_MODES.OPTIMIZE });
 assert.equal(config.specialist, 'loop-research');
 assert.equal(config.rulesEngineRequired, true);
@@ -41,3 +48,4 @@ assert.equal(rankLoopFindings([{ status: 'unsupported' }, verified])[0], verifie
 assert.throws(() => normalizeLoopCandidate({ cards: ['only-one'], steps: [] }));
 
 process.stdout.write('AI Lab loop research tests: OK\\n');
+})().catch(error => { console.error(error); process.exitCode = 1; });

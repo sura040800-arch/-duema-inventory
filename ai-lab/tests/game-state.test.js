@@ -3,6 +3,9 @@
 const assert = require('node:assert/strict');
 const {
   TURN_STEPS,
+  ATTACK_SUBSTEPS,
+  ZONES,
+  SHARED_ZONES,
   createGameState,
   getPlayer,
   getOpponent,
@@ -18,9 +21,14 @@ const state = createGameState({
   firstPlayerId: 'A'
 });
 assert.deepEqual(TURN_STEPS, ['turnStart', 'draw', 'manaCharge', 'main', 'attack', 'turnEnd']);
+assert.deepEqual(ATTACK_SUBSTEPS, ['attackerDeclaration', 'blockerDeclaration', 'battle', 'directAttack', 'attackEnd']);
+assert.deepEqual(ZONES, ['deck', 'hand', 'graveyard', 'mana', 'shields', 'superDimensional', 'superGR', 'deepAbyss']);
+assert.deepEqual(SHARED_ZONES, ['battle']);
 assert.equal(state.step, 'turnStart');
 assert.equal(getOpponent(state, 'A').id, 'B');
 assert.equal(getPlayer(state, 'B').zones.hand.length, 0);
+assert.deepEqual(state.sharedZones.battle, []);
+assert.equal(Object.hasOwn(getPlayer(state, 'A').zones, 'battle'), false, 'battle zone must not be player-owned');
 
 let current = state;
 for (const expected of ['draw', 'manaCharge', 'main']) {

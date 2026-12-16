@@ -98,10 +98,14 @@ function getControllerOrder(queueState, activePlayerId, playerIds, chooseOrder) 
       !playerIds.includes(activePlayerId) || playerIds[0] === playerIds[1]) {
     return { status: 'unsupported', reason: 'two distinct player ids and a valid active player are required' };
   }
-  const order = [activePlayerId, playerIds.find(id => id !== activePlayerId)];
-  for (const controllerId of order) {
+  const controllerOrder = [activePlayerId, playerIds.find(id => id !== activePlayerId)];
+  const ordered = [];
+  for (const controllerId of controllerOrder) {
     const group = queueState.pending.filter(item => item.controllerId === controllerId);
-    if (group.length <= 1) continue;
+    if (group.length <= 1) {
+      ordered.push(...group);
+      continue;
+    }
     if (typeof chooseOrder !== 'function') {
       return { status: 'choice-required', reason: 'controller must choose the order of their waiting abilities', controllerId, candidateIds: group.map(item => item.id) };
     }
@@ -111,16 +115,7 @@ function getControllerOrder(queueState, activePlayerId, playerIds, chooseOrder) 
         selected.some(id => !group.some(item => item.id === id))) {
       return { status: 'invalid-choice', reason: 'ability order must be a permutation of that controller’s waiting abilities', controllerId };
     }
-    order.splice(order.indexOf(controllerId), 1, ...selected.map(id => controllerId + ':' + id));
-  }
-  const ordered = [];
-  for (const item of order) {
-    if (item.includes(':')) {
-      const id = item.slice(item.indexOf(':') + 1);
-      ordered.push(queueState.pending.find(pending => pending.id === id));
-    } else {
-      ordered.push(...queueState.pending.filter(pending => pending.controllerId === item));
-    }
+    ordered.push(...selected.map(id => group.find(item => item.id === id)));
   }
   return { status: 'ok', ordered };
 }

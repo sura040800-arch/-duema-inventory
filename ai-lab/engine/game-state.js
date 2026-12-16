@@ -23,19 +23,24 @@ const TURN_STEPS = Object.freeze([
 const ATTACK_SUBSTEPS = Object.freeze([
   'attackerDeclaration',
   'blockerDeclaration',
-  'battleOrBreak',
+  'battle',
+  'directAttack',
   'attackEnd'
 ]);
 
+// The battle zone is shared by both players. The other eight zones are
+// player-owned; pending is a card state, not a zone (Comprehensive Rules 400).
 const ZONES = Object.freeze([
   'deck',
   'hand',
-  'shields',
-  'battle',
-  'mana',
   'graveyard',
-  'outOfGame'
+  'mana',
+  'shields',
+  'superDimensional',
+  'superGR',
+  'deepAbyss'
 ]);
+const SHARED_ZONES = Object.freeze(['battle']);
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -77,6 +82,9 @@ function createGameState(input) {
     step: 'turnStart',
     attackSubstep: null,
     players,
+    sharedZones: {
+      battle: Array.isArray(input.battleZone) ? input.battleZone.map(card => clone(card)) : []
+    },
     pendingEffects: [],
     replacementEffects: [],
     continuousEffects: [],
@@ -192,7 +200,7 @@ function advanceAttackSubstep(state, options = {}) {
   }
 
   // The attack substeps are only a routing skeleton. Actual declaration,
-  // blocking, battle and shield-break resolution require the full rules engine.
+  // blocking, battle, direct-attack and shield-break resolution require the full rules engine.
   return {
     ok: false,
     reason: 'attack substep resolution is not implemented; refusing to skip a game action',
@@ -206,6 +214,7 @@ const api = {
   TURN_STEPS,
   ATTACK_SUBSTEPS,
   ZONES,
+  SHARED_ZONES,
   createGameState,
   getPlayer,
   getOpponent,

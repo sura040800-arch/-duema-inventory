@@ -85,6 +85,46 @@ function createCardIndex(cards) {
   return byId;
 }
 
-const api = { normalizeCardName, resolveDeckEntries, getDeckBuildingName, validateDeck, createCardIndex };
+/**
+ * Baseline validation for all three deck sections under rules 100.2–100.4.
+ * Official restricted/banned lists and card-text exceptions must be injected
+ * separately; this function does not claim full tournament legality.
+ */
+function validateDeckSections(sections, cardsById, policy = {}) {
+  if (!sections || typeof sections !== 'object') {
+    return { valid: false, errors: ['deck sections are required'], sections: {} };
+  }
+  const definitions = {
+    mainDeck: { minCards: 40, maxCards: 40, maxCopies: 4 },
+    superDimensional: { minCards: 0, maxCards: 8, maxCopies: 4 },
+    superGR: { minCards: 0, maxCards: 12, maxCopies: 2 }
+  };
+  const results = {};
+  const errors = [];
+  for (const [section, base] of Object.entries(definitions)) {
+    const list = sections[section] === undefined ? [] : sections[section];
+    if (!Array.isArray(list)) {
+      results[section] = { valid: false, errors: ['section must be an array'], count: 0 };
+      errors.push(section + ': section must be an array');
+      continue;
+    }
+    const sectionPolicy = {
+      ...policy,
+      minCards: base.minCards,
+      maxCards: base.maxCards,
+      maxCopies: base.maxCopies
+    };
+    if (section === 'superGR' && list.length !== 0) sectionPolicy.minCards = 12;
+    results[section] = validateDeck(list, cardsById, sectionPolicy);
+    if (!results[section].valid) {
+      errors.push(...results[section].errors.map(error => section + ': ' + error));
+    }
+  }
+  const unknownSections = Object.keys(sections).filter(key => !Object.hasOwn(definitions, key));
+  if (unknownSections.length) errors.push('unknown deck sections: ' + unknownSections.join(', '));
+  return { valid: errors.length === 0, errors, sections: results };
+}
+
+const api = { normalizeCardName, resolveDeckEntries, getDeckBuildingName, validateDeck, validateDeckSections, createCardIndex };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAIDeck = api;

@@ -75,4 +75,25 @@ assert.deepEqual(q.pending, []);
 assert.deepEqual(q.resolvedIds, ['a-trigger', 'b-trigger']);
 assert.deepEqual(state, { turn: 4 }, 'input game state remains unchanged');
 
+
+const orderedQueue = captureTriggeredAbilities(createTriggerQueueState(), event, { before, after }, {
+  collectTriggeredAbilities: () => [
+    { id: 'a-first', eventId: event.id, controllerId: 'A' },
+    { id: 'a-second', eventId: event.id, controllerId: 'A' },
+    { id: 'b-only', eventId: event.id, controllerId: 'B' }
+  ]
+}).queueState;
+const chosenOrder = [];
+const chosen = resolveNextTriggeredAbility(orderedQueue, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', gameState: state
+}, {
+  chooseOrder: ({ candidateIds }) => [candidateIds[1], candidateIds[0]],
+  resolveTriggeredAbility: ({ ability }) => {
+    chosenOrder.push(ability.id);
+    return { status: 'resolved', gameState: state };
+  }
+});
+assert.equal(chosen.status, 'resolved');
+assert.equal(chosen.abilityId, 'a-second', 'active player chooses the order of their own waiting abilities');
+
 process.stdout.write('AI Lab trigger queue tests: OK\\n');

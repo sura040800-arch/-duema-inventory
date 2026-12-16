@@ -36,7 +36,7 @@ const { replayMatch } = require('../engine/replay.js');
     ...engine,
     applyRecordedEvent: async () => ({ status: 'unsupported', reason: 'unimplemented card ability' })
   };
-  assert.equal((await replayMatch(log, unsupportedEngine)).status, 'unsupported');
+  assert.equal((await replayMatch(log, unsupportedEngine, { hash: async value => 'hash:' + value })).status, 'unsupported');
 
   process.stdout.write('AI Lab match-log and replay tests: OK\\n');
 })().catch(error => {

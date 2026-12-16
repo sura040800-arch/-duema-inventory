@@ -8,6 +8,7 @@ const {
   getOpponent,
   advanceTurnStep,
   enterAttackStep,
+  finishAttackStepWithoutAttacking,
   advanceAttackSubstep
 } = require('../engine/game-state.js');
 
@@ -28,6 +29,7 @@ for (const expected of ['draw', 'manaCharge', 'main']) {
   current = result.state;
   assert.equal(current.step, expected);
 }
+assert.equal(advanceTurnStep(current).ok, false, 'main step must not silently skip attack');
 const entered = enterAttackStep(current);
 assert.equal(entered.ok, true);
 assert.equal(entered.state.attackSubstep, 'attackerDeclaration');
@@ -40,7 +42,7 @@ const fresh = createGameState({ players: [{ id: 'A' }, { id: 'B' }] });
 let turnEnd = fresh;
 for (const _ of ['draw', 'manaCharge', 'main']) turnEnd = advanceTurnStep(turnEnd).state;
 turnEnd = enterAttackStep(turnEnd).state;
-turnEnd.step = 'turnEnd'; // isolated test of turn switch, not a simulated attack
+turnEnd = finishAttackStepWithoutAttacking(turnEnd).state;
 const switched = advanceTurnStep(turnEnd);
 assert.equal(switched.ok, true);
 assert.equal(switched.state.turn, 2);

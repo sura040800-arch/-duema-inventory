@@ -36,3 +36,4 @@ jobs:
           node ai-lab/tests/card-stack.test.js
           node ai-lab/tests/special-card-state.test.js
           node ai-lab/tests/hypermode.test.js
+          node ai-lab/tests/checkpoint-engine.test.js

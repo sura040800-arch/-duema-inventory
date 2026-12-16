@@ -32,3 +32,4 @@ jobs:
           node ai-lab/tests/postgame.test.js
           node ai-lab/tests/match-log.test.js
           node ai-lab/tests/game-state.test.js
+          node ai-lab/tests/replacement-engine.test.js

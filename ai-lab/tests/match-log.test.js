@@ -27,9 +27,10 @@ const { replayMatch } = require('../engine/replay.js');
     applyRecordedEvent: async (state, event) => ({ status: 'applied', state: { events: [...state.events, event.type] } }),
     fingerprint: async state => state.events.join('|')
   };
-  const replay = await replayMatch(log, engine);
+  const replay = await replayMatch(log, engine, { hash: async value => 'hash:' + value });
   assert.equal(replay.status, 'valid');
   assert.equal(replay.appliedEvents, 2);
+  assert.equal((await replayMatch(altered, engine, { hash: async value => 'hash:' + value })).status, 'invalid');
 
   const unsupportedEngine = {
     ...engine,

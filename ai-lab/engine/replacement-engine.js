@@ -48,11 +48,16 @@ function resolveReplacementWindow(event, effects, context = {}, chooseEffect = n
     return { status: 'unchanged', event: unchanged, appliedEffectId: null };
   }
 
+  // Comprehensive Rules 609.8a: a spell effect replacing its own movement
+  // takes precedence over other replacement effects (selfReplacement is a
+  // verified classification supplied by the card/effect rules module).
+  const selfReplacementCandidates = eligible.filter(effect => effect.selfReplacement === true);
+  const priorityPool = selfReplacementCandidates.length > 0 ? selfReplacementCandidates : eligible;
   const turnPlayerId = String(context.turnPlayerId || '');
   const priorityGroup = turnPlayerId
-    ? eligible.filter(effect => effect.controllerId === turnPlayerId)
+    ? priorityPool.filter(effect => effect.controllerId === turnPlayerId)
     : [];
-  const candidates = priorityGroup.length > 0 ? priorityGroup : eligible;
+  const candidates = priorityGroup.length > 0 ? priorityGroup : priorityPool;
   const chooserId = candidates[0].controllerId;
   if (candidates.some(effect => effect.controllerId !== chooserId)) {
     return { status: 'unsupported', reason: 'replacement priority cannot be determined from the supplied turn player' };

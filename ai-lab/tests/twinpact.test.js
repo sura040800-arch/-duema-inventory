@@ -1,0 +1,64 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const {
+  getDeckConstructionName, resolveTwinpactReference, getPhysicalCardIdentity
+} = require('../engine/twinpact.js');
+
+const card = {
+  id: 'physical-twinpact-001',
+  twinpact: true,
+  sides: {
+    creature: {
+      id: 'creature', name: 'Example Dragon',
+      cardTypes: ['creature'], cost: 7, civilization: ['fire'],
+      power: 7000, rulesText: 'Creature-side text'
+    },
+    spell: {
+      id: 'spell', name: 'Example Flame',
+      cardTypes: ['spell'], cost: 3, civilization: ['fire'],
+      rulesText: 'Spell-side text'
+    }
+  }
+};
+
+assert.equal(getDeckConstructionName(card), 'Example Dragon / Example Flame');
+assert.deepEqual(getPhysicalCardIdentity(card), {
+  physicalCardId: 'physical-twinpact-001',
+  isSinglePhysicalCard: true,
+  sectionIds: ['creature', 'spell']
+});
+
+assert.equal(resolveTwinpactReference(card, { context: 'game-name' }).status, 'choice-required');
+assert.equal(resolveTwinpactReference(card, {
+  context: 'game-name', isInBattleZoneAsCreature: true
+}).name, 'Example Dragon');
+
+const spellOnly = resolveTwinpactReference(card, {
+  context: 'characteristic', requestedCardType: 'spell'
+});
+assert.equal(spellOnly.status, 'resolved');
+assert.equal(spellOnly.selectedSide, 'spell');
+assert.equal(spellOnly.characteristics.cost, 3);
+assert.equal('power' in spellOnly.characteristics, false);
+
+const creatureOnly = resolveTwinpactReference(card, {
+  context: 'characteristic', requestedCardType: 'creature'
+});
+assert.equal(creatureOnly.characteristics.cost, 7);
+assert.equal(creatureOnly.characteristics.power, 7000);
+
+assert.equal(resolveTwinpactReference(card, {
+  context: 'characteristic', requestedCardType: 'spell', chosenSide: 'creature'
+}).status, 'not-applicable');
+assert.equal(resolveTwinpactReference(card, {
+  context: 'game-name', chosenSide: 'spell'
+}).name, 'Example Flame');
+assert.equal(resolveTwinpactReference(card, {
+  context: 'deckbuilding', chosenSide: 'spell'
+}).status, 'invalid');
+
+const invalid = { ...card, sides: { ...card.sides, spell: { ...card.sides.spell, id: 'creature' } } };
+assert.throws(() => getDeckConstructionName(invalid));
+
+process.stdout.write('AI Lab Twinpact tests: OK\\n');

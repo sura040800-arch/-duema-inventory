@@ -141,8 +141,22 @@ function advanceTurnStep(state) {
     return { ok: true, state: next };
   }
 
+  if (next.step === 'main') {
+    return { ok: false, reason: 'use enterAttackStep to enter the attack step explicitly', state };
+  }
   next.step = TURN_STEPS[index + 1];
   recordEvent(next, 'stepChanged', { step: next.step });
+  return { ok: true, state: next };
+}
+
+function finishAttackStepWithoutAttacking(state) {
+  if (!state || state.status !== 'inProgress' || state.step !== 'attack' || state.attackSubstep !== 'attackerDeclaration') {
+    return { ok: false, reason: 'attack step is not at the declaration boundary', state };
+  }
+  const next = clone(state);
+  next.attackSubstep = null;
+  next.step = 'turnEnd';
+  recordEvent(next, 'attackStepCompletedWithoutAttack', {});
   return { ok: true, state: next };
 }
 
@@ -197,6 +211,7 @@ const api = {
   getOpponent,
   advanceTurnStep,
   enterAttackStep,
+  finishAttackStepWithoutAttacking,
   advanceAttackSubstep,
   markUnsupported
 };

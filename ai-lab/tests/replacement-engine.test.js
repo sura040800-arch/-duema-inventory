@@ -39,6 +39,21 @@ const onlyOpponent = resolveReplacementWindow(destroy, [nonActive], { turnPlayer
 assert.equal(onlyOpponent.status, 'replaced');
 assert.equal(onlyOpponent.appliedEffectId, 'nonactive-effect');
 
+const selfMove = {
+  id: 'spell-self-move', controllerId: 'B', selfReplacement: true,
+  canReplace: event => event.type === 'spell-leave-stack',
+  replace: event => ({ ...event, type: 'move-to-deck-bottom' })
+};
+const activePlayerMove = {
+  id: 'active-player-replacement', controllerId: 'A',
+  canReplace: event => event.type === 'spell-leave-stack',
+  replace: event => ({ ...event, type: 'move-to-hand' })
+};
+const spellLeave = { id: 'evt-spell', type: 'spell-leave-stack' };
+const selfPriority = resolveReplacementWindow(spellLeave, [activePlayerMove, selfMove], { turnPlayerId: 'A' });
+assert.equal(selfPriority.status, 'replaced');
+assert.equal(selfPriority.appliedEffectId, 'spell-self-move', '609.8a self-movement replacement takes precedence');
+
 const unchanged = resolveReplacementWindow({ id: 'evt-2', type: 'tap' }, [star], { turnPlayerId: 'A' });
 assert.equal(unchanged.status, 'unchanged');
 assert.equal(unchanged.event.replacementWindowClosed, true);

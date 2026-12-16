@@ -26,5 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run AI Lab smoke tests
-        run: node ai-lab/tests/smoke.test.js
+      - name: Run AI Lab foundation tests
+        run: |
+          node ai-lab/tests/smoke.test.js
+          node ai-lab/tests/postgame.test.js

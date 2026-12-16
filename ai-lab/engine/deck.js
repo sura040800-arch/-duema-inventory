@@ -21,6 +21,13 @@ function resolveDeckEntries(deck, cardsById) {
   });
 }
 
+function getDeckBuildingName(card, policy = {}) {
+  const rawName = typeof policy.deckBuildingNameForCard === 'function'
+    ? policy.deckBuildingNameForCard(card)
+    : card && card.name;
+  return normalizeCardName(rawName);
+}
+
 function validateDeck(deck, cardsById, policy = {}) {
   const minCards = Number.isInteger(policy.minCards) ? policy.minCards : 40;
   const maxCards = Number.isInteger(policy.maxCards) ? policy.maxCards : 40;
@@ -40,7 +47,7 @@ function validateDeck(deck, cardsById, policy = {}) {
 
   const counts = new Map();
   for (const card of resolved) {
-    const key = normalizeCardName(card.name);
+    const key = getDeckBuildingName(card, policy);
     if (!key) {
       errors.push('カード名が取得できないカードがあります');
       continue;
@@ -78,6 +85,6 @@ function createCardIndex(cards) {
   return byId;
 }
 
-const api = { normalizeCardName, resolveDeckEntries, validateDeck, createCardIndex };
+const api = { normalizeCardName, resolveDeckEntries, getDeckBuildingName, validateDeck, createCardIndex };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAIDeck = api;

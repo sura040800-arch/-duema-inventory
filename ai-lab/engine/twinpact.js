@@ -2,57 +2,38 @@
 
 /**
  * Twinpact characteristic selection for Comprehensive Rules 810.1-810.5.
- *
- * A Twinpact is one physical card with two card sections. This helper never
- * treats the two sections as two physical cards. Callers must supply parsed,
- * verified section data; this module does not infer card text or legality.
+ * A Twinpact is one physical card with two card sections. The section IDs
+ * are data-driven (not assumed to be creature/spell); parsed card data must
+ * provide the official top-to-bottom order and each section's card types.
  */
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function normalizeSide(side, expectedId) {
-  if (!side || typeof side !== 'object' ||
-      typeof side.name !== 'string' || !side.name.trim() ||
-      !Array.isArray(side.cardTypes) || side.cardTypes.length === 0 ||
-      !side.cardTypes.every(type => typeof type === 'string' && type.trim())) {
-    throw new TypeError('each Twinpact side requires a name and cardTypes');
-  }
-  if (side.id !== expectedId) throw new Error('Twinpact side id mismatch');
-  return clone(side);
-}
-
 function normalizeTwinpact(card) {
-  if (!card || typeof card.id !== 'string' || !card.id ||
-      !card.twinpact || card.twinpact !== true) {
-    throw new TypeError('a Twinpact card with a stable physical card id is required');
+  if (!card || typeof card.id !== 'string' || !card.id || card.twinpact !== true ||
+      !Array.isArray(card.sides) || card.sides.length !== 2) {
+    throw new TypeError('a Twinpact must have one physical id and exactly two ordered sides');
   }
-  const creature = normalizeSide(card.sides && card.sides.creature, 'creature');
-  const spell = normalizeSide(card.sides && card.sides.spell, 'spell');
-  return {
-    id: card.id,
-    twinpact: true,
-    sides: { creature, spell }
-  };
+  const seen = new Set();
+  const sides = card.sides.map(side => {
+    if (!side || typeof side.id !== 'string' || !side.id ||
+        seen.has(side.id) || typeof side.name !== 'string' || !side.name.trim() ||
+        !Array.isArray(side.cardTypes) || side.cardTypes.length === 0 ||
+        !side.cardTypes.every(type => typeof type === 'string' && type.trim())) {
+      throw new TypeError('each Twinpact side needs a unique id, name, and cardTypes');
+    }
+    seen.add(side.id);
+    return clone(side);
+  });
+  return { id: card.id, twinpact: true, sides };
 }
 
 function getDeckConstructionName(card) {
   const twin = normalizeTwinpact(card);
-  return twin.sides.creature.name + ' / ' + twin.sides.spell.name;
+  return twin.sides.map(side => side.name).join(' / ');
 }
 
-function getEligibleSides(twin, requestedCardType) {
-  const sides = [twin.sides.creature, twin.sides.spell];
-  if (!requestedCardType) return sides;
-  return sides.filter(side => side.cardTypes.includes(requestedCardType));
-}
-
-/**
- * context:
- * - deckbuilding: combined name only (810.5)
- * - game-name: choose one side name; creature in battle is forced to creature side (810.4)
- * - characteristic: choose one eligible section, optionally restricted by card type (810.3/810.3a)
- */
 function resolveTwinpactReference(card, {
   context,
   requestedCardType = null,
@@ -66,7 +47,6 @@ function resolveTwinpactReference(card, {
     }
     return { status: 'resolved', physicalCardId: twin.id, name: getDeckConstructionName(card) };
   }
-
   if (!['game-name', 'characteristic'].includes(context)) {
     return { status: 'unsupported', reason: 'explicit Twinpact reference context is required' };
   }
@@ -74,46 +54,42 @@ function resolveTwinpactReference(card, {
     return { status: 'invalid', reason: 'game-name reference and card-type characteristic selection are separate operations' };
   }
 
-  const eligible = getEligibleSides(twin, requestedCardType);
+  if (context === 'game-name' && isInBattleZoneAsCreature) {
+    const creatureSides = twin.sides.filter(side => side.cardTypes.includes('creature'));
+    if (creatureSides.length !== 1) {
+      return { status: 'unsupported', reason: 'battle-zone creature name needs exactly one creature section' };
+    }
+    const side = creatureSides[0];
+    return { status: 'resolved', physicalCardId: twin.id, selectedSide: side.id, name: side.name };
+  }
+
+  const eligible = requestedCardType
+    ? twin.sides.filter(side => side.cardTypes.includes(requestedCardType))
+    : twin.sides;
   if (eligible.length === 0) {
     return { status: 'not-applicable', reason: 'neither Twinpact section has the requested card type' };
   }
-
-  if (context === 'game-name' && isInBattleZoneAsCreature) {
+  if (chosenSide !== null) {
+    const selected = eligible.find(side => side.id === chosenSide);
+    if (!selected) {
+      return { status: 'not-applicable', reason: 'selected side is not eligible for this reference' };
+    }
     return {
       status: 'resolved',
       physicalCardId: twin.id,
-      selectedSide: 'creature',
-      name: twin.sides.creature.name
+      selectedSide: selected.id,
+      name: selected.name,
+      characteristics: context === 'characteristic' ? clone(selected) : undefined
     };
   }
-
-  if (chosenSide !== 'creature' && chosenSide !== 'spell') {
-    if (eligible.length === 1) {
-      const side = eligible[0];
-      return {
-        status: 'resolved',
-        physicalCardId: twin.id,
-        selectedSide: side.id,
-        name: side.name,
-        characteristics: context === 'characteristic' ? clone(side) : undefined
-      };
-    }
-    return {
-      status: 'choice-required',
-      physicalCardId: twin.id,
-      eligibleSides: eligible.map(side => side.id)
-    };
+  if (eligible.length > 1) {
+    return { status: 'choice-required', physicalCardId: twin.id, eligibleSides: eligible.map(side => side.id) };
   }
-
-  const selected = twin.sides[chosenSide];
-  if (!eligible.some(side => side.id === chosenSide)) {
-    return { status: 'not-applicable', reason: 'selected side does not have the requested card type' };
-  }
+  const selected = eligible[0];
   return {
     status: 'resolved',
     physicalCardId: twin.id,
-    selectedSide: chosenSide,
+    selectedSide: selected.id,
     name: selected.name,
     characteristics: context === 'characteristic' ? clone(selected) : undefined
   };
@@ -121,14 +97,13 @@ function resolveTwinpactReference(card, {
 
 function getPhysicalCardIdentity(card) {
   const twin = normalizeTwinpact(card);
-  return { physicalCardId: twin.id, isSinglePhysicalCard: true, sectionIds: ['creature', 'spell'] };
+  return {
+    physicalCardId: twin.id,
+    isSinglePhysicalCard: true,
+    sectionIds: twin.sides.map(side => side.id)
+  };
 }
 
-const api = {
-  normalizeTwinpact,
-  getDeckConstructionName,
-  resolveTwinpactReference,
-  getPhysicalCardIdentity
-};
+const api = { normalizeTwinpact, getDeckConstructionName, resolveTwinpactReference, getPhysicalCardIdentity };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAITwinpact = api;

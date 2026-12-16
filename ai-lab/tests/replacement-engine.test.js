@@ -40,7 +40,7 @@ assert.equal(onlyOpponent.status, 'replaced');
 assert.equal(onlyOpponent.appliedEffectId, 'nonactive-effect');
 
 const selfMove = {
-  id: 'spell-self-move', controllerId: 'B', selfReplacement: true,
+  id: 'spell-self-move', controllerId: 'B', spellOwnMovementReplacement: true,
   canReplace: event => event.type === 'spell-leave-stack',
   replace: event => ({ ...event, type: 'move-to-deck-bottom' })
 };

@@ -35,3 +35,4 @@ jobs:
           node ai-lab/tests/replacement-engine.test.js
           node ai-lab/tests/card-stack.test.js
           node ai-lab/tests/special-card-state.test.js
+          node ai-lab/tests/hypermode.test.js

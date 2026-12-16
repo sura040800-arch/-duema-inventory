@@ -75,4 +75,34 @@ choiceRules.collectStaticActions = () => [
 ];
 assert.equal(stabilizeState(initial, choiceRules).status, 'choice-required');
 
+// A persistent static condition may generate the same one-shot effect again
+// after its first instance is replaced. Re-evaluate before state-based checks.
+const repeatedLog = [];
+const repeatedState = {
+  activePlayerId: 'A',
+  players: [{ id: 'A', hand: [], graveyard: [] }, { id: 'B', hand: [], graveyard: [] }],
+  battle: [], shieldsA: 10, replacementAvailable: true, winnerId: null
+};
+const repeatedRules = {
+  recalculateContinuousEffects: state => ({ status: 'ok', state }),
+  collectStaticActions: state => state.shieldsA >= 10 && state.winnerId === null
+    ? [{ id: 'alternate-win', controllerId: 'A', kind: 'win' }] : [],
+  applyStaticAction: state => {
+    if (state.replacementAvailable) {
+      state.replacementAvailable = false;
+      repeatedLog.push('win-replaced');
+    } else {
+      state.winnerId = 'A';
+      repeatedLog.push('win-resolved');
+    }
+    return { status: 'applied', state };
+  },
+  collectStateBasedActions: state => state.winnerId === null ? [] : [{ id: 'would-check-loss', kind: 'loss-check' }],
+  applyStateBasedBatch: state => ({ status: 'applied', state })
+};
+const repeated = stabilizeState(repeatedState, repeatedRules);
+assert.equal(repeated.status, 'stable');
+assert.deepEqual(repeatedLog, ['win-replaced', 'win-resolved']);
+assert.equal(repeated.state.winnerId, 'A');
+assert.equal(repeated.stateBasedBatchesApplied, 0, 'win is resolved before a subsequent loss check');
 process.stdout.write('AI Lab checkpoint-engine tests: OK\\n');

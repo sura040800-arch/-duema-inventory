@@ -1,0 +1,45 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { resolveReplacementWindow } = require('../engine/replacement-engine.js');
+
+const destroy = { id: 'evt-1', type: 'destroy', targetId: 'creature-1' };
+const star = {
+  id: 'star-evolution', controllerId: 'A',
+  canReplace: event => event.type === 'destroy',
+  replace: event => ({ ...event, type: 'remove-top-card', targetId: event.targetId })
+};
+const spell = {
+  id: 'spell-modifier', controllerId: 'A',
+  canReplace: event => event.type === 'destroy',
+  replace: event => ({ ...event, type: 'destroy-with-modified-range', maxPower: 5000 })
+};
+
+let result = resolveReplacementWindow(destroy, [spell, star], { turnPlayerId: 'A' });
+assert.equal(result.status, 'choice-required');
+assert.equal(result.chooserId, 'A');
+
+result = resolveReplacementWindow(destroy, [spell, star], { turnPlayerId: 'A' }, () => 'spell-modifier');
+assert.equal(result.status, 'replaced');
+assert.equal(result.event.type, 'destroy-with-modified-range');
+assert.equal(result.event.replacementApplied, true);
+assert.equal(result.event.replacedBy, 'spell-modifier');
+
+const chained = resolveReplacementWindow(result.event, [star], { turnPlayerId: 'A' });
+assert.equal(chained.status, 'already-replaced', 'a second replacement must not be applied to the same event');
+assert.equal(chained.event.type, 'destroy-with-modified-range');
+
+const active = { ...star, id: 'active-effect', controllerId: 'A' };
+const nonActive = { ...star, id: 'nonactive-effect', controllerId: 'B' };
+result = resolveReplacementWindow(destroy, [nonActive, active], { turnPlayerId: 'A' });
+assert.equal(result.status, 'replaced');
+assert.equal(result.appliedEffectId, 'active-effect', 'turn player replacement has priority');
+
+const onlyOpponent = resolveReplacementWindow(destroy, [nonActive], { turnPlayerId: 'A' });
+assert.equal(onlyOpponent.status, 'replaced');
+assert.equal(onlyOpponent.appliedEffectId, 'nonactive-effect');
+
+const unchanged = resolveReplacementWindow({ id: 'evt-2', type: 'tap' }, [star], { turnPlayerId: 'A' });
+assert.equal(unchanged.status, 'unchanged');
+
+process.stdout.write('AI Lab replacement-engine tests: OK\\n');

@@ -7,7 +7,7 @@
  */
 
 function normalizeCardName(value) {
-  return String(value || '').normalize('NFKC').replace(/[\\s　]/g, '');
+  return String(value || '').normalize('NFKC').replace(/[\s　]/g, '');
 }
 
 function resolveDeckEntries(deck, cardsById) {

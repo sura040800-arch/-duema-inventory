@@ -16,7 +16,20 @@
     ],
     "never_guess_unresolved_interactions": true,
     "mark_unsupported_effects": true,
-    "record_rule_version_in_match_log": true
+    "record_rule_version_in_match_log": true,
+    "ai_rule_gate": {
+      "module": "ai-lab/ai/rule-guard.js",
+      "mode": "strict-official",
+      "current_rule_version": "1.54",
+      "require_official_sources": true,
+      "require_implemented_interaction": true,
+      "require_normal_and_edge_case_tests": true,
+      "block_unsupported_actions": true,
+      "block_unverified_learning_samples": true,
+      "status": "contract_and_unit_tests_added; full_decision_pipeline_integration_pending"
+    },
+    "strategy_must_not_override_rules": true,
+    "learning_requires_all_actions_verified": true
   },
   "implementation_domains": [
     {

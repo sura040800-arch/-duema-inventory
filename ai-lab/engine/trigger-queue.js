@@ -263,7 +263,11 @@ function resolveNextTriggeredAbility(queueState, context, rules) {
     abilityId: selected.id,
     gameState: clone(result.gameState),
     queueState: next,
-    resolutionLog: result.resolutionLog ? clone(result.resolutionLog) : null
+    resolutionLog: result.resolutionLog ? clone(result.resolutionLog) : null,
+    // The resolver may report actual, timestamped events caused by this
+    // resolution. A caller must capture each with before/after snapshots;
+    // the queue never infers triggers from card text or state diffs.
+    triggerEvents: Array.isArray(result.triggerEvents) ? clone(result.triggerEvents) : []
   };
 }
 

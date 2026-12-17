@@ -128,6 +128,76 @@ function resolveTwinpactCostReference(card, {
   };
 }
 
-const api = { parseCost, parseCivilizations, prepareTwinpactPlay, resolveTwinpactCostReference };
+
+/**
+ * Evaluate legality independently for each printed face.
+ *
+ * The injected adapter must be backed by a verified rule/card-effect
+ * implementation and return exactly legal, not-legal, or unsupported.
+ * This helper deliberately does not interpret prohibition text itself.
+ */
+function evaluateTwinpactFaceLegality(card, {
+  evaluator = null,
+  chosenSide = null,
+  context = {}
+} = {}) {
+  let twin;
+  try {
+    twin = normalizeTwinpact(card);
+  } catch (error) {
+    return { status: 'unsupported', reason: error.message };
+  }
+  if (typeof evaluator !== 'function') {
+    return { status: 'unsupported', reason: 'verified face-legality evaluator is required' };
+  }
+
+  const evaluations = [];
+  for (const side of twin.sides) {
+    let result;
+    try {
+      result = evaluator({
+        physicalCardId: twin.id,
+        side: JSON.parse(JSON.stringify(side)),
+        context: JSON.parse(JSON.stringify(context))
+      });
+    } catch (error) {
+      return { status: 'unsupported', reason: 'face-legality evaluator failed: ' + error.message, sideId: side.id };
+    }
+    if (!result || !['legal', 'not-legal', 'unsupported'].includes(result.status)) {
+      return { status: 'unsupported', reason: 'face-legality evaluator returned an unknown result', sideId: side.id };
+    }
+    evaluations.push({
+      sideId: side.id,
+      status: result.status,
+      reason: typeof result.reason === 'string' ? result.reason : null
+    });
+  }
+
+  if (evaluations.some(item => item.status === 'unsupported')) {
+    return { status: 'unsupported', physicalCardId: twin.id, evaluations };
+  }
+  const legalSides = evaluations.filter(item => item.status === 'legal').map(item => item.sideId);
+  if (chosenSide !== null) {
+    const chosen = evaluations.find(item => item.sideId === chosenSide);
+    if (!chosen || chosen.status !== 'legal') {
+      return {
+        status: chosen && chosen.status === 'not-legal' ? 'not-legal' : 'invalid-choice',
+        physicalCardId: twin.id,
+        chosenSide,
+        evaluations
+      };
+    }
+    return { status: 'legal', physicalCardId: twin.id, chosenSide, evaluations };
+  }
+  if (legalSides.length === 0) {
+    return { status: 'not-legal', physicalCardId: twin.id, evaluations };
+  }
+  if (legalSides.length === 1) {
+    return { status: 'legal', physicalCardId: twin.id, chosenSide: legalSides[0], evaluations };
+  }
+  return { status: 'choice-required', physicalCardId: twin.id, legalSides, evaluations };
+}
+
+const api = { parseCost, parseCivilizations, prepareTwinpactPlay, resolveTwinpactCostReference, evaluateTwinpactFaceLegality };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAITwinpactPlay = api;

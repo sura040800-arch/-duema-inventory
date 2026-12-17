@@ -83,3 +83,11 @@
 - Regression test deliberately supplies layer 0 and 99 for the same nested event; both are normalized to the next queue-assigned layer, and the nested wave resolves before older waiting effects.
 - CI run 49982950611 success (commit `dc6438640a0cb7934be737e5451a86b1a8569ef3`).
 - Scope remains queue-level ordering only; it does not establish full 101.4g card-effect or game-state integration.
+
+
+## 507.3 shared trigger-queue integration (2026-12-17)
+- Added `createQueueBackedBlockTriggerRules` to `engine/block-trigger-window.js`. It binds the block-trigger phase protocol to the shared `trigger-queue.js` functions for event capture, declaration eligibility, and one-at-a-time resolution.
+- Trigger resolvers can return `triggerEvents`; each must include an actual event plus before/after snapshots. The bridge captures those events immediately and re-enters the queue, allowing newly created active-player automatic triggers to preempt remaining non-active-player effects.
+- Regression test exercises active automatic trigger → nested event → nested active trigger → non-active declaration → non-active resolution.
+- Safety boundary: if a new declaration-required trigger appears during effect resolution, the bridge returns unsupported rather than inventing a mid-resolution declaration window. Event collectors and card-effect resolvers remain verified injected adapters.
+- CI run 49985902622 success (commit `f02db0a146b597e81e87eff158d9a44c8163efba`). Earlier run 49985890687 failed because the new test omitted its queue-state import; corrected immediately and the subsequent run passed.

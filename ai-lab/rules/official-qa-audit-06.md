@@ -109,3 +109,14 @@
 - Regression test: active-player effect ends the attack; previously waiting non-active automatic effect still resolves, but the non-active declaration-required ability is not added.
 - CI run 49989583948 success, commit `9ebde27c91d16823a4885e11935198cf69d95daf`.
 - The adapter must supply a verified attack-ended predicate. This does not implement the complete attack state transition or 505.6a immediate movement to attack-end step.
+
+
+## 509.5 / 113.6 / 101.4g shared shield-trigger queue integration (2026-12-17)
+- Added `createQueueBackedShieldBreakRules` to `engine/shield-break-sequence.js`.
+- Actual shield-break and shield-to-hand events are captured with before/after snapshots. The 509.5a–c declaration window uses the shared queue in active-player-first order for S-Trigger/G-Strike/S-Back; S-Back discard is a required verified adapter and must confirm the card is treated as discarded from hand.
+- Shield cards move only after both players' pre-movement declarations. The subsequent hand-movement event is captured, then Sabaki Z declarations are evaluated active player first, after the cards are in hand (509.5d / Q&A 45078).
+- Both declaration groups are resolved through the shared queue. Shield-trigger candidates are tagged `resolutionClass: 'shieldTrigger'`; the queue supports same-wave capture for all declarations belonging to one break, and a higher layer only for shield-trigger effects newly captured during resolution (101.4g). Ordinary triggers captured from the break wait until the shield-trigger effects finish.
+- Regression test covers both players' pre-move declarations, S-Back discard, movement before Sabaki Z, nested shield-trigger priority, and final active/non-active resolution order.
+- CI for the queue bridge was successful at run 49990606470, commit `69a201783830b0228061bc2b75c26fe07808eeee`; subsequent S-Back semantic assertion and final docs are tracked by later CI runs.
+- Scope limits: all card-specific eligibility, actual zone movement/replacements, S-Back identification, Sabaki Z detection, and effect execution are injected verified adapters. If a new declaration-required ability appears during effect resolution without a supported nested declaration window, the bridge stops as unsupported. This is not a complete shield-break or full game engine.
+- Official references: Comprehensive Rules Ver.1.54 §§101.4b, 101.4g, 113.6, 509.5; Q&A 45078 and 44311; 2026-07-23 rule update.

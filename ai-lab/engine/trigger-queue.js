@@ -78,6 +78,15 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
     if (seen.has(candidate.id)) {
       return { status: 'unsupported', reason: 'duplicate triggered ability instance id', queueState: clone(queueState), details: { abilityId: candidate.id } };
     }
+    const resolutionClass = candidate.resolutionClass || event.resolutionClass || 'normal';
+    if (resolutionClass !== 'normal' && resolutionClass !== 'shieldTrigger') {
+      return { status: 'unsupported', reason: 'unknown trigger resolution class: ' + resolutionClass, queueState: clone(queueState), details: { abilityId: candidate.id } };
+    }
+    const priorityLayer = resolutionClass === 'shieldTrigger'
+      ? (Number.isInteger(candidate.priorityLayer) ? candidate.priorityLayer : nextShieldLayer) : 0;
+    if (!Number.isInteger(priorityLayer) || priorityLayer < 0) {
+      return { status: 'unsupported', reason: 'trigger priority layer must be a non-negative integer', queueState: clone(queueState), details: { abilityId: candidate.id } };
+    }
     if (candidate.requiresDeclaration === true && candidate.declared !== true) {
       next.declarationCandidates.push({
         id: candidate.id, eventId: event.id, controllerId: candidate.controllerId,
@@ -85,10 +94,8 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
         resolutionConditionRef: candidate.resolutionConditionRef || null,
         sourceSnapshot: candidate.sourceSnapshot ? clone(candidate.sourceSnapshot) : null,
         capturedAt: candidate.capturedAt || null,
-        resolutionClass: candidate.resolutionClass || event.resolutionClass || 'normal',
-        priorityLayer: candidate.resolutionClass === 'shieldTrigger' || event.resolutionClass === 'shieldTrigger'
-          ? (Number.isInteger(candidate.priorityLayer) ? candidate.priorityLayer : nextShieldLayer)
-          : 0
+        resolutionClass,
+        priorityLayer
       });
       declarationCandidateIds.push(candidate.id);
       seen.add(candidate.id);
@@ -105,10 +112,8 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
       resolutionConditionRef: candidate.resolutionConditionRef || null,
       sourceSnapshot: candidate.sourceSnapshot ? clone(candidate.sourceSnapshot) : null,
       capturedAt: candidate.capturedAt || null,
-      resolutionClass: candidate.resolutionClass || event.resolutionClass || 'normal',
-      priorityLayer: candidate.resolutionClass === 'shieldTrigger' || event.resolutionClass === 'shieldTrigger'
-        ? (Number.isInteger(candidate.priorityLayer) ? candidate.priorityLayer : nextShieldLayer)
-        : 0
+      resolutionClass,
+      priorityLayer
     };
     next.pending.push(pending);
     added.push(pending.id);

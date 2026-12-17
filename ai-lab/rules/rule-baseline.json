@@ -94,6 +94,24 @@
         "strategy_ranks_verified_candidates_only"
       ],
       "fail_closed": true
+    },
+    "strategy_research": {
+      "module": "ai-lab/ai/strategy-research.js",
+      "status": "open_ended_hypothesis_registry_and_official_verification_gate_added; automated_discovery_and_simulation_pending",
+      "allowed_hypothesis_types": [
+        "deck",
+        "combo",
+        "tactical-line",
+        "counter-plan"
+      ],
+      "novelty_may_rank_research_priority_only": true,
+      "novelty_never_authorizes_legality": true,
+      "require_current_official_rule_version": true,
+      "require_complete_rules_coverage": true,
+      "require_per_step_official_evidence": true,
+      "require_implementation_and_normal_and_edge_tests": true,
+      "require_deterministic_replay": true,
+      "unsupported_or_unverified_never_count_as_success": true
     }
   },
   "implementation_domains": [

@@ -715,81 +715,92 @@ def parse_detail(
         for x in text.splitlines()
     ]
 
-    def get_after(label):
+    def parse_side_chunks(source_lines):
+        """公式詳細ページに並ぶカード面ごとの情報を、出現順を保って抽出する。"""
+        starts = [i for i, line in enumerate(source_lines) if line == "カードの種類"]
+        parsed = []
+        labels = {
+            "type": "カードの種類",
+            "civilization": "文明",
+            "rarity": "レアリティ",
+            "power": "パワー",
+            "cost": "コスト",
+            "mana": "マナ",
+            "race": "種族",
+            "illustrator": "イラストレーター",
+        }
+        for position, start in enumerate(starts):
+            end = starts[position + 1] if position + 1 < len(starts) else len(source_lines)
+            chunk = source_lines[start:end]
+            values = {}
+            for key, label in labels.items():
+                try:
+                    label_index = chunk.index(label)
+                    values[key] = chunk[label_index + 1] if label_index + 1 < len(chunk) else ""
+                except ValueError:
+                    values[key] = ""
+            try:
+                ability_start = chunk.index("特殊能力") + 1
+                flavor_start = chunk.index("フレーバー", ability_start)
+                ability_lines = chunk[ability_start:flavor_start]
+            except ValueError:
+                ability_lines = []
+            ability_text = clean_text(" ".join(
+                line for line in ability_lines
+                if line and line != "---" and line not in ("*",)
+            ))
+            values["abilities"] = [ability_text] if ability_text else []
+            values["text"] = ability_text
+            parsed.append(values)
+        return parsed
 
-        for i, line in enumerate(lines):
+    side_data = parse_side_chunks(lines)
+    # 公式ページの見出し名は「上側 / 下側」の順で掲載される。
+    # 区切りを確認でき、面データも2件ある場合だけツインパクトと判定する。
+    side_names = [part.strip() for part in re.split(r"\\s+/\\s+", name) if part.strip()]
+    is_twinpact = len(side_names) == 2 and len(side_data) == 2
+    if is_twinpact:
+        for index, side in enumerate(side_data):
+            side["name"] = side_names[index]
+    elif len(side_data) == 1:
+        side_data[0]["name"] = name
+    else:
+        # 名前と面情報の対応を確定できないデータは推測で結び付けない。
+        side_data = []
 
-            if line == label:
-
-                if i + 1 < len(lines):
-                    return lines[i + 1]
-
-        return ""
-
-    ability = ""
-
-    if "特殊能力" in text:
-
-        part = text.split(
-            "特殊能力",
-            1
-        )[1]
-
-        if "フレーバー" in part:
-
-            part = part.split(
-                "フレーバー",
-                1
-            )[0]
-
-        ability = clean_text(
-            part
-        )
-
+    primary = side_data[0] if side_data else {}
+    ability = primary.get("text", "")
     flavor = ""
+    if "フレーバー" in lines:
+        flavor_index = lines.index("フレーバー")
+        flavor = clean_text(" ".join(lines[flavor_index + 1:]))
 
-    if "フレーバー" in text:
-
-        flavor = clean_text(
-            text.split(
-                "フレーバー",
-                1
-            )[1]
-        )
-
-    return {
+    result = {
         "id": cid,
         "name": name,
         "card_ruby": card_ruby,
         "ruby_checked": bool(card_ruby),
         "ruby_source": "official" if card_ruby else "",
         "number": cid,
-        "type": get_after("カードの種類"),
-        "civilization": get_after("文明"),
-        "rarity": get_after("レアリティ"),
-        "power": get_after("パワー"),
-        "cost": get_after("コスト"),
-        "mana": get_after("マナ"),
-        "race": get_after("種族"),
-        "illustrator": get_after("イラストレーター"),
-        "abilities": [x.strip() for x in re.split(r"\n+", ability) if x.strip()],
+        "type": primary.get("type", ""),
+        "civilization": primary.get("civilization", ""),
+        "rarity": primary.get("rarity", ""),
+        "power": primary.get("power", ""),
+        "cost": primary.get("cost", ""),
+        "mana": primary.get("mana", ""),
+        "race": primary.get("race", ""),
+        "illustrator": primary.get("illustrator", ""),
+        "abilities": primary.get("abilities", []),
         "text": ability,
         "flavor": flavor,
-        "sides": [{
-            "type": get_after("カードの種類"),
-            "civilization": get_after("文明"),
-            "rarity": get_after("レアリティ"),
-            "power": get_after("パワー"),
-            "cost": get_after("コスト"),
-            "mana": get_after("マナ"),
-            "race": get_after("種族"),            "illustrator": get_after("イラストレーター"),
-            "abilities": [x.strip() for x in re.split(r"\n+", ability) if x.strip()],
-            "flavor": flavor
-        }],
+        "sides": side_data,
         "image": image_url,
         "url": url,
         "release_order": release_order
     }
+    if is_twinpact:
+        result["twinpact"] = True
+    return result
 
 
 def fetch_card(item):

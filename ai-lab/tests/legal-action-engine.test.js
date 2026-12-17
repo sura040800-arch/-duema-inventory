@@ -68,7 +68,6 @@ const playerId = 'A';
   const evaluate = createLegalActionEvaluator({
     discoverRequiredDomains: () => discovery(['deck-play', 'attack']),
     domainEvaluators: {
-      'deck-play': () => domainResult('deck-play', []),
       attack: () => { attackCalled = true; return domainResult('attack', []); }
     },
     rulesEngineVersion: engineVersion

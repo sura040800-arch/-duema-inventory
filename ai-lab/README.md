@@ -117,5 +117,6 @@
 `engine/game-state.js` は状態とステップの骨組みです。初期配布、アンタップ、ドロー、カード使用、攻撃・ブロック・バトル・ブレイク、誘発・置換効果を処理できません。現段階で実戦や勝率学習に使用してはいけません。GitHub Actionsでは現在登録済みの基礎テストが実行されますが、これは公式ルール全体の正確性を証明するものではありません。
 
 - **507.3共有誘発キュー接続**: [engine/block-trigger-window.js](engine/block-trigger-window.js) の `createQueueBackedBlockTriggerRules` が共通キューへ接続。実イベントは前後スナップショット付きで再captureし、ターン側新規誘発を優先。未対応宣言タイミングはunsupportedで停止。
-- **506.3共有誘発キュー接続**: [engine/attack-sequence.js](engine/attack-sequence.js) の `createQueueBackedAttackRules` が共通キューへ接続。攻撃時の宣言/解決順を保持し、506.3eで新たに誘発したターン側効果を非ターン側の残りより優先。CI run `49989365961` success。カード別アダプター、攻撃合法性、505.6a終了遷移、実ゲーム状態接続は未完了。
+- **506.3共有誘発キュー接続**: [engine/attack-sequence.js](engine/attack-sequence.js) の `createQueueBackedAttackRules` が共通キューへ接続。攻撃時の宣言/解決順を保持し、506.3eで新たに誘発したターン側効果を非ターン側の残りより優先。505.6aの非ターン側宣言カットオフも実装。カード別アダプター、攻撃合法性、攻撃終了ステップへの完全遷移、実ゲーム状態接続は未完了。
+- **509.5/113.6シールド誘発キュー接続**: [engine/shield-break-sequence.js](engine/shield-break-sequence.js) の `createQueueBackedShieldBreakRules` が、実シールドブレイク/手札移動イベントを共通キューへ接続。両プレイヤーのS・トリガー/G・ストライク/S・バック宣言→盾移動→サバキZ宣言→効果解決の順を保持。101.4g用に同一ブレイクの宣言群は同じ優先層、解決中に新たに待機した盾効果は上位層へ。S・バックの手札から捨てた扱いもアダプターで必須確認。カード別判定/移動/置換/効果処理は未完了。
 - いずれも誘発検出/効果解決は検証済みアダプターを注入する構造で、全カード対応や完全対戦ではない。

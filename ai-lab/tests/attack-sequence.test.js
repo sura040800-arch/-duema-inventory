@@ -48,12 +48,15 @@ const noTarget = createAttackSequence({
   attackId: 'attack-2', attackerId: 'creature-2',
   activePlayerId: 'A', nonActivePlayerId: 'B'
 }).sequence;
-const invalidTarget = advanceAttackSequence(noTarget, {}, {
-  declareAttacker: () => ({ status: 'ok' }),
+const attackerDeclared = advanceAttackSequence(noTarget, {}, {
+  declareAttacker: () => ({ status: 'ok' })
+});
+assert.equal(attackerDeclared.status, 'advanced');
+const invalidTarget = advanceAttackSequence(attackerDeclared.sequence, {}, {
   chooseAttackTarget: () => ({ status: 'ok' })
 });
 assert.equal(invalidTarget.status, 'unsupported');
-assert.equal(invalidTarget.sequence.phase, 'declareAttacker', 'failed adapter must not advance the sequence');
+assert.equal(invalidTarget.sequence.phase, 'chooseAttackTarget', 'failed adapter must not advance the sequence');
 
 const blocked = advanceAttackSequence(noTarget, {}, {});
 assert.equal(blocked.status, 'unsupported', 'missing verified rules adapter must fail closed');

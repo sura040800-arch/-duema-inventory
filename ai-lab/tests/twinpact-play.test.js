@@ -13,6 +13,7 @@ const card = {
 };
 
 assert.equal(prepareTwinpactPlay(card).status, 'choice-required');
+assert.equal(prepareTwinpactPlay(card, { requiredCardType: 'spell' }).selectedSide, 'spell', 'a unique type-matching face is deterministic');
 const spell = prepareTwinpactPlay(card, { chosenSide: 'spell' });
 assert.equal(spell.status, 'prepared');
 assert.equal(spell.cost, 3);

@@ -220,4 +220,64 @@ const priorityAfterNonactive = resolveNextTriggeredAbility(activeTriggerDuringNo
 assert.equal(priorityAfterNonactive.abilityId, 'active-priority-trigger',
   'new active-player trigger preempts remaining non-active waiting abilities');
 
+
+const baseShieldEvent = {
+  id: 'shield-event-base', type: 'shield-broken',
+  occurred: true, replaced: false, resolutionClass: 'shieldTrigger'
+};
+const baseShieldQueue = captureTriggeredAbilities(createTriggerQueueState(), baseShieldEvent, { before, after }, {
+  collectTriggeredAbilities: () => [
+    { id: 'old-active-shield-trigger', eventId: baseShieldEvent.id, controllerId: 'A' },
+    { id: 'old-nonactive-shield-trigger', eventId: baseShieldEvent.id, controllerId: 'B' }
+  ]
+});
+assert.deepEqual(baseShieldQueue.queueState.pending.map(x => x.priorityLayer), [0, 0]);
+
+const oldActiveResolved = resolveNextTriggeredAbility(baseShieldQueue.queueState, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', resolutionClass: 'shieldTrigger', gameState: state
+}, {
+  resolveTriggeredAbility: ({ ability }) => ({
+    status: 'resolved', gameState: { lastResolved: ability.id }
+  })
+});
+assert.equal(oldActiveResolved.abilityId, 'old-active-shield-trigger');
+
+const nestedShieldEvent = {
+  id: 'shield-event-nested', type: 'shield-broken',
+  occurred: true, replaced: false, resolutionClass: 'shieldTrigger'
+};
+const nestedShieldQueue = captureTriggeredAbilities(oldActiveResolved.queueState, nestedShieldEvent, { before, after }, {
+  collectTriggeredAbilities: () => [
+    { id: 'new-active-shield-trigger', eventId: nestedShieldEvent.id, controllerId: 'A' },
+    { id: 'new-nonactive-shield-trigger', eventId: nestedShieldEvent.id, controllerId: 'B' }
+  ]
+});
+assert.equal(nestedShieldQueue.status, 'captured');
+assert.deepEqual(nestedShieldQueue.queueState.pending.map(x => [x.id, x.priorityLayer]), [
+  ['old-nonactive-shield-trigger', 0],
+  ['new-active-shield-trigger', 1],
+  ['new-nonactive-shield-trigger', 1]
+]);
+
+const nestedActive = resolveNextTriggeredAbility(nestedShieldQueue.queueState, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', resolutionClass: 'shieldTrigger', gameState: state
+}, {
+  resolveTriggeredAbility: ({ ability }) => ({ status: 'resolved', gameState: { lastResolved: ability.id } })
+});
+assert.equal(nestedActive.abilityId, 'new-active-shield-trigger',
+  'new shield-trigger wave resolves before old waiting shield triggers');
+const nestedNonactive = resolveNextTriggeredAbility(nestedActive.queueState, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', resolutionClass: 'shieldTrigger', gameState: state
+}, {
+  resolveTriggeredAbility: ({ ability }) => ({ status: 'resolved', gameState: { lastResolved: ability.id } })
+});
+assert.equal(nestedNonactive.abilityId, 'new-nonactive-shield-trigger');
+const oldNonactive = resolveNextTriggeredAbility(nestedNonactive.queueState, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', resolutionClass: 'shieldTrigger', gameState: state
+}, {
+  resolveTriggeredAbility: ({ ability }) => ({ status: 'resolved', gameState: { lastResolved: ability.id } })
+});
+assert.equal(oldNonactive.abilityId, 'old-nonactive-shield-trigger',
+  'older shield-trigger wave resumes only after the new wave completes');
+
 process.stdout.write('AI Lab trigger queue tests: OK\\n');

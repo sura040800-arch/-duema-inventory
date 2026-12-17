@@ -96,4 +96,42 @@ const chosen = resolveNextTriggeredAbility(orderedQueue, {
 assert.equal(chosen.status, 'resolved');
 assert.equal(chosen.abilityId, 'a-second', 'active player chooses the order of their own waiting abilities');
 
+
+const dynamicQueue = captureTriggeredAbilities(createTriggerQueueState(), event, { before, after }, {
+  collectTriggeredAbilities: () => [
+    { id: 'defender-first', eventId: event.id, controllerId: 'B' },
+    { id: 'defender-second', eventId: event.id, controllerId: 'B' }
+  ]
+}).queueState;
+const dynamicOrder = [];
+const firstResolution = resolveNextTriggeredAbility(dynamicQueue, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', gameState: state
+}, {
+  chooseOrder: ({ candidateIds }) => candidateIds,
+  resolveTriggeredAbility: ({ ability }) => {
+    dynamicOrder.push(ability.id);
+    return { status: 'resolved', gameState: state };
+  }
+});
+assert.equal(firstResolution.abilityId, 'defender-first');
+const newlyActive = captureTriggeredAbilities(firstResolution.queueState,
+  { id: 'event-active-new', type: 'new-active-trigger', occurred: true, replaced: false },
+  { before, after: { field: ['source', 'entered', 'active-trigger'] } },
+  { collectTriggeredAbilities: () => [
+    { id: 'active-trigger-created-during-defender-resolution', eventId: 'event-active-new', controllerId: 'A' }
+  ] });
+assert.equal(newlyActive.status, 'captured');
+const priorityResolution = resolveNextTriggeredAbility(newlyActive.queueState, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', gameState: state
+}, {
+  chooseOrder: ({ candidateIds }) => candidateIds,
+  resolveTriggeredAbility: ({ ability }) => {
+    dynamicOrder.push(ability.id);
+    return { status: 'resolved', gameState: state };
+  }
+});
+assert.equal(priorityResolution.abilityId, 'active-trigger-created-during-defender-resolution',
+  'new active-player trigger resolves before remaining non-active-player triggers');
+assert.deepEqual(dynamicOrder, ['defender-first', 'active-trigger-created-during-defender-resolution']);
+
 process.stdout.write('AI Lab trigger queue tests: OK\\n');

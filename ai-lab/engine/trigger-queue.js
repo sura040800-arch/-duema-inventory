@@ -63,6 +63,10 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
   next.eventIds.push(event.id);
   const seen = new Set(next.pending.map(item => item.id)
     .concat(next.declarationCandidates.map(item => item.id), next.resolvedIds));
+  const shieldLayers = next.pending.concat(next.declarationCandidates)
+    .filter(item => item.resolutionClass === 'shieldTrigger' && Number.isInteger(item.priorityLayer))
+    .map(item => item.priorityLayer);
+  const nextShieldLayer = shieldLayers.length ? Math.max(...shieldLayers) + 1 : 0;
   const added = [];
   const declarationCandidateIds = [];
   for (const candidate of candidates) {
@@ -80,7 +84,11 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
         abilityRef: candidate.abilityRef || null,
         resolutionConditionRef: candidate.resolutionConditionRef || null,
         sourceSnapshot: candidate.sourceSnapshot ? clone(candidate.sourceSnapshot) : null,
-        capturedAt: candidate.capturedAt || null
+        capturedAt: candidate.capturedAt || null,
+        resolutionClass: candidate.resolutionClass || event.resolutionClass || 'normal',
+        priorityLayer: candidate.resolutionClass === 'shieldTrigger' || event.resolutionClass === 'shieldTrigger'
+          ? (Number.isInteger(candidate.priorityLayer) ? candidate.priorityLayer : nextShieldLayer)
+          : 0
       });
       declarationCandidateIds.push(candidate.id);
       seen.add(candidate.id);
@@ -96,7 +104,11 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
       abilityRef: candidate.abilityRef || null,
       resolutionConditionRef: candidate.resolutionConditionRef || null,
       sourceSnapshot: candidate.sourceSnapshot ? clone(candidate.sourceSnapshot) : null,
-      capturedAt: candidate.capturedAt || null
+      capturedAt: candidate.capturedAt || null,
+      resolutionClass: candidate.resolutionClass || event.resolutionClass || 'normal',
+      priorityLayer: candidate.resolutionClass === 'shieldTrigger' || event.resolutionClass === 'shieldTrigger'
+        ? (Number.isInteger(candidate.priorityLayer) ? candidate.priorityLayer : nextShieldLayer)
+        : 0
     };
     next.pending.push(pending);
     added.push(pending.id);
@@ -161,15 +173,20 @@ function declareTriggeredAbilities(queueState, context, selectedIds, rules) {
   };
 }
 
-function getControllerOrder(queueState, activePlayerId, playerIds, chooseOrder, onlyControllerId) {
+function getControllerOrder(queueState, activePlayerId, playerIds, chooseOrder, onlyControllerId, resolutionClass) {
   if (!Array.isArray(playerIds) || playerIds.length !== 2 ||
       !playerIds.includes(activePlayerId) || playerIds[0] === playerIds[1]) {
     return { status: 'unsupported', reason: 'two distinct player ids and a valid active player are required' };
   }
+  let eligible = queueState.pending.filter(item => !resolutionClass || item.resolutionClass === resolutionClass);
+  if (resolutionClass === 'shieldTrigger' && eligible.length) {
+    const topLayer = Math.max(...eligible.map(item => Number.isInteger(item.priorityLayer) ? item.priorityLayer : 0));
+    eligible = eligible.filter(item => (Number.isInteger(item.priorityLayer) ? item.priorityLayer : 0) === topLayer);
+  }
   const controllerOrder = [activePlayerId, playerIds.find(id => id !== activePlayerId)];
   const ordered = [];
   for (const controllerId of controllerOrder) {
-    const group = queueState.pending.filter(item => item.controllerId === controllerId &&
+    const group = eligible.filter(item => item.controllerId === controllerId &&
       (!onlyControllerId || item.controllerId === onlyControllerId));
     if (group.length <= 1) {
       ordered.push(...group);
@@ -211,10 +228,10 @@ function resolveNextTriggeredAbility(queueState, context, rules) {
   if (context.onlyControllerId && !context.playerIds.includes(context.onlyControllerId)) {
     return { status: 'invalid', reason: 'onlyControllerId must be one of the two players', queueState: clone(queueState) };
   }
-  const ordered = getControllerOrder(queueState, context.activePlayerId, context.playerIds, rules.chooseOrder, context.onlyControllerId);
+  const ordered = getControllerOrder(queueState, context.activePlayerId, context.playerIds, rules.chooseOrder, context.onlyControllerId, context.resolutionClass);
   if (ordered.status !== 'ok') return { ...ordered, queueState: clone(queueState) };
   if (ordered.ordered.length === 0) return {
-    status: context.onlyControllerId ? 'empty-for-controller' : 'empty',
+    status: context.onlyControllerId ? 'empty-for-controller' : (context.resolutionClass ? 'empty-for-class' : 'empty'),
     queueState: clone(queueState)
   };
   const selected = ordered.ordered[0];

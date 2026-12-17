@@ -59,3 +59,4 @@ jobs:
           node ai-lab/tests/agent-runtime.test.js
           node ai-lab/tests/strategy-research.test.js
           node ai-lab/tests/strategy-experiment-gate.test.js
+          node ai-lab/tests/match-simulator.test.js

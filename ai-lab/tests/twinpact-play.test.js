@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { prepareTwinpactPlay, parseCost, parseCivilizations } = require('../engine/twinpact-play.js');
+const { prepareTwinpactPlay, resolveTwinpactCostReference, parseCost, parseCivilizations } = require('../engine/twinpact-play.js');
 
 const card = {
   id: 'official-twin-001',
@@ -33,4 +33,18 @@ assert.equal(prepareTwinpactPlay({
 assert.equal(parseCost('０'), null);
 assert.equal(parseCost('5'), 5);
 assert.deepEqual(parseCivilizations('火／自然'), ['火', '自然']);
+
+assert.equal(resolveTwinpactCostReference(card).status, 'unsupported', 'the chooser role must never be guessed');
+const effectCost = resolveTwinpactCostReference(card, { chooserRole: 'effect-user' });
+assert.equal(effectCost.status, 'choice-required');
+assert.deepEqual(effectCost.options.map(option => option.cost), [7, 3]);
+assert.deepEqual(
+  resolveTwinpactCostReference(card, { chooserRole: 'effect-user', chosenSide: 'spell' }),
+  { status: 'resolved', physicalCardId: 'official-twin-001', chooserRole: 'effect-user', selectedSide: 'spell', cost: 3 }
+);
+const judgeCost = resolveTwinpactCostReference(card, { chooserRole: 'revealing-player', chosenSide: 'creature' });
+assert.equal(judgeCost.chooserRole, 'revealing-player');
+assert.equal(judgeCost.cost, 7);
+assert.equal(resolveTwinpactCostReference(card, { chooserRole: 'effect-user', chosenSide: 'missing' }).status, 'invalid-choice');
+
 process.stdout.write('AI Lab Twinpact play selection tests: OK\\n');

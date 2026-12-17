@@ -26,7 +26,12 @@
       "require_normal_and_edge_case_tests": true,
       "block_unsupported_actions": true,
       "block_unverified_learning_samples": true,
-      "status": "decision-selection-boundary-and-legal-action-domain-aggregator-added; concrete_rules_evaluators_pending"
+      "status": "official_source_host_validation_added; source_content_review_and_full_rules_evaluation_pending",
+      "official_source_host_allowlist": [
+        "dm.takaratomy.co.jp"
+      ],
+      "require_https": true,
+      "reject_lookalike_hosts": true
     },
     "strategy_must_not_override_rules": true,
     "learning_requires_all_actions_verified": true,

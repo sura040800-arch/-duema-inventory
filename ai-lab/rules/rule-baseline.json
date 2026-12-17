@@ -26,7 +26,7 @@
       "require_normal_and_edge_case_tests": true,
       "block_unsupported_actions": true,
       "block_unverified_learning_samples": true,
-      "status": "contract_and_unit_tests_added; full_decision_pipeline_integration_pending"
+      "status": "decision-selection-boundary-and-legal-action-domain-aggregator-added; concrete_rules_evaluators_pending"
     },
     "strategy_must_not_override_rules": true,
     "learning_requires_all_actions_verified": true,
@@ -54,6 +54,29 @@
       "require_per_action_rule_evidence": true,
       "strategy_can_only_rank_verified_actions": true,
       "reject_strategy_selection_outside_verified_set": true,
+      "fail_closed": true
+    },
+    "legal_action_engine": {
+      "module": "ai-lab/engine/legal-action-engine.js",
+      "status": "fail_closed_domain_aggregator_added; concrete_domain_evaluators_pending",
+      "domains": [
+        "turn",
+        "deck-play",
+        "mana",
+        "attack",
+        "block",
+        "battle",
+        "shield-break",
+        "trigger",
+        "replacement",
+        "continuous-effects",
+        "special-cards"
+      ],
+      "require_verified_required_domain_discovery": true,
+      "require_complete_evaluation_for_every_required_domain": true,
+      "require_per_domain_coverage_evidence": true,
+      "require_per_action_official_rule_evidence": true,
+      "reject_partial_or_missing_domains": true,
       "fail_closed": true
     }
   },

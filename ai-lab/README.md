@@ -45,7 +45,8 @@
 - 公式ルール/Q&A照合 第6回: [rules/official-qa-audit-06.md](rules/official-qa-audit-06.md)。507.3ブロック誘発、115バトル、509.1ダイレクトアタック、509.2–509.6シールドブレイク、113.6待機盾、Q&A 45078、2026-07-23追加101.4g、510攻撃終了を確認し、実装基盤と未接続範囲を記録。
 - 数値修正順序ヘルパー: [../engine/number-modifiers.js](../engine/number-modifiers.js)。総合ルール108.2の加算→減算→乗算→除算を適用し、計算トレースを保持。小数になる除算は丸め規則を推測せずunsupported（汎用数値ヘルパーであり、カード別コスト適用判定器ではない）。
 - 攻撃宣言順序制御: [engine/attack-sequence.js](engine/attack-sequence.js) と [rules/attack-sequence-506.md](rules/attack-sequence-506.md)。攻撃クリーチャー指定→攻撃先選択→攻撃誘発→ターン側宣言/解決→非ターン側宣言/解決の順序を強制（合法性判定・効果処理は未接続）。
-- ブロック/攻撃先変更順序制御: [engine/block-sequence.js](engine/block-sequence.js) と [rules/block-sequence-507.md](rules/block-sequence-507.md)。強制選択、能力解決順、最後に解決した能力による最終攻撃先/blocked判定、ブロッカー離脱後もblocked維持を扱う（カード別合法性・効果処理・507.3誘発は未接続）。
+- ブロック/攻撃先変更順序制御: [engine/block-sequence.js](engine/block-sequence.js) と [rules/block-sequence-507.md](rules/block-sequence-507.md)。強制選択、能力解決順、最後に解決した能力による最終攻撃先/blocked判定、ブロッカー離脱後もblocked維持を扱う（カード別合法性・効果処理は未接続）。
+- ブロック誘発窓: [engine/block-trigger-window.js](engine/block-trigger-window.js) と [rules/block-trigger-window-507.md](rules/block-trigger-window-507.md)。507.3d–gのターン側宣言/解決→非ターン側宣言/解決→新規ターン側誘発優先の窓を順序化。カード別誘発/実キュー接続は未完了。
 - バトル処理順序制御: [engine/battle-sequence.js](engine/battle-sequence.js) と [rules/battle-sequence-115.md](rules/battle-sequence-115.md)。バトル開始誘発→ターン側優先解決→両戦闘参加者の残存確認→パワー/勝利能力判定→敗北側処理→結果誘発を順序化（カード別処理は未接続）。
 - シールドブレイク順序制御: [engine/shield-break-sequence.js](engine/shield-break-sequence.js) と [rules/shield-break-509.md](rules/shield-break-509.md)。ブレイカー選択→盾ID固定→ブレイク前誘発→同時ブレイク→S・トリガー/G・ストライク/S・バック宣言→手札移動→サバキZ宣言→効果解決（101.4g優先）を順序化。実際のカード処理は未接続。
 - ダイレクトアタック判定: [engine/direct-attack.js](engine/direct-attack.js)、[rules/direct-attack-509.md](rules/direct-attack-509.md)。攻撃先未変更・防御側プレイヤー・盾0枚の3条件と状況起因処理による敗北を検証済みアダプターに要求。

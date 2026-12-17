@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const {
-  getDeckConstructionName, resolveTwinpactReference, getPhysicalCardIdentity
+  fromOfficialCardRecord, getDeckConstructionName, resolveTwinpactReference, getPhysicalCardIdentity
 } = require('../engine/twinpact.js');
 
 const card = {
@@ -57,4 +57,28 @@ assert.equal(resolveTwinpactReference(alternate, {
 
 const invalid = { ...card, sides: [card.sides[0], { ...card.sides[1], id: 'top' }] };
 assert.throws(() => getDeckConstructionName(invalid));
+
+const officialRecord = {
+  id: 'dm26ex4-032',
+  name: '剛撃戦攻ドルゲーザ / ドンドン吸い込むナウ',
+  twinpact: true,
+  sides: [
+    { name: '剛撃戦攻ドルゲーザ', type: 'クリーチャー', civilization: '水/自然', cost: '8', power: '9000', race: 'アースイーター/ジャイアント', abilities: ['W・ブレイカー'] },
+    { name: 'ドンドン吸い込むナウ', type: '呪文', civilization: '水', cost: '4', power: '', race: '', abilities: ['S・トリガー'] }
+  ]
+};
+const adapted = fromOfficialCardRecord(officialRecord);
+assert.equal(adapted.status, 'resolved');
+assert.equal(getDeckConstructionName(adapted.card), '剛撃戦攻ドルゲーザ / ドンドン吸い込むナウ');
+assert.equal(resolveTwinpactReference(adapted.card, {
+  context: 'characteristic', requestedCardType: 'spell'
+}).characteristics.cost, '4');
+assert.equal(resolveTwinpactReference(adapted.card, {
+  context: 'game-name', isInBattleZoneAsCreature: true
+}).name, '剛撃戦攻ドルゲーザ');
+assert.equal(fromOfficialCardRecord({
+  ...officialRecord,
+  sides: [officialRecord.sides[0]]
+}).status, 'unsupported', 'incomplete official data must fail closed');
+
 process.stdout.write('AI Lab Twinpact tests: OK\\n');

@@ -44,6 +44,17 @@
         "full game-state and legal-action pipeline integration"
       ],
       "fail_closed": true
+    },
+    "ai_decision_pipeline": {
+      "module": "ai-lab/ai/decision-pipeline.js",
+      "status": "strict_selection_boundary_added; verified_legal_action_engine_adapter_pending",
+      "require_profile_strict_official": true,
+      "require_current_rule_version": true,
+      "require_verified_legal_action_evaluation": true,
+      "require_per_action_rule_evidence": true,
+      "strategy_can_only_rank_verified_actions": true,
+      "reject_strategy_selection_outside_verified_set": true,
+      "fail_closed": true
     }
   },
   "implementation_domains": [

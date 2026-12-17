@@ -80,6 +80,7 @@ const queueRules = createQueueBackedAttackRules({
         { id: 'A-nested', eventId: event.id, controllerId: 'A' }
       ],
   evaluateDeclaration: () => ({ status: 'ok', eligible: true }),
+  chooseOrder: ({ candidateIds }) => candidateIds,
   resolveTriggeredAbility: ({ ability, gameState }) => {
     queueOrder.push(ability.id);
     return {

@@ -80,6 +80,7 @@ const queueRules = createQueueBackedAttackRules({
         { id: 'A-nested', eventId: event.id, controllerId: 'A' }
       ],
   evaluateDeclaration: () => ({ status: 'ok', eligible: true }),
+  isAttackEnded: () => ({ status: 'ok', ended: false }),
   chooseOrder: ({ candidateIds }) => candidateIds,
   resolveTriggeredAbility: ({ ability, gameState }) => {
     queueOrder.push(ability.id);
@@ -126,6 +127,7 @@ const declarationDuringResolveRules = createQueueBackedAttackRules({
     ? [{ id: 'A-first', eventId: event.id, controllerId: 'A' }]
     : [{ id: 'A-late-declare', eventId: event.id, controllerId: 'A', requiresDeclaration: true }],
   evaluateDeclaration: () => ({ status: 'ok', eligible: true }),
+  isAttackEnded: () => ({ status: 'ok', ended: false }),
   resolveTriggeredAbility: ({ ability, gameState }) => ({
     status: 'resolved', gameState,
     triggerEvents: ability.id === 'A-first' ? [{
@@ -154,5 +156,45 @@ const stoppedAttack = advanceAttackSequence(blockedAttack, {}, {
 });
 assert.equal(stoppedAttack.status, 'unsupported');
 assert.match(stoppedAttack.reason, /declaration-required trigger/);
+
+
+const endedAttackOrder = [];
+const endedAttackRules = createQueueBackedAttackRules({
+  createAttackEvent: ({ attackId }) => ({ id: attackId + '-event', type: 'attack', occurred: true, replaced: false }),
+  getAttackEventSnapshots: () => ({ before: {}, after: {} }),
+  collectTriggeredAbilities: ({ event }) => event.type === 'attack'
+    ? [
+        { id: 'A-ends-attack', eventId: event.id, controllerId: 'A' },
+        { id: 'B-waiting-auto', eventId: event.id, controllerId: 'B' },
+        { id: 'B-must-declare', eventId: event.id, controllerId: 'B', requiresDeclaration: true }
+      ]
+    : [],
+  evaluateDeclaration: () => ({ status: 'ok', eligible: true }),
+  isAttackEnded: ({ gameState }) => ({ status: 'ok', ended: gameState.attackEnded === true }),
+  resolveTriggeredAbility: ({ ability, gameState }) => {
+    endedAttackOrder.push(ability.id);
+    return {
+      status: 'resolved',
+      gameState: ability.id === 'A-ends-attack' ? { ...gameState, attackEnded: true } : gameState
+    };
+  }
+}, { triggerQueue: createTriggerQueueState(), gameState: {} });
+let endedSequence = createAttackSequence({
+  attackId: 'attack-ended-5056a', attackerId: 'attacker',
+  activePlayerId: 'A', nonActivePlayerId: 'B'
+}).sequence;
+const endedInputs = [{}, {}, {}, {}, {}, { selectedIds: ['B-must-declare'] }, {}];
+for (let i = 0; i < endedInputs.length; i++) {
+  const result = advanceAttackSequence(endedSequence, endedInputs[i], {
+    declareAttacker: () => ({ status: 'ok' }),
+    chooseAttackTarget: () => ({ status: 'ok', target: { kind: 'player', id: 'B' } }),
+    ...endedAttackRules
+  });
+  assert.equal(result.status, 'advanced', result.reason);
+  endedSequence = result.sequence;
+}
+assert.equal(endedSequence.phase, 'complete');
+assert.deepEqual(endedAttackOrder, ['A-ends-attack', 'B-waiting-auto'],
+  '505.6a keeps already-waiting effects but prevents adding a new non-active declaration after the attack ends');
 
 process.stdout.write('AI Lab attack sequence tests: OK\\n');

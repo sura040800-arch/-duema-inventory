@@ -56,6 +56,13 @@
 - シールドの両プレイヤー宣言順テスト：run 49980522819 success
 - これらはオーケストレーション/契約テストであり、公式ルール全体やカード別効果の完全実装を証明しない。
 
+## 誘発キューの宣言窓テスト（2026-12-17）
+- trigger-queue.js now retains declaration-required abilities as declarationCandidates rather than dropping them.
+- declareTriggeredAbilities re-evaluates eligibility at the actual declaration phase using the current game state.
+- resolveNextTriggeredAbility supports onlyControllerId so the active player's waiting effects can be resolved before the non-active player's declaration window.
+- Regression test proves: active player's automatic + declared effects resolve first; non-active declaration is evaluated after that; a newly triggered active-player effect preempts remaining non-active effects.
+- CI: run 49980772749 success. This is queue-level orchestration only; card-specific detection and full game integration remain incomplete.
+
 ## 未完了
 - 507.3のカード別誘発検出と実際のゲーム状態への接続。
 - 115のパワー/勝利能力計算、破壊置換、状況起因処理。

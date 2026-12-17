@@ -75,3 +75,11 @@
 - 509の盾特性/待機状態/付与効果/置換/各能力のカード別処理。
 - 101.4gを含む盾効果の再帰的な優先処理をtrigger-queueと接続し、実イベントの統合テストを作成。
 - 505.6攻撃終了即時移行と待機効果の扱い、510/511/512との接続。
+
+
+## 101.4g priority-layer hardening (2026-12-17)
+- Review found that a trigger collector could supply an arbitrary `priorityLayer`, potentially placing a newly captured shield-trigger effect into an older layer or skipping ahead of the queue's own event ordering.
+- Fixed `engine/trigger-queue.js`: the queue now assigns the layer itself from the highest currently waiting shield-trigger layer + 1. Collector-provided layer values are ignored.
+- Regression test deliberately supplies layer 0 and 99 for the same nested event; both are normalized to the next queue-assigned layer, and the nested wave resolves before older waiting effects.
+- CI run 49982950611 success (commit `dc6438640a0cb7934be737e5451a86b1a8569ef3`).
+- Scope remains queue-level ordering only; it does not establish full 101.4g card-effect or game-state integration.

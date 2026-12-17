@@ -145,8 +145,8 @@ function createQueueBackedAttackRules(rules, options = {}) {
     ? options.maxResolutions : 100;
 
   function stateFrom(priorResults) {
-    const keys = ['resolveNonActivePlayerAbilities', 'resolveActivePlayerAbilities',
-      'declareNonActivePlayerAbilities', 'declareActivePlayerAbilities', 'captureAttackTriggers'];
+    const keys = ['resolveNonActivePlayerAbilities', 'declareNonActivePlayerAbilities',
+      'resolveActivePlayerAbilities', 'declareActivePlayerAbilities', 'captureAttackTriggers'];
     for (const key of keys) {
       const result = priorResults && priorResults[key];
       if (result && result.triggerQueue && result.gameState) return {

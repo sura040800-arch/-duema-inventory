@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const {
-  createTriggerQueueState, captureTriggeredAbilities, resolveNextTriggeredAbility
+  createTriggerQueueState, captureTriggeredAbilities, declareTriggeredAbilities, resolveNextTriggeredAbility
 } = require('../engine/trigger-queue.js');
 
 const before = { field: ['source'] };
@@ -133,5 +133,91 @@ const priorityResolution = resolveNextTriggeredAbility(newlyActive.queueState, {
 assert.equal(priorityResolution.abilityId, 'active-trigger-created-during-defender-resolution',
   'new active-player trigger resolves before remaining non-active-player triggers');
 assert.deepEqual(dynamicOrder, ['defender-first', 'active-trigger-created-during-defender-resolution']);
+
+
+const declarationWindow = captureTriggeredAbilities(createTriggerQueueState(), event, { before, after }, {
+  collectTriggeredAbilities: () => [
+    { id: 'active-auto', eventId: event.id, controllerId: 'A' },
+    { id: 'active-hidden', eventId: event.id, controllerId: 'A', requiresDeclaration: true },
+    { id: 'nonactive-auto', eventId: event.id, controllerId: 'B' },
+    { id: 'nonactive-hidden', eventId: event.id, controllerId: 'B', requiresDeclaration: true }
+  ]
+});
+assert.deepEqual(declarationWindow.declarationCandidateIds, ['active-hidden', 'nonactive-hidden']);
+
+const activeDeclared = declareTriggeredAbilities(
+  declarationWindow.queueState,
+  { controllerId: 'A', gameState: { stage: 'start' } },
+  ['active-hidden'],
+  { evaluateDeclaration: () => ({ status: 'ok', eligible: true }) }
+);
+assert.equal(activeDeclared.status, 'declared');
+assert.deepEqual(activeDeclared.declaredIds, ['active-hidden']);
+
+let phasedQueue = activeDeclared.queueState;
+let phasedState = { stage: 'start' };
+const activePhaseResolved = [];
+for (;;) {
+  const result = resolveNextTriggeredAbility(phasedQueue, {
+    playerIds: ['A', 'B'], activePlayerId: 'A',
+    onlyControllerId: 'A', gameState: phasedState
+  }, {
+    chooseOrder: ({ candidateIds }) => candidateIds,
+    resolveTriggeredAbility: ({ ability, gameState: current }) => {
+      activePhaseResolved.push(ability.id);
+      return { status: 'resolved', gameState: { ...current, stage: 'activeDone' } };
+    }
+  });
+  if (result.status === 'empty-for-controller') break;
+  assert.equal(result.status, 'resolved');
+  phasedQueue = result.queueState;
+  phasedState = result.gameState;
+}
+assert.deepEqual(activePhaseResolved, ['active-auto', 'active-hidden']);
+assert.equal(phasedQueue.pending.some(item => item.controllerId === 'B'), true,
+  'non-active automatic triggers wait until after the non-active declaration window');
+
+const nonactiveDeclared = declareTriggeredAbilities(
+  phasedQueue,
+  { controllerId: 'B', gameState: phasedState },
+  ['nonactive-hidden'],
+  { evaluateDeclaration: ({ gameState: current }) => ({
+    status: 'ok', eligible: current.stage === 'activeDone'
+  }) }
+);
+assert.equal(nonactiveDeclared.status, 'declared',
+  'non-active declaration eligibility is checked after active-player effects resolve');
+
+let afterNonactive = nonactiveDeclared.queueState;
+const firstNonactive = resolveNextTriggeredAbility(afterNonactive, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', gameState: phasedState
+}, {
+  chooseOrder: ({ candidateIds }) => candidateIds,
+  resolveTriggeredAbility: ({ ability, gameState: current }) => ({
+    status: 'resolved', gameState: { ...current, lastResolved: ability.id }
+  })
+});
+assert.equal(firstNonactive.status, 'resolved');
+afterNonactive = firstNonactive.queueState;
+
+const activeTriggerDuringNonactive = captureTriggeredAbilities(
+  afterNonactive,
+  { id: 'event-active-priority', type: 'active-trigger', occurred: true, replaced: false },
+  { before, after: { field: ['source', 'new-active-trigger'] } },
+  { collectTriggeredAbilities: () => [
+    { id: 'active-priority-trigger', eventId: 'event-active-priority', controllerId: 'A' }
+  ]}
+);
+assert.equal(activeTriggerDuringNonactive.status, 'captured');
+const priorityAfterNonactive = resolveNextTriggeredAbility(activeTriggerDuringNonactive.queueState, {
+  playerIds: ['A', 'B'], activePlayerId: 'A', gameState: firstNonactive.gameState
+}, {
+  chooseOrder: ({ candidateIds }) => candidateIds,
+  resolveTriggeredAbility: ({ ability, gameState: current }) => ({
+    status: 'resolved', gameState: { ...current, lastResolved: ability.id }
+  })
+});
+assert.equal(priorityAfterNonactive.abilityId, 'active-priority-trigger',
+  'new active-player trigger preempts remaining non-active waiting abilities');
 
 process.stdout.write('AI Lab trigger queue tests: OK\\n');

@@ -26,6 +26,22 @@ assert.equal(authorizeDecision({ evidence: null }).allowed, false);
 assert.equal(authorizeDecision({ evidence: { ...verified, status: 'unverified' } }).allowed, false);
 assert.equal(authorizeDecision({ evidence: { ...verified, ruleVersion: '1.53' } }).allowed, false);
 assert.equal(authorizeDecision({ evidence: { ...verified, officialSources: [] } }).allowed, false);
+assert.equal(authorizeDecision({
+  evidence: { ...verified, officialSources: ['https://example.com/fake-rule.pdf'] }
+}).allowed, false, 'non-official sources must never authorize actions');
+assert.equal(authorizeDecision({
+  evidence: { ...verified, officialSources: ['https://dm.takaratomy.co.jp.evil.example/rule/qa/1/'] }
+}).allowed, false, 'lookalike hostnames must be rejected');
+assert.equal(authorizeDecision({
+  evidence: { ...verified, officialSources: ['http://dm.takaratomy.co.jp/rule/qa/1/'] }
+}).allowed, false, 'unencrypted official-looking URLs must be rejected');
+assert.equal(authorizeDecision({
+  evidence: { ...verified, officialSources: ['https://user@dm.takaratomy.co.jp/rule/qa/1/'] }
+}).allowed, false, 'credential-bearing URLs must be rejected');
+assert.equal(authorizeDecision({
+  evidence: { ...verified, officialSources: ['not a URL'] }
+}).allowed, false, 'malformed source URLs must be rejected');
+
 assert.equal(authorizeDecision({ evidence: { ...verified, edgeCasesStatus: 'pending' } }).allowed, false);
 
 const gameResult = { status: 'completed', ruleVersion: CURRENT_RULE_VERSION };

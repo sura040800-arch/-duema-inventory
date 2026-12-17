@@ -6,6 +6,8 @@
  * It validates records, builds reviewable decision summaries, and gates updates.
  */
 
+const { CURRENT_RULE_VERSION, authorizeLearningSample } = require('../ai/rule-guard');
+
 const VALID_RESULTS = new Set(['win', 'loss', 'draw']);
 const VALIDATION_STATUSES = new Set(['valid', 'invalid', 'unsupported', 'diverged']);
 
@@ -17,6 +19,7 @@ function validateMatchRecord(match) {
   if (!match.matchId) errors.push('matchId is required');
   if (!VALID_RESULTS.has(match.result)) errors.push('result must be win, loss, or draw');
   if (!match.rulesEngineVersion) errors.push('rulesEngineVersion is required');
+  if (match.ruleVersion !== CURRENT_RULE_VERSION) errors.push('match must identify the current official rule version');
   if (!match.cardDataVersion) errors.push('cardDataVersion is required');
   if (!Array.isArray(match.decks) || match.decks.length !== 2) errors.push('exactly two decks are required');
   if (!Array.isArray(match.events)) errors.push('events must be an array');
@@ -33,6 +36,17 @@ function validateMatchRecord(match) {
     errors.push('match contains unsupported mechanics');
   }
   if (match.invalidState === true) errors.push('match contains an invalid game state');
+
+  const ruleGate = authorizeLearningSample({
+    gameResult: {
+      status: replay.status === 'valid' ? 'completed' : replay.status,
+      ruleVersion: match.ruleVersion,
+      unsupported: Boolean(match.unsupportedMechanics && match.unsupportedMechanics.length),
+      hasUnverifiedInteraction: match.hasUnverifiedInteraction === true
+    },
+    actionEvidence: match.actionRuleEvidence
+  });
+  if (!ruleGate.allowed) errors.push('official rule gate rejected match: ' + ruleGate.reason);
 
   return {
     eligible: errors.length === 0,
@@ -80,6 +94,7 @@ function buildReview(match, findings = []) {
     eligibleForLearning: true,
     result: match.result,
     rulesEngineVersion: match.rulesEngineVersion,
+    ruleVersion: match.ruleVersion,
     cardDataVersion: match.cardDataVersion,
     findings: findings.map((finding) => ({
       category: finding.category || 'unclassified',
@@ -100,6 +115,8 @@ function canPromotePolicyUpdate(candidate) {
     return { allowed: false, reasons: ['candidate is required'] };
   }
   if (candidate.rulesValid !== true) reasons.push('rules validation has not passed');
+  if (candidate.officialRuleGatePassed !== true) reasons.push('official rule gate has not passed');
+  if (candidate.ruleVersion !== CURRENT_RULE_VERSION) reasons.push('candidate must use the current official rule version');
   if (candidate.replayable !== true) reasons.push('candidate results are not replayable');
   if (candidate.heldOutEvaluationPassed !== true) reasons.push('held-out evaluation has not passed');
   if (candidate.baselineCompared !== true) reasons.push('baseline comparison is missing');

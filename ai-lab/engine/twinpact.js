@@ -80,6 +80,7 @@ function resolveTwinpactReference(card, {
   context,
   requestedCardType = null,
   chosenSide = null,
+  chooserRole = null,
   isInBattleZoneAsCreature = false
 } = {}) {
   const twin = normalizeTwinpact(card);
@@ -112,6 +113,10 @@ function resolveTwinpactReference(card, {
     return { status: 'not-applicable', reason: 'neither Twinpact section has the requested card type' };
   }
   if (chosenSide !== null) {
+    const requiredChooserRole = context === 'game-name' ? 'effect-user' : 'owner';
+    if (eligible.length > 1 && chooserRole !== requiredChooserRole) {
+      return { status: 'unsupported', reason: 'Twinpact side selection requires the rule-defined chooser: ' + requiredChooserRole, requiredChooserRole };
+    }
     const selected = eligible.find(side => side.id === chosenSide);
     if (!selected) {
       return { status: 'not-applicable', reason: 'selected side is not eligible for this reference' };
@@ -125,7 +130,11 @@ function resolveTwinpactReference(card, {
     };
   }
   if (eligible.length > 1) {
-    return { status: 'choice-required', physicalCardId: twin.id, eligibleSides: eligible.map(side => side.id) };
+    return {
+      status: 'choice-required', physicalCardId: twin.id,
+      eligibleSides: eligible.map(side => side.id),
+      requiredChooserRole: context === 'game-name' ? 'effect-user' : 'owner'
+    };
   }
   const selected = eligible[0];
   return {

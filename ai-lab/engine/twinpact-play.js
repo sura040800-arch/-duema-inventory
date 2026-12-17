@@ -81,6 +81,53 @@ function prepareTwinpactPlay(card, { chosenSide = null, requiredCardType = null 
   };
 }
 
-const api = { parseCost, parseCivilizations, prepareTwinpactPlay };
+
+/**
+ * Selects one of the two printed costs when an effect refers to the card's
+ * cost (Comprehensive Rules 201.2b/201.2c). The caller must identify who has
+ * the choice; this is distinct from choosing a face to play.
+ */
+function resolveTwinpactCostReference(card, {
+  chooserRole = null,
+  chosenSide = null
+} = {}) {
+  let twin;
+  try {
+    twin = normalizeTwinpact(card);
+  } catch (error) {
+    return { status: 'unsupported', reason: error.message };
+  }
+  if (!['effect-user', 'revealing-player'].includes(chooserRole)) {
+    return { status: 'unsupported', reason: 'cost-reference chooser role must be explicit' };
+  }
+
+  const options = twin.sides.map(side => ({
+    sideId: side.id,
+    cost: parseCost(side.cost)
+  }));
+  if (options.some(option => option.cost === null)) {
+    return { status: 'unsupported', reason: 'one or more printed face costs are not verified numeric values' };
+  }
+
+  if (chosenSide === null) {
+    return {
+      status: 'choice-required',
+      physicalCardId: twin.id,
+      chooserRole,
+      options
+    };
+  }
+  const selected = options.find(option => option.sideId === chosenSide);
+  if (!selected) return { status: 'invalid-choice', reason: 'selected side does not belong to this Twinpact' };
+  return {
+    status: 'resolved',
+    physicalCardId: twin.id,
+    chooserRole,
+    selectedSide: selected.sideId,
+    cost: selected.cost
+  };
+}
+
+const api = { parseCost, parseCivilizations, prepareTwinpactPlay, resolveTwinpactCostReference };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAITwinpactPlay = api;

@@ -29,7 +29,22 @@
       "status": "contract_and_unit_tests_added; full_decision_pipeline_integration_pending"
     },
     "strategy_must_not_override_rules": true,
-    "learning_requires_all_actions_verified": true
+    "learning_requires_all_actions_verified": true,
+    "ability_ignore_608_4_608_5": {
+      "module": "ai-lab/engine/ability-ignore.js",
+      "status": "limited_pair_evaluator_added",
+      "supports": [
+        "608.4 self-source ability ignored while generated effect remains",
+        "608.5 earlier element-origin effect wins in an explicit two-element mutual-ignore pair"
+      ],
+      "unsupported": [
+        "automatic card-text effect discovery",
+        "spell-origin and mixed-origin interaction coverage",
+        "automatic source-leave/re-enable state transition",
+        "full game-state and legal-action pipeline integration"
+      ],
+      "fail_closed": true
+    }
   },
   "implementation_domains": [
     {

@@ -101,3 +101,11 @@
 - The adapter keeps card-specific event detection, declaration checks, effect execution, and complete game-state updates injected. It does not implement attack legality or all 505.6a attack-termination transitions.
 - CI run 49989365961 success, commit `642521c234b5f86920c1d9aedb12f8d6e113c1b0`.
 - Official basis: Ver.1.54 rules 506.1–506.3, 505.6a, 603.2e; Q&A 49834. Attack target selection remains before D・D・D/革命チェンジ declarations.
+
+
+## 505.6a attack termination / declaration cutoff (2026-12-17)
+- Added a required `isAttackEnded` adapter to `createQueueBackedAttackRules`.
+- Before the 506.3d non-active-player declaration phase, the bridge now checks the verified attack state. If the attacker or attack target has left the attack as defined by 505.6a, it closes that player's declaration candidates without declaring them, while retaining already-pending automatic effects for the following resolution phase.
+- Regression test: active-player effect ends the attack; previously waiting non-active automatic effect still resolves, but the non-active declaration-required ability is not added.
+- CI run 49989583948 success, commit `9ebde27c91d16823a4885e11935198cf69d95daf`.
+- The adapter must supply a verified attack-ended predicate. This does not implement the complete attack state transition or 505.6a immediate movement to attack-end step.

@@ -252,8 +252,10 @@ function createQueueBackedShieldBreakRules(rules, options = {}) {
   function queueFrom(sequence) {
     return sequence.triggerQueue ? clone(sequence.triggerQueue) : clone(initialQueue);
   }
-  function capture(queue, event, snapshots) {
-    const result = captureTriggeredAbilities(queue, event, snapshots, rules);
+  function capture(queue, event, snapshots, priorityMode = 'same') {
+    const result = captureTriggeredAbilities(queue, event, snapshots, rules, {
+      shieldTriggerPriority: priorityMode
+    });
     if (result.status !== 'captured') return {
       status: 'unsupported', reason: result.reason || 'shield event trigger capture was not confirmed'
     };
@@ -355,7 +357,10 @@ function createQueueBackedShieldBreakRules(rules, options = {}) {
         if (!emitted || !emitted.event || !emitted.snapshots) return {
           status: 'unsupported', reason: 'shield effect resolver must report actual events with before/after snapshots'
         };
-        const captured = capture(queue, emitted.event, emitted.snapshots);
+        const captured = capture(
+          queue, emitted.event, emitted.snapshots,
+          result.resolutionClass === 'shieldTrigger' ? 'next' : 'same'
+        );
         if (captured.status !== 'ok') return captured;
         queue = captured.triggerQueue;
       }

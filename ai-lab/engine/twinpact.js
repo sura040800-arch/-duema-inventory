@@ -10,6 +10,48 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+const OFFICIAL_TYPE_MAP = [
+  ["クリーチャー", "creature"],
+  ["呪文", "spell"],
+  ["タマシード", "tamaseed"],
+  ["フィールド", "field"],
+  ["クロスギア", "crossgear"],
+  ["城", "castle"],
+  ["オーラ", "aura"],
+  ["鼓動", "pulse"]
+];
+
+function fromOfficialCardRecord(card) {
+  if (!card || card.twinpact !== true || !Array.isArray(card.sides) || card.sides.length !== 2) {
+    return { status: 'unsupported', reason: 'official record does not contain exactly two verified Twinpact sides' };
+  }
+  const sides = [];
+  for (let index = 0; index < card.sides.length; index += 1) {
+    const source = card.sides[index];
+    if (!source || typeof source.name !== 'string' || !source.name.trim() ||
+        typeof source.type !== 'string' || !source.type.trim()) {
+      return { status: 'unsupported', reason: 'official Twinpact side is missing its name or card type', sideIndex: index };
+    }
+    const cardTypes = OFFICIAL_TYPE_MAP
+      .filter(([label]) => source.type.includes(label))
+      .map(([, key]) => key);
+    if (cardTypes.length === 0) {
+      return { status: 'unsupported', reason: 'unmapped official card type: ' + source.type, sideIndex: index };
+    }
+    sides.push({
+      ...clone(source),
+      id: String(card.id) + ':side:' + index,
+      name: source.name,
+      cardTypes
+    });
+  }
+  try {
+    return { status: 'resolved', card: normalizeTwinpact({ id: String(card.id), twinpact: true, sides }) };
+  } catch (error) {
+    return { status: 'unsupported', reason: error.message };
+  }
+}
+
 function normalizeTwinpact(card) {
   if (!card || typeof card.id !== 'string' || !card.id || card.twinpact !== true ||
       !Array.isArray(card.sides) || card.sides.length !== 2) {
@@ -104,6 +146,6 @@ function getPhysicalCardIdentity(card) {
   };
 }
 
-const api = { normalizeTwinpact, getDeckConstructionName, resolveTwinpactReference, getPhysicalCardIdentity };
+const api = { fromOfficialCardRecord, normalizeTwinpact, getDeckConstructionName, resolveTwinpactReference, getPhysicalCardIdentity };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAITwinpact = api;

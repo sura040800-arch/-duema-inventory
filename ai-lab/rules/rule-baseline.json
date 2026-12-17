@@ -112,6 +112,22 @@
       "require_implementation_and_normal_and_edge_tests": true,
       "require_deterministic_replay": true,
       "unsupported_or_unverified_never_count_as_success": true
+    },
+    "strategy_experiment_gate": {
+      "module": "ai-lab/learning/strategy-experiment-gate.js",
+      "status": "benchmark_report_validator_added; match_simulator_and_data_generation_pending",
+      "minimum_games": 100,
+      "minimum_distinct_matchups": 3,
+      "require_both_first_player_positions_per_matchup": true,
+      "require_unique_matchup_seed_first_player": true,
+      "require_current_official_rules_and_engine_version": true,
+      "require_verified_rules_and_deterministic_replay": true,
+      "reject_unsupported_mechanics": true,
+      "require_held_out_evaluation_and_regression_checks": true,
+      "require_candidate_score_rate_above_baseline": true,
+      "maximum_matchup_score_rate_regression": 0.1,
+      "automatic_policy_promotion": false,
+      "human_review_required": true
     }
   },
   "implementation_domains": [

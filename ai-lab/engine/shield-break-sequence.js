@@ -308,8 +308,9 @@ function createQueueBackedShieldBreakRules(rules, options = {}) {
         return { status: 'unsupported', reason: 'S-Back discard adapter failed: ' + (error && error.message || String(error)) };
       }
       if (!sideEffects || sideEffects.status !== 'ok' ||
-          !Array.isArray(sideEffects.discardedShieldIds) || !sideEffects.gameState) {
-        return { status: 'unsupported', reason: 'S-Back discard adapter must return actual discarded shield ids and gameState' };
+          !Array.isArray(sideEffects.discardedShieldIds) || !sideEffects.gameState ||
+          sideEffects.treatedAsDiscardedFromHand !== true) {
+        return { status: 'unsupported', reason: 'S-Back discard adapter must confirm the discard is treated as from hand and return actual discarded shield ids and gameState' };
       }
       discarded = sideEffects.discardedShieldIds;
       if (discarded.some(id => !sequence.actuallyBrokenShieldIds.includes(id)) ||

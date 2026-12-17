@@ -46,7 +46,8 @@
 - 数値修正順序ヘルパー: [../engine/number-modifiers.js](../engine/number-modifiers.js)。総合ルール108.2の加算→減算→乗算→除算を適用し、計算トレースを保持。小数になる除算は丸め規則を推測せずunsupported（汎用数値ヘルパーであり、カード別コスト適用判定器ではない）。
 - 攻撃宣言順序制御: [engine/attack-sequence.js](engine/attack-sequence.js) と [rules/attack-sequence-506.md](rules/attack-sequence-506.md)。攻撃クリーチャー指定→攻撃先選択→攻撃誘発→ターン側宣言/解決→非ターン側宣言/解決の順序を強制（合法性判定・効果処理は未接続）。
 - ブロック/攻撃先変更順序制御: [engine/block-sequence.js](engine/block-sequence.js) と [rules/block-sequence-507.md](rules/block-sequence-507.md)。強制選択、能力解決順、最後に解決した能力による最終攻撃先/blocked判定、ブロッカー離脱後もblocked維持を扱う（カード別合法性・効果処理は未接続）。
-- ブロック誘発窓: [engine/block-trigger-window.js](engine/block-trigger-window.js) と [rules/block-trigger-window-507.md](rules/block-trigger-window-507.md)。507.3d–gのターン側宣言/解決→非ターン側宣言/解決→新規ターン側誘発優先の窓を順序化。カード別誘発/実キュー接続は未完了。
+- ブロック誘発窓: [engine/block-trigger-window.js](engine/block-trigger-window.js) と [rules/block-trigger-window-507.md](rules/block-trigger-window-507.md)。507.3d–gの順序を制御し、`createQueueBackedBlockTriggerRules` で共通キューへ接続。カード別誘発/効果アダプターとゲーム本体接続は未完了。
+- 攻撃誘発窓: [engine/attack-sequence.js](engine/attack-sequence.js)。506.1–506.3の攻撃指定→攻撃先決定→ターン側宣言/解決→非ターン側宣言/解決を制御し、`createQueueBackedAttackRules` で共通キューへ接続。506.3eの新規ターン側自動誘発を優先。攻撃合法性・カード別効果・505.6a攻撃終了遷移は未完了。
 - バトル処理順序制御: [engine/battle-sequence.js](engine/battle-sequence.js) と [rules/battle-sequence-115.md](rules/battle-sequence-115.md)。バトル開始誘発→ターン側優先解決→両戦闘参加者の残存確認→パワー/勝利能力判定→敗北側処理→結果誘発を順序化（カード別処理は未接続）。
 - シールドブレイク順序制御: [engine/shield-break-sequence.js](engine/shield-break-sequence.js) と [rules/shield-break-509.md](rules/shield-break-509.md)。ブレイカー選択→盾ID固定→ブレイク前誘発→同時ブレイク→S・トリガー/G・ストライク/S・バック宣言→手札移動→サバキZ宣言→効果解決（101.4g優先）を順序化。実際のカード処理は未接続。
 - ダイレクトアタック判定: [engine/direct-attack.js](engine/direct-attack.js)、[rules/direct-attack-509.md](rules/direct-attack-509.md)。攻撃先未変更・防御側プレイヤー・盾0枚の3条件と状況起因処理による敗北を検証済みアダプターに要求。
@@ -115,4 +116,6 @@
 
 `engine/game-state.js` は状態とステップの骨組みです。初期配布、アンタップ、ドロー、カード使用、攻撃・ブロック・バトル・ブレイク、誘発・置換効果を処理できません。現段階で実戦や勝率学習に使用してはいけません。GitHub Actionsでは現在登録済みの基礎テストが実行されますが、これは公式ルール全体の正確性を証明するものではありません。
 
-- **507.3共有誘発キュー接続**: [engine/block-trigger-window.js](engine/block-trigger-window.js) の `createQueueBackedBlockTriggerRules` が共通キューのイベントcapture/宣言/解決へ接続。解決中に発生した実イベントは前後スナップショット付きで再captureし、ターン側新規誘発を優先。新たな宣言必須誘発の途中発生など未対応タイミングはunsupportedで停止。カード別アダプターとゲーム本体への接続は未完了。
+- **507.3共有誘発キュー接続**: [engine/block-trigger-window.js](engine/block-trigger-window.js) の `createQueueBackedBlockTriggerRules` が共通キューへ接続。実イベントは前後スナップショット付きで再captureし、ターン側新規誘発を優先。未対応宣言タイミングはunsupportedで停止。
+- **506.3共有誘発キュー接続**: [engine/attack-sequence.js](engine/attack-sequence.js) の `createQueueBackedAttackRules` が共通キューへ接続。攻撃時の宣言/解決順を保持し、506.3eで新たに誘発したターン側効果を非ターン側の残りより優先。CI run `49989365961` success。カード別アダプター、攻撃合法性、505.6a終了遷移、実ゲーム状態接続は未完了。
+- いずれも誘発検出/効果解決は検証済みアダプターを注入する構造で、全カード対応や完全対戦ではない。

@@ -764,8 +764,11 @@ def parse_detail(
             side["name"] = side_names[index]
     elif len(side_data) == 1:
         side_data[0]["name"] = name
+    elif len(side_data) == 2:
+        # 2面の情報は保持するが、名前対応が曖昧ならAI側で使える形にしない。
+        for side in side_data:
+            side["name"] = ""
     else:
-        # 名前と面情報の対応を確定できないデータは推測で結び付けない。
         side_data = []
 
     primary = side_data[0] if side_data else {}
@@ -800,6 +803,8 @@ def parse_detail(
     }
     if is_twinpact:
         result["twinpact"] = True
+    elif len(side_data) == 2:
+        result["twinpact_parse_status"] = "ambiguous"
     return result
 
 

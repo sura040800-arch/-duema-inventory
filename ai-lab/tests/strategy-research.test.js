@@ -6,6 +6,7 @@ const {
 } = require('../ai/strategy-research');
 const { CURRENT_RULE_VERSION } = require('../ai/rule-guard');
 
+(async () => {
 const proposal = {
   id: 'new-tactical-line-01',
   type: 'tactical-line',
@@ -97,3 +98,4 @@ assert.equal(rankResearchFindings([
 assert.throws(() => normalizeResearchProposal({ ...proposal, type: 'illegal-action' }));
 assert.throws(() => normalizeResearchProposal({ ...proposal, id: '' }));
 console.log('AI strategy research tests: OK');
+})().catch(error => { console.error(error); process.exitCode = 1; });

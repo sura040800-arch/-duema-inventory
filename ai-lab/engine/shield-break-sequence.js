@@ -130,11 +130,21 @@ function advanceShieldBreakSequence(sequence, rules, input = {}) {
   if (sequence.phase === 'declarePreMoveShieldAbilities') {
     const r = invoke(rules, 'declarePreMoveShieldAbilities', {
       ...base, gameState: clone(sequence.gameState),
-      actuallyBrokenShieldIds: sequence.actuallyBrokenShieldIds
+      actuallyBrokenShieldIds: sequence.actuallyBrokenShieldIds,
+      playerDeclarationOrder: [sequence.activePlayerId, sequence.defendingPlayerId],
+      declarationKinds: ['S-Trigger', 'G-Strike', 'S-Back'],
+      allPlayersDeclareBeforeShieldMovement: true
     }, sequence);
-    if (r.status !== 'ok' || !Array.isArray(r.result.declarations) || !r.result.gameState) return r.status !== 'ok' ? r : {
-      status: 'unsupported', reason: 'S-Trigger/G-Strike/S-Back declaration adapter must return declarations and updated state', sequence: clone(sequence)
+    if (r.status !== 'ok' || !Array.isArray(r.result.declarations) || !r.result.gameState ||
+        r.result.playerOrderApplied !== true || r.result.allDeclarationsBeforeMovement !== true ||
+        !Array.isArray(r.result.sBackDiscardedShieldIds)) return r.status !== 'ok' ? r : {
+      status: 'unsupported', reason: 'S-Trigger/G-Strike/S-Back adapter must confirm active-player-first declarations before shield movement and return S-Back discarded shield ids', sequence: clone(sequence)
     };
+    if (r.result.sBackDiscardedShieldIds.some(id => !sequence.actuallyBrokenShieldIds.includes(id)) ||
+        new Set(r.result.sBackDiscardedShieldIds).size !== r.result.sBackDiscardedShieldIds.length) {
+      return { status: 'unsupported', reason: 'S-Back may only discard a unique actually broken shield card', sequence: clone(sequence) };
+    }
+    next.sBackDiscardedShieldIds = clone(r.result.sBackDiscardedShieldIds);
     next.preMoveDeclarations = clone(r.result.declarations);
     next.gameState = clone(r.result.gameState);
     next.phase = 'moveShieldsToHand';
@@ -145,12 +155,14 @@ function advanceShieldBreakSequence(sequence, rules, input = {}) {
     const r = invoke(rules, 'moveShieldsToHand', {
       ...base, gameState: clone(sequence.gameState),
       actuallyBrokenShieldIds: sequence.actuallyBrokenShieldIds,
+      sBackDiscardedShieldIds: sequence.sBackDiscardedShieldIds || [],
       declarations: clone(sequence.preMoveDeclarations)
     }, sequence);
     if (r.status !== 'ok' || !Array.isArray(r.result.movedToHandIds) || !r.result.gameState) return r.status !== 'ok' ? r : {
       status: 'unsupported', reason: 'shield movement adapter must return cards actually moved to hand and updated gameState', sequence: clone(sequence)
     };
-    if (r.result.movedToHandIds.some(id => !sequence.actuallyBrokenShieldIds.includes(id)) ||
+    if (r.result.movedToHandIds.some(id => !sequence.actuallyBrokenShieldIds.includes(id) ||
+        (sequence.sBackDiscardedShieldIds || []).includes(id)) ||
         new Set(r.result.movedToHandIds).size !== r.result.movedToHandIds.length) {
       return { status: 'unsupported', reason: 'only actually broken shields may move to hand, without duplicates', sequence: clone(sequence) };
     }
@@ -163,10 +175,13 @@ function advanceShieldBreakSequence(sequence, rules, input = {}) {
   if (sequence.phase === 'declareSabakiZ') {
     const r = invoke(rules, 'declareSabakiZ', {
       ...base, gameState: clone(sequence.gameState),
-      movedToHandIds: sequence.movedToHandIds
+      movedToHandIds: sequence.movedToHandIds,
+      playerDeclarationOrder: [sequence.activePlayerId, sequence.defendingPlayerId],
+      declarationAfterHandMovement: true
     }, sequence);
-    if (r.status !== 'ok' || !Array.isArray(r.result.declarations) || !r.result.gameState) return r.status !== 'ok' ? r : {
-      status: 'unsupported', reason: 'Sabaki Z must be declared after shield cards have moved to hand', sequence: clone(sequence)
+    if (r.status !== 'ok' || !Array.isArray(r.result.declarations) || !r.result.gameState ||
+        r.result.playerOrderApplied !== true || r.result.afterHandMovement !== true) return r.status !== 'ok' ? r : {
+      status: 'unsupported', reason: 'Sabaki Z declarations must occur after hand movement, active player first', sequence: clone(sequence)
     };
     next.sabakiZDeclarations = clone(r.result.declarations);
     next.gameState = clone(r.result.gameState);
@@ -179,11 +194,13 @@ function advanceShieldBreakSequence(sequence, rules, input = {}) {
       ...base, gameState: clone(sequence.gameState),
       declarations: [...sequence.preMoveDeclarations, ...sequence.sabakiZDeclarations],
       requiredRule: '101.4g',
-      newlyWaitingShieldEffectsTakePriority: true
+      newlyWaitingShieldEffectsTakePriority: true,
+      playerResolutionOrder: [sequence.activePlayerId, sequence.defendingPlayerId],
+      activePlayerEffectsBeforeNonActivePlayerEffects: true
     }, sequence);
     if (r.status !== 'ok' || r.result.complete !== true || !r.result.gameState ||
-        r.result.rule101_4gApplied !== true) return r.status !== 'ok' ? r : {
-      status: 'unsupported', reason: 'shield-effect resolver must complete with 101.4g priority for newly waiting shield effects', sequence: clone(sequence)
+        r.result.rule101_4gApplied !== true || r.result.playerResolutionOrderApplied !== true) return r.status !== 'ok' ? r : {
+      status: 'unsupported', reason: 'shield-effect resolver must complete with active-player-first order and 101.4g priority for newly waiting shield effects', sequence: clone(sequence)
     };
     next.gameState = clone(r.result.gameState);
     next.shieldEffectsResolved = true;

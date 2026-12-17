@@ -41,7 +41,7 @@ function prepareTwinpactPlay(card, { chosenSide = null, requiredCardType = null 
   if (candidates.length === 0) {
     return { status: 'not-legal', reason: 'no Twinpact face matches the required card type' };
   }
-  if (chosenSide === null) {
+  if (chosenSide === null && candidates.length > 1) {
     return {
       status: 'choice-required',
       physicalCardId: twin.id,
@@ -49,7 +49,7 @@ function prepareTwinpactPlay(card, { chosenSide = null, requiredCardType = null 
     };
   }
 
-  const side = candidates.find(item => item.id === chosenSide);
+  const side = chosenSide === null ? candidates[0] : candidates.find(item => item.id === chosenSide);
   if (!side) {
     return { status: 'not-legal', reason: 'chosen face is not eligible for this play' };
   }

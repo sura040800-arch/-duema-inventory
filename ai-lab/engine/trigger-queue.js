@@ -20,6 +20,7 @@ function createTriggerQueueState(input = {}) {
     schemaVersion: 1,
     rulesVersion: input.rulesVersion || '1.54',
     pending: Array.isArray(input.pending) ? clone(input.pending) : [],
+    declarationCandidates: Array.isArray(input.declarationCandidates) ? clone(input.declarationCandidates) : [],
     resolvedIds: Array.isArray(input.resolvedIds) ? [...input.resolvedIds] : [],
     eventIds: Array.isArray(input.eventIds) ? [...input.eventIds] : []
   };
@@ -60,8 +61,10 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
 
   const next = clone(queueState);
   next.eventIds.push(event.id);
-  const seen = new Set(next.pending.map(item => item.id).concat(next.resolvedIds));
+  const seen = new Set(next.pending.map(item => item.id)
+    .concat(next.declarationCandidates.map(item => item.id), next.resolvedIds));
   const added = [];
+  const declarationCandidateIds = [];
   for (const candidate of candidates) {
     if (!candidate || typeof candidate.id !== 'string' || !candidate.id ||
         typeof candidate.controllerId !== 'string' || !candidate.controllerId ||
@@ -72,6 +75,15 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
       return { status: 'unsupported', reason: 'duplicate triggered ability instance id', queueState: clone(queueState), details: { abilityId: candidate.id } };
     }
     if (candidate.requiresDeclaration === true && candidate.declared !== true) {
+      next.declarationCandidates.push({
+        id: candidate.id, eventId: event.id, controllerId: candidate.controllerId,
+        abilityRef: candidate.abilityRef || null,
+        resolutionConditionRef: candidate.resolutionConditionRef || null,
+        sourceSnapshot: candidate.sourceSnapshot ? clone(candidate.sourceSnapshot) : null,
+        capturedAt: candidate.capturedAt || null
+      });
+      declarationCandidateIds.push(candidate.id);
+      seen.add(candidate.id);
       continue;
     }
     if (candidate.requiresDeclaration !== true && candidate.declared === false) {
@@ -90,10 +102,66 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
     added.push(pending.id);
     seen.add(candidate.id);
   }
-  return { status: 'captured', queueState: next, addedIds: added };
+  return { status: 'captured', queueState: next, addedIds: added, declarationCandidateIds };
 }
 
-function getControllerOrder(queueState, activePlayerId, playerIds, chooseOrder) {
+
+/**
+ * Opens and closes one player's declaration window. Candidates are retained
+ * from the triggering event, but their current declaration condition is
+ * re-evaluated at the exact rules-defined declaration time.
+ */
+function declareTriggeredAbilities(queueState, context, selectedIds, rules) {
+  if (!queueState || !Array.isArray(queueState.pending) ||
+      !Array.isArray(queueState.declarationCandidates) ||
+      !Array.isArray(queueState.resolvedIds)) {
+    return { status: 'invalid', reason: 'valid trigger queue state is required', queueState };
+  }
+  if (!context || typeof context.controllerId !== 'string' || !context.controllerId ||
+      !context.gameState || !Array.isArray(selectedIds)) {
+    return { status: 'invalid', reason: 'controller, current gameState and selected ability ids are required', queueState: clone(queueState) };
+  }
+  if (!rules || typeof rules.evaluateDeclaration !== 'function') {
+    return { status: 'unsupported', reason: 'verified declaration-condition evaluator is required', queueState: clone(queueState) };
+  }
+  const candidates = queueState.declarationCandidates.filter(item => item.controllerId === context.controllerId);
+  if (new Set(selectedIds).size !== selectedIds.length ||
+      selectedIds.some(id => !candidates.some(item => item.id === id))) {
+    return { status: 'invalid-choice', reason: 'selected declarations must be unique candidates controlled by this player', queueState: clone(queueState) };
+  }
+  const eligible = new Set();
+  for (const candidate of candidates) {
+    let result;
+    try {
+      result = rules.evaluateDeclaration({
+        candidate: clone(candidate),
+        controllerId: context.controllerId,
+        gameState: clone(context.gameState)
+      });
+    } catch (error) {
+      return { status: 'unsupported', reason: 'declaration evaluation failed: ' + (error && error.message || String(error)), queueState: clone(queueState), abilityId: candidate.id };
+    }
+    if (!result || result.status !== 'ok' || typeof result.eligible !== 'boolean') {
+      return { status: 'unsupported', reason: 'declaration evaluator must return verified eligible boolean', queueState: clone(queueState), abilityId: candidate.id };
+    }
+    if (result.eligible) eligible.add(candidate.id);
+  }
+  if (selectedIds.some(id => !eligible.has(id))) {
+    return { status: 'invalid-choice', reason: 'a selected triggered ability is not currently eligible for declaration', queueState: clone(queueState) };
+  }
+  const next = clone(queueState);
+  const selected = candidates.filter(item => selectedIds.includes(item.id));
+  next.pending.push(...selected);
+  next.declarationCandidates = next.declarationCandidates.filter(item => item.controllerId !== context.controllerId);
+  return {
+    status: 'declared',
+    queueState: next,
+    declaredIds: selected.map(item => item.id),
+    declinedIds: candidates.filter(item => !selectedIds.includes(item.id)).map(item => item.id)
+  };
+}
+
+function getControllerOrder(queueState, activePlayerId, playerIds, chooseOrder, onlyControllerId) {
   if (!Array.isArray(playerIds) || playerIds.length !== 2 ||
       !playerIds.includes(activePlayerId) || playerIds[0] === playerIds[1]) {
     return { status: 'unsupported', reason: 'two distinct player ids and a valid active player are required' };
@@ -101,7 +169,8 @@ function getControllerOrder(queueState, activePlayerId, playerIds, chooseOrder) 
   const controllerOrder = [activePlayerId, playerIds.find(id => id !== activePlayerId)];
   const ordered = [];
   for (const controllerId of controllerOrder) {
-    const group = queueState.pending.filter(item => item.controllerId === controllerId);
+    const group = queueState.pending.filter(item => item.controllerId === controllerId &&
+      (!onlyControllerId || item.controllerId === onlyControllerId));
     if (group.length <= 1) {
       ordered.push(...group);
       continue;
@@ -139,8 +208,15 @@ function resolveNextTriggeredAbility(queueState, context, rules) {
   if (queueState.pending.length === 0) {
     return { status: 'empty', queueState: clone(queueState) };
   }
-  const ordered = getControllerOrder(queueState, context.activePlayerId, context.playerIds, rules.chooseOrder);
+  if (context.onlyControllerId && !context.playerIds.includes(context.onlyControllerId)) {
+    return { status: 'invalid', reason: 'onlyControllerId must be one of the two players', queueState: clone(queueState) };
+  }
+  const ordered = getControllerOrder(queueState, context.activePlayerId, context.playerIds, rules.chooseOrder, context.onlyControllerId);
   if (ordered.status !== 'ok') return { ...ordered, queueState: clone(queueState) };
+  if (ordered.ordered.length === 0) return {
+    status: context.onlyControllerId ? 'empty-for-controller' : 'empty',
+    queueState: clone(queueState)
+  };
   const selected = ordered.ordered[0];
   let result;
   try {
@@ -170,6 +246,7 @@ function resolveNextTriggeredAbility(queueState, context, rules) {
 const api = {
   createTriggerQueueState,
   captureTriggeredAbilities,
+  declareTriggeredAbilities,
   resolveNextTriggeredAbility
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { createBlockTriggerWindow, advanceBlockTriggerWindow } = require('../engine/block-trigger-window.js');
+const { createTriggerQueueState } = require('../engine/trigger-queue.js');
 
 const start = createBlockTriggerWindow({
   attackId: 'atk-block-trigger', activePlayerId: 'A', nonActivePlayerId: 'B',

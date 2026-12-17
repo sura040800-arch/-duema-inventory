@@ -248,8 +248,8 @@ const nestedShieldEvent = {
 };
 const nestedShieldQueue = captureTriggeredAbilities(oldActiveResolved.queueState, nestedShieldEvent, { before, after }, {
   collectTriggeredAbilities: () => [
-    { id: 'new-active-shield-trigger', eventId: nestedShieldEvent.id, controllerId: 'A' },
-    { id: 'new-nonactive-shield-trigger', eventId: nestedShieldEvent.id, controllerId: 'B' }
+    { id: 'new-active-shield-trigger', eventId: nestedShieldEvent.id, controllerId: 'A', priorityLayer: 0 },
+    { id: 'new-nonactive-shield-trigger', eventId: nestedShieldEvent.id, controllerId: 'B', priorityLayer: 99 }
   ]
 });
 assert.equal(nestedShieldQueue.status, 'captured');

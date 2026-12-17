@@ -281,5 +281,23 @@
       "full_rules_engine_verified"
     ],
     "gameplay_learning_blocked_until_verified": true
+  },
+  "match_simulator": {
+    "module": "ai-lab/engine/match-simulator.js",
+    "status": "deterministic_match_driver_added; authoritative_rules_engine_adapter_not_implemented",
+    "adapter_contract": [
+      "createInitialState",
+      "getDecisionContext",
+      "enumerateLegalActions",
+      "applyLegalAction",
+      "settlePending",
+      "getOutcome",
+      "fingerprint"
+    ],
+    "only_verified_officially_evidenced_legal_actions_reach_agents": true,
+    "unsupported_mechanics_stop_without_declaring_result": true,
+    "repeated_state_stops_as_stalled": true,
+    "decision_limit_stops_without_declaring_result": true,
+    "full_playable_game_engine": false
   }
 }

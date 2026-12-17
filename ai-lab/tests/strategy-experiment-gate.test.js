@@ -69,7 +69,7 @@ duplicate[1] = { ...duplicate[0] };
 assert.ok(evaluateExperimentReport(report(duplicate)).reasons.some(reason => reason.includes('duplicate')));
 
 const regressing = makeGames();
-for (const game of regressing.filter(item => item.matchupId === 'control')) game.candidateResult = 'loss';
+for (const game of regressing.filter(item => item.matchupId === 'control')) { game.candidateResult = 'loss'; game.baselineResult = 'win'; }
 const regression = evaluateExperimentReport(report(regressing));
 assert.ok(regression.reasons.some(reason => reason.includes('regresses beyond threshold')));
 

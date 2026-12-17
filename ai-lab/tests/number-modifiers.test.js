@@ -17,7 +17,7 @@ assert.deepEqual(result.trace.map(x => x.after), [5, 3]);
 const ordered = applyNumberModifiers(4, [
   { operation: 'divide', value: 2 },
   { operation: 'multiply', value: 3 },
-  { operation: 'subtract', value: 1 },
+  { operation: 'subtract', value: 2 },
   { operation: 'add', value: 2 }
 ]);
 assert.equal(ordered.status, 'unsupported', 'fractional division is not rounded without an explicit rule adapter');
@@ -29,7 +29,7 @@ const integerDivision = applyNumberModifiers(4, [
   { operation: 'add', value: 2 }
 ]);
 assert.equal(integerDivision.status, 'ok');
-assert.equal(integerDivision.value, 8); // ((4 + 2 - 1) * 3) / 2 = 7.5 would be unsupported; this vector verifies safe ordering with an integer result
+assert.equal(integerDivision.value, 6); // ((4 + 2 - 2) * 3) / 2 = 6
 
 assert.equal(applyNumberModifiers(1, [{ operation: 'divide', value: 0 }]).status, 'unsupported');
 assert.equal(applyNumberModifiers(1, [{ operation: 'unknown', value: 1 }]).status, 'unsupported');

@@ -12,7 +12,7 @@ const { normalizeTwinpact } = require('./twinpact.js');
 
 function parseCost(value) {
   if (Number.isInteger(value) && value >= 0) return value;
-  if (typeof value !== 'string' || !/^\\d+$/.test(value.trim())) return null;
+  if (typeof value !== 'string' || !/^\d+$/.test(value.trim())) return null;
   const parsed = Number(value.trim());
   return Number.isSafeInteger(parsed) ? parsed : null;
 }

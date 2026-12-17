@@ -56,3 +56,4 @@ jobs:
           node ai-lab/tests/ability-ignore.test.js
           node ai-lab/tests/decision-pipeline.test.js
           node ai-lab/tests/legal-action-engine.test.js
+          node ai-lab/tests/agent-runtime.test.js

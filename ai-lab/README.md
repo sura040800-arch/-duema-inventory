@@ -114,3 +114,5 @@
 ### 現在の注意
 
 `engine/game-state.js` は状態とステップの骨組みです。初期配布、アンタップ、ドロー、カード使用、攻撃・ブロック・バトル・ブレイク、誘発・置換効果を処理できません。現段階で実戦や勝率学習に使用してはいけません。GitHub Actionsでは現在登録済みの基礎テストが実行されますが、これは公式ルール全体の正確性を証明するものではありません。
+
+- **507.3共有誘発キュー接続**: [engine/block-trigger-window.js](engine/block-trigger-window.js) の `createQueueBackedBlockTriggerRules` が共通キューのイベントcapture/宣言/解決へ接続。解決中に発生した実イベントは前後スナップショット付きで再captureし、ターン側新規誘発を優先。新たな宣言必須誘発の途中発生など未対応タイミングはunsupportedで停止。カード別アダプターとゲーム本体への接続は未完了。

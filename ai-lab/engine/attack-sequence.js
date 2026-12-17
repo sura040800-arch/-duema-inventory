@@ -129,7 +129,7 @@ function createQueueBackedAttackRules(rules, options = {}) {
   const required = [
     'createAttackEvent', 'getAttackEventSnapshots',
     'collectTriggeredAbilities', 'evaluateDeclaration',
-    'resolveTriggeredAbility'
+    'resolveTriggeredAbility', 'isAttackEnded'
   ];
   if (!rules || required.some(name => typeof rules[name] !== 'function')) {
     return { status: 'unsupported', reason: 'verified attack event, collector, declaration and resolver adapters are required' };
@@ -235,8 +235,39 @@ function createQueueBackedAttackRules(rules, options = {}) {
         : captured;
     },
 
-    declareAbilities({ controllerId, input, priorResults }) {
+    declareAbilities({ phase, attackId, controllerId, input, priorResults }) {
       const state = stateFrom(priorResults);
+      if (phase === 'declareNonActivePlayerAbilities') {
+        let ended;
+        try {
+          ended = rules.isAttackEnded({
+            attackId, controllerId, gameState: clone(state.gameState)
+          });
+        } catch (error) {
+          return { status: 'unsupported', reason: 'attack termination adapter failed: ' + (error && error.message || String(error)) };
+        }
+        if (!ended || ended.status !== 'ok' || typeof ended.ended !== 'boolean') {
+          return { status: 'unsupported', reason: 'attack termination adapter must return a verified ended boolean' };
+        }
+        if (ended.ended) {
+          // Rule 505.6a: already-waiting effects still resolve, but no new
+          // 506.3d non-active-player declaration may be added.
+          const skipped = declareTriggeredAbilities(state.triggerQueue, {
+            controllerId, gameState: state.gameState
+          }, [], rules);
+          if (skipped.status !== 'declared') return {
+            status: 'unsupported', reason: skipped.reason || 'non-active declarations could not be safely skipped after attack termination'
+          };
+          return {
+            status: 'ok',
+            result: {
+              triggerQueue: skipped.queueState,
+              gameState: state.gameState,
+              declarationSkippedBy5056a: true
+            }
+          };
+        }
+      }
       const result = declareTriggeredAbilities(state.triggerQueue, {
         controllerId, gameState: state.gameState
       }, Array.isArray(input && input.selectedIds) ? input.selectedIds : [], rules);

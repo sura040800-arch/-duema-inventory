@@ -101,6 +101,7 @@ const queueRules = createQueueBackedShieldBreakRules({
   }),
   applySBackDiscards: ({ requestedShieldIds, gameState }) => ({
     status: 'ok', discardedShieldIds: requestedShieldIds,
+    treatedAsDiscardedFromHand: true,
     gameState: { ...gameState, sBackDiscarded: requestedShieldIds }
   }),
   moveShieldsToHand: ({ actuallyBrokenShieldIds, sBackDiscardedShieldIds, gameState }) => ({

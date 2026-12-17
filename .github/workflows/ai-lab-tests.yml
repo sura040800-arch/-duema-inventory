@@ -42,6 +42,7 @@ jobs:
           node ai-lab/tests/attack-sequence.test.js
           node ai-lab/tests/block-sequence.test.js
           node ai-lab/tests/battle-sequence.test.js
+          node ai-lab/tests/shield-break-sequence.test.js
           node ai-lab/tests/checkpoint-engine.test.js
           node ai-lab/tests/loop-research.test.js
           node ai-lab/tests/trigger-queue.test.js

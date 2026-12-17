@@ -10,6 +10,19 @@ function deny(reason, details = {}) {
   return { allowed: false, status: 'unsupported', reason, details };
 }
 
+function isOfficialSourceUrl(value) {
+  if (typeof value !== 'string' || !value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' &&
+      parsed.hostname === 'dm.takaratomy.co.jp' &&
+      !parsed.username && !parsed.password &&
+      !parsed.port;
+  } catch (_) {
+    return false;
+  }
+}
+
 function authorizeDecision({ evidence, actionId = null } = {}) {
   if (!evidence || typeof evidence !== 'object') {
     return deny('official rule evidence is required', { actionId });
@@ -28,8 +41,12 @@ function authorizeDecision({ evidence, actionId = null } = {}) {
   if (!Array.isArray(evidence.sections) || evidence.sections.length === 0) {
     return deny('verified rule section references are required', { actionId });
   }
-  if (!Array.isArray(evidence.officialSources) || evidence.officialSources.length === 0) {
-    return deny('official source references are required', { actionId });
+  if (!Array.isArray(evidence.officialSources) || evidence.officialSources.length === 0 ||
+      evidence.officialSources.some(source => !isOfficialSourceUrl(source))) {
+    return deny('every rule source must be a valid HTTPS URL on the official Takara Tomy Duel Masters domain', {
+      actionId,
+      officialSources: Array.isArray(evidence.officialSources) ? evidence.officialSources : null
+    });
   }
   if (evidence.implementationStatus !== 'implemented' ||
       evidence.testStatus !== 'passed' ||
@@ -85,6 +102,7 @@ const api = {
   CURRENT_RULE_VERSION,
   OFFICIAL_RULES_URL,
   OFFICIAL_RULES_INDEX_URL,
+  isOfficialSourceUrl,
   authorizeDecision,
   authorizeLearningSample
 };

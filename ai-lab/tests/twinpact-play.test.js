@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { prepareTwinpactPlay, resolveTwinpactCostReference, parseCost, parseCivilizations } = require('../engine/twinpact-play.js');
+const { prepareTwinpactPlay, resolveTwinpactCostReference, evaluateTwinpactFaceLegality, parseCost, parseCivilizations } = require('../engine/twinpact-play.js');
 
 const card = {
   id: 'official-twin-001',
@@ -46,5 +46,27 @@ const judgeCost = resolveTwinpactCostReference(card, { chooserRole: 'revealing-p
 assert.equal(judgeCost.chooserRole, 'revealing-player');
 assert.equal(judgeCost.cost, 7);
 assert.equal(resolveTwinpactCostReference(card, { chooserRole: 'effect-user', chosenSide: 'missing' }).status, 'invalid-choice');
+
+
+const faceOnlyBan = evaluateTwinpactFaceLegality(card, {
+  evaluator: ({ side }) => side.id === 'spell'
+    ? { status: 'not-legal', reason: 'verified spell-side prohibition' }
+    : { status: 'legal' }
+});
+assert.equal(faceOnlyBan.status, 'legal');
+assert.equal(faceOnlyBan.chosenSide, 'creature', 'a prohibition on one face must not prohibit the other face');
+assert.equal(evaluateTwinpactFaceLegality(card, {
+  evaluator: ({ side }) => side.id === 'spell'
+    ? { status: 'not-legal', reason: 'spell side prohibited' }
+    : { status: 'legal' },
+  chosenSide: 'spell'
+}).status, 'not-legal');
+assert.equal(evaluateTwinpactFaceLegality(card, {
+  evaluator: () => ({ status: 'unsupported' })
+}).status, 'unsupported', 'unknown rule coverage must stop the play');
+assert.equal(evaluateTwinpactFaceLegality(card).status, 'unsupported', 'no verified evaluator means no guessed legality');
+assert.equal(evaluateTwinpactFaceLegality(card, {
+  evaluator: () => ({ status: 'legal' })
+}).status, 'choice-required', 'if both faces are legal, the owner must choose');
 
 process.stdout.write('AI Lab Twinpact play selection tests: OK\\n');

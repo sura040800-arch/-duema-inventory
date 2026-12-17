@@ -26,7 +26,7 @@ function createTriggerQueueState(input = {}) {
   };
 }
 
-function captureTriggeredAbilities(queueState, event, snapshots, rules) {
+function captureTriggeredAbilities(queueState, event, snapshots, rules, options = {}) {
   if (!queueState || !Array.isArray(queueState.pending) ||
       !Array.isArray(queueState.eventIds) || !Array.isArray(queueState.resolvedIds)) {
     return { status: 'invalid', reason: 'valid trigger queue state is required', queueState };
@@ -66,7 +66,10 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
   const shieldLayers = next.pending.concat(next.declarationCandidates)
     .filter(item => item.resolutionClass === 'shieldTrigger' && Number.isInteger(item.priorityLayer))
     .map(item => item.priorityLayer);
-  const nextShieldLayer = shieldLayers.length ? Math.max(...shieldLayers) + 1 : 0;
+  const currentShieldLayer = shieldLayers.length ? Math.max(...shieldLayers) : 0;
+  const nextShieldLayer = options.shieldTriggerPriority === 'same'
+    ? currentShieldLayer
+    : currentShieldLayer + 1;
   const added = [];
   const declarationCandidateIds = [];
   for (const candidate of candidates) {
@@ -261,6 +264,7 @@ function resolveNextTriggeredAbility(queueState, context, rules) {
   return {
     status: result.status,
     abilityId: selected.id,
+    resolutionClass: selected.resolutionClass || 'normal',
     gameState: clone(result.gameState),
     queueState: next,
     resolutionLog: result.resolutionLog ? clone(result.resolutionLog) : null,

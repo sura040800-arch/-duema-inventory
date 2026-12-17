@@ -8,7 +8,7 @@ const card = { id: 'intent-twin-001', twinpact: true, sides: [
 ]};
 const state = createGameState({ players: [{ id: 'A', zones: { hand: [card] } }, { id: 'B' }], firstPlayerId: 'A' });
 const adapter = ({ selectedSide, action, context }) => {
-  if (selectedSide.cost === context.prohibitedCost &&
+  if (Number(selectedSide.cost) === Number(context.prohibitedCost) &&
       ((action === 'cast-spell' && selectedSide.cardTypes.includes('spell')) ||
        (action === 'summon-creature' && selectedSide.cardTypes.includes('creature')))) return { status: 'not-legal' };
   return { status: 'legal', evidence: 'QA-31716-test-adapter' };

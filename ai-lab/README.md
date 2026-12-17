@@ -43,6 +43,7 @@
 - 公式カードQ&A照合 第4回: [rules/official-qa-audit-04.md](rules/official-qa-audit-04.md)。ハイパーモード、ハイパー化の起動タイミング、進化時の能力継承、Zラッシュの処理順を整理。
 - 公式カードQ&A照合 第5回: [rules/official-qa-audit-05.md](rules/official-qa-audit-05.md)。2026-12-10公開のQ&A 49834–49843全10件を回答本文まで確認し、攻撃時の宣言順、ツインパクト封印、キング・セルの出所、G-NEO置換後の移動、D・D・Dの再確認、コスト演算順、革命能力の使用制限、履歴条件、能力インスタンス単位の誘発を仕様化（実装/テスト未完了）。
 - 公式ルール/Q&A照合 第6回: [rules/official-qa-audit-06.md](rules/official-qa-audit-06.md)。507.3ブロック誘発、115バトル、509.1ダイレクトアタック、509.2–509.6シールドブレイク、113.6待機盾、Q&A 45078、2026-07-23追加101.4g、510攻撃終了を確認し、実装基盤と未接続範囲を記録。
+- 公式ルール再監査 第7回: [rules/official-qa-audit-07.md](rules/official-qa-audit-07.md)。2026-11-06改訂後の202.7/810.3–810.5を再照合し、ツインパクトのゲーム中の名前選択は効果使用者、複数の適正カードタイプ選択はカード所有者が行うことを実装・テスト。デッキ構築の複合名は維持。810.5のデッキ同名制限への実接続は未完了。
 - 数値修正順序ヘルパー: [../engine/number-modifiers.js](../engine/number-modifiers.js)。総合ルール108.2の加算→減算→乗算→除算を適用し、計算トレースを保持。小数になる除算は丸め規則を推測せずunsupported（汎用数値ヘルパーであり、カード別コスト適用判定器ではない）。
 - 攻撃宣言順序制御: [engine/attack-sequence.js](engine/attack-sequence.js) と [rules/attack-sequence-506.md](rules/attack-sequence-506.md)。攻撃クリーチャー指定→攻撃先選択→攻撃誘発→ターン側宣言/解決→非ターン側宣言/解決の順序を強制（合法性判定・効果処理は未接続）。
 - ブロック/攻撃先変更順序制御: [engine/block-sequence.js](engine/block-sequence.js) と [rules/block-sequence-507.md](rules/block-sequence-507.md)。強制選択、能力解決順、最後に解決した能力による最終攻撃先/blocked判定、ブロッカー離脱後もblocked維持を扱う（カード別合法性・効果処理は未接続）。

@@ -23,13 +23,13 @@ const ordered = applyNumberModifiers(4, [
 assert.equal(ordered.status, 'ok');
 assert.equal(ordered.value, 6);
 
-const integerDivision = applyNumberModifiers(4, [
+const fractionalDivision = applyNumberModifiers(4, [
   { operation: 'divide', value: 2 },
   { operation: 'multiply', value: 3 },
   { operation: 'subtract', value: 1 },
   { operation: 'add', value: 2 }
 ]);
-assert.equal(integerDivision.status, 'unsupported', 'fractional division is not rounded without an explicit rule adapter');
+assert.equal(fractionalDivision.status, 'unsupported', 'fractional division is not rounded without an explicit rule adapter');
 
 assert.equal(applyNumberModifiers(1, [{ operation: 'divide', value: 0 }]).status, 'unsupported');
 assert.equal(applyNumberModifiers(1, [{ operation: 'unknown', value: 1 }]).status, 'unsupported');

@@ -63,6 +63,12 @@
 - Regression test proves: active player's automatic + declared effects resolve first; non-active declaration is evaluated after that; a newly triggered active-player effect preempts remaining non-active effects.
 - CI: run 49980772749 success. This is queue-level orchestration only; card-specific detection and full game integration remain incomplete.
 
+## 101.4g shield-trigger priority layer
+- trigger-queue assigns shield-trigger events a priority layer above already waiting shield-trigger effects.
+- resolveNextTriggeredAbility with resolutionClass='shieldTrigger' resolves the highest waiting layer first; within that layer, active-player-first ordering and per-controller ordering remain in force.
+- Nested shield break test: after an older active-player shield trigger resolves and creates a new shield break, both new shield-trigger effects resolve before the older non-active-player shield trigger. CI run 49981063604 success.
+- This is queue-level priority ordering; real event detection, declaration, shield movement and full game-state integration remain incomplete.
+
 ## 未完了
 - 507.3のカード別誘発検出と実際のゲーム状態への接続。
 - 115のパワー/勝利能力計算、破壊置換、状況起因処理。

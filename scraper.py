@@ -757,7 +757,7 @@ def parse_detail(
     side_data = parse_side_chunks(lines)
     # 公式ページの見出し名は「上側 / 下側」の順で掲載される。
     # 区切りを確認でき、面データも2件ある場合だけツインパクトと判定する。
-    side_names = [part.strip() for part in re.split(r"\\s+/\\s+", name) if part.strip()]
+    side_names = [part.strip() for part in re.split(r"\s+/\s+", name) if part.strip()]
     is_twinpact = len(side_names) == 2 and len(side_data) == 2
     if is_twinpact:
         for index, side in enumerate(side_data):

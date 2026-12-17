@@ -45,7 +45,7 @@ assert.equal(tooFew.eligible, false);
 assert.ok(tooFew.reasons.includes('minimum game sample not reached'));
 
 const missingSwap = makeGames();
-missingSwap.splice(1, 1);
+for (let i = missingSwap.length - 1; i >= 0; i--) { if (missingSwap[i].matchupId === 'aggro' && missingSwap[i].firstPlayer === 'B') missingSwap.splice(i, 1); }
 const noSwap = evaluateExperimentReport(report(missingSwap));
 assert.ok(noSwap.reasons.some(reason => reason.includes('both first-player positions')));
 

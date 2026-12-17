@@ -31,7 +31,7 @@ assert.equal(resolveTwinpactCostReference(card, { chooserRole: 'effect-user', ch
 // the physical Twinpact object as a whole.
 const luckyNumberAdapter = ({ physicalCard, selectedSide, action, context }) => {
   assert.equal(physicalCard.id, card.id); assert.equal(physicalCard.twinpact, true);
-  if (selectedSide.cost === context.prohibitedCost &&
+  if (Number(selectedSide.cost) === Number(context.prohibitedCost) &&
       ((action === 'cast-spell' && selectedSide.cardTypes.includes('spell')) ||
        (action === 'summon-creature' && selectedSide.cardTypes.includes('creature')))) {
     return { status: 'not-legal', reason: 'matching-cost action is prohibited' };

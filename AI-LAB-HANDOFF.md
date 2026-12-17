@@ -169,3 +169,8 @@
 4. 201.2b/cのコスト参照、202.7/810.3の参照主体をカード効果評価器へ接続。
 5. Ver.1.54の公式変更・最新裁定/Q&Aを継続照合。変更があれば差分監査・条文ノート・受け入れテスト・ルール版記録を更新する。
 6. 各変更でCIの成功を確認し、READMEとhandoffを更新。
+### 追加：ルールゲートの学習経路接続（2026-12-17）
+- `learning/postgame.js` の `validateMatchRecord` は公式ルール版 `1.54` と全アクション分の `actionRuleEvidence` を必須化し、`authorizeLearningSample` を通す。根拠欠落/版不一致/未検証/unsupported/未完了テストの対戦はquarantined。
+- `canPromotePolicyUpdate` も `officialRuleGatePassed === true` と `ruleVersion === 1.54` を必須化。
+- `ai-lab/tests/postgame.test.js` に、検証証拠なし・旧版・未検証相互作用・ゲート未通過の拒否ケースを追加。
+- CIで `rule-guard.test.js` と `postgame.test.js` の両方を実行。実際のAI行動生成/合法手評価経路への接続はまだ未完了。

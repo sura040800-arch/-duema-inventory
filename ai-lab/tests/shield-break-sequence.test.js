@@ -20,14 +20,30 @@ const rules = {
     order.push('break');
     return { status: 'ok', actuallyBrokenShieldIds: selectedShieldIds, gameState: { attackerPresent: false } };
   },
-  declarePreMoveShieldAbilities: () => { order.push('declare-ST-GS-SB'); return { status: 'ok', declarations: ['st1', 'gs1'], gameState: { waiting: true } }; },
-  moveShieldsToHand: () => { order.push('move-hand'); return { status: 'ok', movedToHandIds: ['s1', 's2'], gameState: { hand: ['s1', 's2'] } }; },
-  declareSabakiZ: () => { order.push('declare-sabakiZ'); return { status: 'ok', declarations: ['z1'], gameState: { sabakiZ: true } }; },
-  resolveShieldEffects: ({ requiredRule, newlyWaitingShieldEffectsTakePriority }) => {
+  declarePreMoveShieldAbilities: ({ playerDeclarationOrder, allPlayersDeclareBeforeShieldMovement }) => {
+    order.push('declare-ST-GS-SB');
+    assert.deepEqual(playerDeclarationOrder, ['A', 'B'], 'active player declares before the non-active player');
+    assert.equal(allPlayersDeclareBeforeShieldMovement, true);
+    return { status: 'ok', declarations: ['A:ST', 'B:GS'], sBackDiscardedShieldIds: ['s2'], playerOrderApplied: true, allDeclarationsBeforeMovement: true, gameState: { waiting: true } };
+  },
+  moveShieldsToHand: ({ sBackDiscardedShieldIds }) => {
+    order.push('move-hand');
+    assert.deepEqual(sBackDiscardedShieldIds, ['s2']);
+    return { status: 'ok', movedToHandIds: ['s1'], gameState: { hand: ['s1'], graveyard: ['s2'] } };
+  },
+  declareSabakiZ: ({ playerDeclarationOrder, declarationAfterHandMovement }) => {
+    order.push('declare-sabakiZ');
+    assert.deepEqual(playerDeclarationOrder, ['A', 'B']);
+    assert.equal(declarationAfterHandMovement, true);
+    return { status: 'ok', declarations: ['A:Z'], playerOrderApplied: true, afterHandMovement: true, gameState: { sabakiZ: true } };
+  },
+  resolveShieldEffects: ({ requiredRule, newlyWaitingShieldEffectsTakePriority, playerResolutionOrder, activePlayerEffectsBeforeNonActivePlayerEffects }) => {
     order.push('resolve-shield-effects');
     assert.equal(requiredRule, '101.4g');
     assert.equal(newlyWaitingShieldEffectsTakePriority, true);
-    return { status: 'ok', complete: true, rule101_4gApplied: true, gameState: { resolved: true } };
+    assert.deepEqual(playerResolutionOrder, ['A', 'B']);
+    assert.equal(activePlayerEffectsBeforeNonActivePlayerEffects, true);
+    return { status: 'ok', complete: true, rule101_4gApplied: true, playerResolutionOrderApplied: true, gameState: { resolved: true } };
   }
 };
 
@@ -43,6 +59,8 @@ assert.deepEqual(order, [
   'declare-ST-GS-SB', 'move-hand', 'declare-sabakiZ', 'resolve-shield-effects'
 ]);
 assert.deepEqual(seq.selectedShieldIds, ['s1', 's2'], 'locked shield identities persist even if attacker leaves before break');
+assert.deepEqual(seq.sBackDiscardedShieldIds, ['s2']);
+assert.deepEqual(seq.movedToHandIds, ['s1'], 'S-Back shield is discarded instead of entering hand');
 
 const ambiguousBreaker = advanceShieldBreakSequence(start.sequence, {
   selectBreaker: () => ({ status: 'ok', breakCount: 1, multipleBreakerAbilities: true })

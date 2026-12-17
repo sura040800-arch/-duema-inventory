@@ -55,7 +55,12 @@ assert.equal(removed.status, 'ok');
 assert.equal(removed.sequence.blockerRemoved, true);
 assert.equal(removed.sequence.blocked, true, 'blocked state remains after blocker is removed');
 
-const noRedirect = chooseBlockAbilities(ready.sequence, [], {});
+const optionalOnly = prepareBlockChoices(start.sequence, {
+  getLegalRedirectAbilities: () => ({ status: 'ok', candidates: [
+    { id: 'optional-guard', sourceCreatureId: 'g2', kind: 'redirect', forced: false }
+  ] })
+});
+const noRedirect = chooseBlockAbilities(optionalOnly.sequence, [], {});
 assert.equal(noRedirect.status, 'complete');
 assert.equal(noRedirect.sequence.blocked, false);
 

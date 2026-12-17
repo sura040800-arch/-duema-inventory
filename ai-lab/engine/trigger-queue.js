@@ -69,7 +69,8 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules, options 
   const currentShieldLayer = shieldLayers.length ? Math.max(...shieldLayers) : 0;
   const nextShieldLayer = options.shieldTriggerPriority === 'same'
     ? currentShieldLayer
-    : currentShieldLayer + 1;
+    : (shieldLayers.length ? currentShieldLayer + 1
+      : (options.shieldTriggerPriority === 'next' ? 1 : 0));
   const added = [];
   const declarationCandidateIds = [];
   for (const candidate of candidates) {

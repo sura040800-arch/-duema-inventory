@@ -42,3 +42,4 @@ jobs:
           node ai-lab/tests/loop-research.test.js
           node ai-lab/tests/trigger-queue.test.js
           node ai-lab/tests/twinpact.test.js
+          node ai-lab/tests/twinpact-play.test.js

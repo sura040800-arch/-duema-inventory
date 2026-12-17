@@ -91,3 +91,13 @@
 - Regression test exercises active automatic trigger → nested event → nested active trigger → non-active declaration → non-active resolution.
 - Safety boundary: if a new declaration-required trigger appears during effect resolution, the bridge returns unsupported rather than inventing a mid-resolution declaration window. Event collectors and card-effect resolvers remain verified injected adapters.
 - CI run 49985902622 success (commit `f02db0a146b597e81e87eff158d9a44c8163efba`). Earlier run 49985890687 failed because the new test omitted its queue-state import; corrected immediately and the subsequent run passed.
+
+
+## 506.3 shared trigger-queue integration (2026-12-17)
+- Added `createQueueBackedAttackRules` to `engine/attack-sequence.js`. Attack event capture, declaration eligibility and one-at-a-time resolution now use the shared `trigger-queue.js` primitives.
+- The bridge preserves the 506.3 order: active-player declaration, active-player pending-effect resolution, non-active-player declaration, then non-active-player resolution.
+- Resolver-reported actual events require before/after snapshots and are immediately recaptured. During 506.3e, a newly triggered active-player automatic ability is selected before remaining non-active-player abilities by the shared queue.
+- Regression coverage includes nested active-player trigger priority during non-active-player resolution, explicit same-controller ordering, and fail-closed handling for a new declaration-required trigger that appears during resolution.
+- The adapter keeps card-specific event detection, declaration checks, effect execution, and complete game-state updates injected. It does not implement attack legality or all 505.6a attack-termination transitions.
+- CI run 49989365961 success, commit `642521c234b5f86920c1d9aedb12f8d6e113c1b0`.
+- Official basis: Ver.1.54 rules 506.1–506.3, 505.6a, 603.2e; Q&A 49834. Attack target selection remains before D・D・D/革命チェンジ declarations.

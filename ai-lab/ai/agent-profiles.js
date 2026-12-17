@@ -16,19 +16,22 @@ const ROLE_PROFILES = Object.freeze({
     id: MODES.DEVELOPER,
     label: '開発型',
     objective: '新しいデッキ・カード採用・勝ち筋を探索して検証する',
-    priorities: ['探索の多様性', 'デッキ完成度', '対戦結果', '再現性']
+    priorities: ['探索の多様性', 'デッキ完成度', '対戦結果', '再現性'],
+    rulePolicy: 'strict-official', ruleGateRequired: true, learningRequiresVerifiedRules: true
   },
   [MODES.COUNTER]: {
     id: MODES.COUNTER,
     label: '攻略型',
     objective: '相手の構築と戦術の弱点を分析し、対策を検証する',
-    priorities: ['相手の脅威評価', '対策の有効性', 'プレイの安定性', '再現性']
+    priorities: ['相手の脅威評価', '対策の有効性', 'プレイの安定性', '再現性'],
+    rulePolicy: 'strict-official', ruleGateRequired: true, learningRequiresVerifiedRules: true
   },
   [MODES.FREE]: {
     id: MODES.FREE,
     label: '自由設定',
     objective: 'ユーザー指定の研究方針に従う',
-    priorities: ['ユーザー指定目標', 'ルール適合', '検証結果']
+    priorities: ['ユーザー指定目標', 'ルール適合', '検証結果'],
+    rulePolicy: 'strict-official', ruleGateRequired: true, learningRequiresVerifiedRules: true
   }
 });
 

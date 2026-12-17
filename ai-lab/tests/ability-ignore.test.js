@@ -86,4 +86,21 @@ function effect(id, sourceId, order, targets) {
   assert.equal(result.status, 'unsupported');
 }
 
+
+{
+  // When the earlier source/effect is no longer present, re-evaluation
+  // allows the later effect to become active again.
+  const elements = [element('earlier', 10), element('later', 20)];
+  const laterEffect = effect('later-effect', 'later', 20, ['earlier']);
+  const result = resolveAbilityIgnoreInteractions({
+    elements,
+    effects: [laterEffect],
+    ruleEvidence
+  });
+  assert.equal(result.status, 'ok');
+  assert.deepEqual(result.activeEffectIds, ['later-effect']);
+  assert.deepEqual(result.suppressedEffectIds, []);
+  assert.deepEqual(result.ignoredElementIds, ['earlier']);
+}
+
 console.log('ability-ignore tests passed');

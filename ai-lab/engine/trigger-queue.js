@@ -82,8 +82,10 @@ function captureTriggeredAbilities(queueState, event, snapshots, rules) {
     if (resolutionClass !== 'normal' && resolutionClass !== 'shieldTrigger') {
       return { status: 'unsupported', reason: 'unknown trigger resolution class: ' + resolutionClass, queueState: clone(queueState), details: { abilityId: candidate.id } };
     }
-    const priorityLayer = resolutionClass === 'shieldTrigger'
-      ? (Number.isInteger(candidate.priorityLayer) ? candidate.priorityLayer : nextShieldLayer) : 0;
+    // Shield-trigger priority is assigned by the queue from the currently
+    // waiting wave. A collector/card adapter must not be able to inject an
+    // older or arbitrarily higher layer and bypass rule 101.4g ordering.
+    const priorityLayer = resolutionClass === 'shieldTrigger' ? nextShieldLayer : 0;
     if (!Number.isInteger(priorityLayer) || priorityLayer < 0) {
       return { status: 'unsupported', reason: 'trigger priority layer must be a non-negative integer', queueState: clone(queueState), details: { abilityId: candidate.id } };
     }

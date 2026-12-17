@@ -5,6 +5,12 @@
  * Card-specific breaker choice, pre-break effects, replacement effects,
  * shield triggers and effect resolution are mandatory verified adapters.
  */
+const {
+  captureTriggeredAbilities,
+  declareTriggeredAbilities,
+  resolveNextTriggeredAbility
+} = require('./trigger-queue.js');
+
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function invoke(rules, name, args, sequence) {
   if (!rules || typeof rules[name] !== 'function') {

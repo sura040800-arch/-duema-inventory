@@ -1,5 +1,11 @@
 'use strict';
 
+const {
+  captureTriggeredAbilities,
+  declareTriggeredAbilities,
+  resolveNextTriggeredAbility
+} = require('./trigger-queue.js');
+
 /**
  * Rule 507.3 block-trigger window.
  * Adapters must use the shared trigger queue and verified card-specific
@@ -107,6 +113,113 @@ function advanceBlockTriggerWindow(window, rules, input = {}) {
   return { status: 'unsupported', reason: 'unknown block-trigger phase: ' + window.phase, window: clone(window) };
 }
 
-const api = { createBlockTriggerWindow, advanceBlockTriggerWindow };
+
+/**
+ * Builds concrete adapters for the 507.3 window on top of the shared queue.
+ * Card-specific event detection, declaration eligibility and effect execution
+ * remain injected, verified rule adapters. Events emitted by an effect must
+ * include their own before/after snapshots; otherwise processing halts.
+ */
+function createQueueBackedBlockTriggerRules(rules, options = {}) {
+  const required = [
+    'createBlockEvent', 'getBlockEventSnapshots',
+    'collectTriggeredAbilities', 'evaluateDeclaration',
+    'resolveTriggeredAbility'
+  ];
+  if (!rules || required.some(name => typeof rules[name] !== 'function')) {
+    return { status: 'unsupported', reason: 'verified block event, collector, declaration and resolver adapters are required' };
+  }
+  const maxResolutions = Number.isInteger(options.maxResolutions) && options.maxResolutions > 0
+    ? options.maxResolutions : 100;
+
+  function captureEvent(queueState, event, snapshots) {
+    const result = captureTriggeredAbilities(queueState, event, snapshots, rules);
+    if (result.status !== 'captured') return {
+      status: 'unsupported',
+      reason: result.reason || 'block-trigger event capture was not confirmed'
+    };
+    return { status: 'ok', triggerQueue: result.queueState };
+  }
+
+  return {
+    captureBlockTriggers({ attackId, gameState, triggerQueue }) {
+      let event, snapshots;
+      try {
+        event = rules.createBlockEvent({ attackId, gameState: clone(gameState) });
+        snapshots = event && rules.getBlockEventSnapshots({
+          event: clone(event), gameState: clone(gameState)
+        });
+      } catch (error) {
+        return { status: 'unsupported', reason: 'block event adapter failed: ' + (error && error.message || String(error)) };
+      }
+      if (!event || !snapshots) return { status: 'unsupported', reason: 'actual block event and before/after snapshots are required' };
+      const captured = captureEvent(triggerQueue, event, snapshots);
+      return captured.status === 'ok'
+        ? { status: 'ok', triggerQueue: captured.triggerQueue, gameState: clone(gameState) }
+        : captured;
+    },
+
+    declareBlockTriggers({ controllerId, selectedIds, triggerQueue, gameState }) {
+      const result = declareTriggeredAbilities(triggerQueue, {
+        controllerId, gameState: clone(gameState)
+      }, selectedIds, rules);
+      if (result.status !== 'declared') return {
+        status: 'unsupported', reason: result.reason || 'block-trigger declaration was not confirmed'
+      };
+      return { status: 'ok', triggerQueue: result.queueState, gameState: clone(gameState) };
+    },
+
+    resolveBlockTriggers({
+      activePlayerId, nonActivePlayerId, onlyControllerId,
+      triggerQueue, gameState
+    }) {
+      let queue = clone(triggerQueue);
+      let currentState = clone(gameState);
+      let resolved = 0;
+      while (resolved < maxResolutions) {
+        const result = resolveNextTriggeredAbility(queue, {
+          playerIds: [activePlayerId, nonActivePlayerId],
+          activePlayerId,
+          onlyControllerId: onlyControllerId || undefined,
+          gameState: currentState
+        }, rules);
+        if (result.status === 'empty' || result.status === 'empty-for-controller') {
+          return { status: 'ok', complete: true, triggerQueue: queue, gameState: currentState };
+        }
+        if (!['resolved', 'no-op'].includes(result.status)) {
+          return { status: 'unsupported', reason: result.reason || 'trigger queue could not resolve the next ability' };
+        }
+        queue = result.queueState;
+        currentState = result.gameState;
+        resolved += 1;
+
+        for (const emitted of result.triggerEvents || []) {
+          if (!emitted || !emitted.event || !emitted.snapshots) {
+            return { status: 'unsupported', reason: 'resolved effects must report each actual event with before/after snapshots' };
+          }
+          const captured = captureEvent(queue, emitted.event, emitted.snapshots);
+          if (captured.status !== 'ok') return captured;
+          queue = captured.triggerQueue;
+        }
+
+        // The current protocol has no mid-resolution declaration window.
+        // Stop rather than silently discard a newly triggered ability that
+        // requires a declaration by a player.
+        const newlyDeclarable = queue.declarationCandidates.filter(item =>
+          onlyControllerId ? item.controllerId === onlyControllerId : true);
+        if (newlyDeclarable.length) return {
+          status: 'unsupported',
+          reason: 'a new declaration-required trigger appeared during resolution; its official timing window must be implemented before continuing'
+        };
+      }
+      return {
+        status: 'unsupported',
+        reason: 'block-trigger resolution safety limit reached; possible loop or unbounded event chain'
+      };
+    }
+  };
+}
+
+const api = { createBlockTriggerWindow, advanceBlockTriggerWindow, createQueueBackedBlockTriggerRules };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAIBlockTriggerWindow = api;

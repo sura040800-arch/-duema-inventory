@@ -52,3 +52,4 @@ jobs:
           node ai-lab/tests/twinpact.test.js
           node ai-lab/tests/twinpact-play.test.js
           node ai-lab/tests/twinpact-intent.test.js
+          node ai-lab/tests/rule-guard.test.js

@@ -38,7 +38,7 @@ assert.equal(resolveTwinpactReference(card, {
   context: 'characteristic', requestedCardType: 'spell', chosenSide: 'top'
 }).status, 'not-applicable');
 assert.equal(resolveTwinpactReference(card, {
-  context: 'game-name', chosenSide: 'bottom'
+  context: 'game-name', chosenSide: 'bottom', chooserRole: 'effect-user'
 }).name, 'Example Flame');
 assert.equal(resolveTwinpactReference(card, {
   context: 'deckbuilding', chosenSide: 'bottom'
@@ -54,6 +54,15 @@ const alternate = {
 assert.equal(resolveTwinpactReference(alternate, {
   context: 'characteristic', requestedCardType: 'artifact'
 }).status, 'choice-required', 'shared card types require owner selection');
+assert.equal(resolveTwinpactReference(alternate, {
+  context: 'characteristic', requestedCardType: 'artifact', chosenSide: 'top', chooserRole: 'effect-user'
+}).status, 'unsupported', 'an effect user cannot choose a Twinpact characteristic side for its owner');
+assert.equal(resolveTwinpactReference(alternate, {
+  context: 'characteristic', requestedCardType: 'artifact', chosenSide: 'top', chooserRole: 'owner'
+}).status, 'resolved', 'the Twinpact owner chooses between eligible card types');
+assert.equal(resolveTwinpactReference(card, {
+  context: 'game-name', chosenSide: 'bottom', chooserRole: 'owner'
+}).status, 'unsupported', 'game-name selection belongs to the effect user');
 
 const invalid = { ...card, sides: [card.sides[0], { ...card.sides[1], id: 'top' }] };
 assert.throws(() => getDeckConstructionName(invalid));

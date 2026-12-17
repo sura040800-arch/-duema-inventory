@@ -78,6 +78,17 @@
       "require_per_action_official_rule_evidence": true,
       "reject_partial_or_missing_domains": true,
       "fail_closed": true
+    },
+    "agent_runtime": {
+      "module": "ai-lab/ai/agent-runtime.js",
+      "status": "composition_boundary_connected; concrete_domain_evaluators_pending",
+      "required_flow": [
+        "verified_required_domain_discovery",
+        "complete_domain_evaluation",
+        "per_action_official_rule_gate",
+        "strategy_ranks_verified_candidates_only"
+      ],
+      "fail_closed": true
     }
   },
   "implementation_domains": [

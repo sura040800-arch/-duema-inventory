@@ -6,6 +6,12 @@
  * effects, trigger discovery, or ability resolution. Those must be supplied
  * by verified rule adapters. Its only job is to enforce the documented order.
  */
+const {
+  captureTriggeredAbilities,
+  declareTriggeredAbilities,
+  resolveNextTriggeredAbility
+} = require('./trigger-queue.js');
+
 const PHASES = Object.freeze([
   'declareAttacker',
   'chooseAttackTarget',
@@ -113,6 +119,146 @@ function advanceAttackSequence(sequence, input, rules) {
   return { status: 'advanced', sequence: next, completedPhase: phase };
 }
 
-const api = { PHASES, createAttackSequence, advanceAttackSequence };
+
+/**
+ * Concrete 506.3 bridge to the shared trigger queue.
+ * Event detection, snapshots, declaration checks and card effects remain
+ * injected verified adapters. The bridge only enforces the official window.
+ */
+function createQueueBackedAttackRules(rules, options = {}) {
+  const required = [
+    'createAttackEvent', 'getAttackEventSnapshots',
+    'collectTriggeredAbilities', 'evaluateDeclaration',
+    'resolveTriggeredAbility'
+  ];
+  if (!rules || required.some(name => typeof rules[name] !== 'function')) {
+    return { status: 'unsupported', reason: 'verified attack event, collector, declaration and resolver adapters are required' };
+  }
+  const initialQueue = options.triggerQueue;
+  const initialGameState = options.gameState;
+  if (!initialQueue || !Array.isArray(initialQueue.pending) ||
+      !Array.isArray(initialQueue.declarationCandidates) ||
+      !initialGameState || typeof initialGameState !== 'object') {
+    return { status: 'unsupported', reason: 'initial triggerQueue and gameState are required' };
+  }
+  const maxResolutions = Number.isInteger(options.maxResolutions) && options.maxResolutions > 0
+    ? options.maxResolutions : 100;
+
+  function stateFrom(priorResults) {
+    const keys = ['resolveNonActivePlayerAbilities', 'resolveActivePlayerAbilities',
+      'declareNonActivePlayerAbilities', 'declareActivePlayerAbilities', 'captureAttackTriggers'];
+    for (const key of keys) {
+      const result = priorResults && priorResults[key];
+      if (result && result.triggerQueue && result.gameState) return {
+        triggerQueue: clone(result.triggerQueue), gameState: clone(result.gameState)
+      };
+    }
+    return { triggerQueue: clone(initialQueue), gameState: clone(initialGameState) };
+  }
+
+  function captureEvent(queue, event, snapshots) {
+    const result = captureTriggeredAbilities(queue, event, snapshots, rules);
+    if (result.status !== 'captured') return {
+      status: 'unsupported', reason: result.reason || 'attack trigger capture was not confirmed'
+    };
+    return { status: 'ok', triggerQueue: result.queueState };
+  }
+
+  function resolveWindow(queueInput, stateInput, activePlayerId, nonActivePlayerId, onlyControllerId) {
+    let queue = clone(queueInput);
+    let gameState = clone(stateInput);
+    let resolved = 0;
+    while (resolved < maxResolutions) {
+      const result = resolveNextTriggeredAbility(queue, {
+        playerIds: [activePlayerId, nonActivePlayerId],
+        activePlayerId, onlyControllerId: onlyControllerId || undefined, gameState
+      }, rules);
+      if (['empty', 'empty-for-controller'].includes(result.status)) {
+        return { status: 'ok', triggerQueue: queue, gameState };
+      }
+      if (!['resolved', 'no-op'].includes(result.status)) return {
+        status: 'unsupported', reason: result.reason || 'attack trigger queue could not resolve the next ability'
+      };
+      queue = result.queueState;
+      gameState = result.gameState;
+      resolved += 1;
+      for (const emitted of result.triggerEvents || []) {
+        if (!emitted || !emitted.event || !emitted.snapshots) return {
+          status: 'unsupported', reason: 'resolved attack effects must report actual events with before/after snapshots'
+        };
+        const captured = captureEvent(queue, emitted.event, emitted.snapshots);
+        if (captured.status !== 'ok') return captured;
+        queue = captured.triggerQueue;
+      }
+      const newlyDeclarable = queue.declarationCandidates.filter(item =>
+        onlyControllerId
+          ? item.controllerId === onlyControllerId
+          : true);
+      // During 506.3c, non-active declarations still have their later 506.3d
+      // window. During 506.3e no new declaration window exists.
+      if (onlyControllerId && newlyDeclarable.length) {
+        const illegalNow = newlyDeclarable.some(item => item.controllerId === onlyControllerId);
+        if (illegalNow) return {
+          status: 'unsupported',
+          reason: 'a new active-player declaration-required trigger appeared during 506.3c resolution; no verified declaration window is available'
+        };
+      } else if (!onlyControllerId && newlyDeclarable.length) {
+        return {
+          status: 'unsupported',
+          reason: 'a declaration-required trigger appeared during 506.3e resolution; its declaration timing is not defined by this adapter'
+        };
+      }
+    }
+    return { status: 'unsupported', reason: 'attack-trigger resolution safety limit reached' };
+  }
+
+  return {
+    captureAttackTriggers({ attackId, attackerId, target, priorResults }) {
+      const state = stateFrom(priorResults);
+      let event, snapshots;
+      try {
+        event = rules.createAttackEvent({
+          attackId, attackerId, target: clone(target), gameState: clone(state.gameState)
+        });
+        snapshots = event && rules.getAttackEventSnapshots({
+          event: clone(event), gameState: clone(state.gameState)
+        });
+      } catch (error) {
+        return { status: 'unsupported', reason: 'attack event adapter failed: ' + (error && error.message || String(error)) };
+      }
+      if (!event || !snapshots) return {
+        status: 'unsupported', reason: 'actual attack event and before/after snapshots are required'
+      };
+      const captured = captureEvent(state.triggerQueue, event, snapshots);
+      return captured.status === 'ok'
+        ? { status: 'ok', result: { triggerQueue: captured.triggerQueue, gameState: state.gameState } }
+        : captured;
+    },
+
+    declareAbilities({ controllerId, input, priorResults }) {
+      const state = stateFrom(priorResults);
+      const result = declareTriggeredAbilities(state.triggerQueue, {
+        controllerId, gameState: state.gameState
+      }, Array.isArray(input && input.selectedIds) ? input.selectedIds : [], rules);
+      if (result.status !== 'declared') return {
+        status: 'unsupported', reason: result.reason || 'attack declaration was not confirmed'
+      };
+      return { status: 'ok', result: { triggerQueue: result.queueState, gameState: state.gameState } };
+    },
+
+    resolveAbilities({ phase, activePlayerId, nonActivePlayerId, priorResults }) {
+      const state = stateFrom(priorResults);
+      const onlyControllerId = phase === 'resolveActivePlayerAbilities' ? activePlayerId : null;
+      const resolved = resolveWindow(
+        state.triggerQueue, state.gameState, activePlayerId, nonActivePlayerId, onlyControllerId
+      );
+      return resolved.status === 'ok'
+        ? { status: 'ok', result: { triggerQueue: resolved.triggerQueue, gameState: resolved.gameState } }
+        : resolved;
+    }
+  };
+}
+
+const api = { PHASES, createAttackSequence, advanceAttackSequence, createQueueBackedAttackRules };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.DuemaAIAttackSequence = api;

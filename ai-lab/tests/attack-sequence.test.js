@@ -1,7 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { PHASES, createAttackSequence, advanceAttackSequence } = require('../engine/attack-sequence.js');
+const { PHASES, createAttackSequence, advanceAttackSequence, createQueueBackedAttackRules } = require('../engine/attack-sequence.js');
+const { createTriggerQueueState } = require('../engine/trigger-queue.js');
 
 const made = createAttackSequence({
   attackId: 'attack-1', attackerId: 'creature-1',
@@ -60,5 +61,97 @@ assert.equal(invalidTarget.sequence.phase, 'chooseAttackTarget', 'failed adapter
 
 const blocked = advanceAttackSequence(noTarget, {}, {});
 assert.equal(blocked.status, 'unsupported', 'missing verified rules adapter must fail closed');
+
+
+const queueOrder = [];
+const queueRules = createQueueBackedAttackRules({
+  createAttackEvent: ({ attackId }) => ({
+    id: attackId + '-event', type: 'attacker-declared', occurred: true, replaced: false
+  }),
+  getAttackEventSnapshots: () => ({ before: { tapped: false }, after: { tapped: true } }),
+  collectTriggeredAbilities: ({ event }) => event.type === 'attacker-declared'
+    ? [
+        { id: 'A-auto', eventId: event.id, controllerId: 'A' },
+        { id: 'B-auto-1', eventId: event.id, controllerId: 'B' },
+        { id: 'B-auto-2', eventId: event.id, controllerId: 'B' },
+        { id: 'B-declare', eventId: event.id, controllerId: 'B', requiresDeclaration: true }
+      ]
+    : [
+        { id: 'A-nested', eventId: event.id, controllerId: 'A' }
+      ],
+  evaluateDeclaration: () => ({ status: 'ok', eligible: true }),
+  resolveTriggeredAbility: ({ ability, gameState }) => {
+    queueOrder.push(ability.id);
+    return {
+      status: 'resolved',
+      gameState: { ...gameState, last: ability.id },
+      triggerEvents: ability.id === 'B-auto-1' ? [{
+        event: { id: 'nested-from-B', type: 'nested', occurred: true, replaced: false },
+        snapshots: { before: { n: 0 }, after: { n: 1 } }
+      }] : []
+    };
+  }
+}, {
+  triggerQueue: createTriggerQueueState(),
+  gameState: { phase: 'attack' }
+});
+assert.equal(queueRules.status, undefined);
+
+let queuedAttack = createAttackSequence({
+  attackId: 'attack-queue', attackerId: 'attacker',
+  activePlayerId: 'A', nonActivePlayerId: 'B'
+}).sequence;
+const queuedInputs = [
+  {}, {}, {}, {}, {}, { selectedIds: ['B-declare'] }, {}
+];
+for (let i = 0; i < queuedInputs.length; i++) {
+  const phaseRules = {
+    declareAttacker: () => ({ status: 'ok' }),
+    chooseAttackTarget: () => ({ status: 'ok', target: { kind: 'player', id: 'B' } }),
+    ...queueRules
+  };
+  const result = advanceAttackSequence(queuedAttack, queuedInputs[i], phaseRules);
+  assert.equal(result.status, 'advanced', result.reason);
+  queuedAttack = result.sequence;
+}
+assert.equal(queuedAttack.phase, 'complete');
+assert.deepEqual(queueOrder, ['A-auto', 'B-auto-1', 'A-nested', 'B-auto-2', 'B-declare'],
+  'a new active-player trigger during 506.3e resolves immediately after the current non-active effect');
+
+const declarationDuringResolveRules = createQueueBackedAttackRules({
+  createAttackEvent: ({ attackId }) => ({ id: attackId + '-event', type: 'attack', occurred: true, replaced: false }),
+  getAttackEventSnapshots: () => ({ before: {}, after: {} }),
+  collectTriggeredAbilities: ({ event }) => event.type === 'attack'
+    ? [{ id: 'A-first', eventId: event.id, controllerId: 'A' }]
+    : [{ id: 'A-late-declare', eventId: event.id, controllerId: 'A', requiresDeclaration: true }],
+  evaluateDeclaration: () => ({ status: 'ok', eligible: true }),
+  resolveTriggeredAbility: ({ ability, gameState }) => ({
+    status: 'resolved', gameState,
+    triggerEvents: ability.id === 'A-first' ? [{
+      event: { id: 'late-declaration-event', type: 'nested', occurred: true, replaced: false },
+      snapshots: { before: {}, after: {} }
+    }] : []
+  })
+}, { triggerQueue: createTriggerQueueState(), gameState: {} });
+let blockedAttack = createAttackSequence({
+  attackId: 'attack-late-declare', attackerId: 'attacker',
+  activePlayerId: 'A', nonActivePlayerId: 'B'
+}).sequence;
+for (const phase of ['declareAttacker', 'chooseAttackTarget', 'captureAttackTriggers', 'declareActivePlayerAbilities']) {
+  const result = advanceAttackSequence(blockedAttack, {}, {
+    declareAttacker: () => ({ status: 'ok' }),
+    chooseAttackTarget: () => ({ status: 'ok', target: { kind: 'player', id: 'B' } }),
+    ...declarationDuringResolveRules
+  });
+  assert.equal(result.status, 'advanced');
+  blockedAttack = result.sequence;
+}
+const stoppedAttack = advanceAttackSequence(blockedAttack, {}, {
+  declareAttacker: () => ({ status: 'ok' }),
+  chooseAttackTarget: () => ({ status: 'ok', target: { kind: 'player', id: 'B' } }),
+  ...declarationDuringResolveRules
+});
+assert.equal(stoppedAttack.status, 'unsupported');
+assert.match(stoppedAttack.reason, /declaration-required trigger/);
 
 process.stdout.write('AI Lab attack sequence tests: OK\\n');

@@ -28,7 +28,7 @@ on:
         default: false
 
   schedule:
-    # 新弾発売候補週の金曜夜と土曜早朝だけ確認
+    # 毎週、公式の商品・カード一覧を確認（日本時間 金曜18:00 / 土曜06:00）
     # UTC金曜09:00=JST金曜18:00 / UTC金曜21:00=JST土曜06:00
     - cron: "0 9,21 * * 5"
 
@@ -50,18 +50,12 @@ jobs:
 
     steps:
 
-      - name: Check new-pack release window
+      - name: Enable official card-list check
         id: release_window
         shell: bash
         run: |
-          day=$(date -u +%d)
-          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || { [ "$day" -ge 7 ] && [ "$day" -le 20 ]; }; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "候補発売週の金曜。公式カード一覧を確認します。"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "第2・第3土曜日の発売候補期間外なので、重い処理は実行しません。"
-          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          echo "毎週の定期確認として、公式カード一覧を全件確認します。"
 
       - name: Checkout
         if: steps.release_window.outputs.run == 'true'

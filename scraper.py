@@ -5,7 +5,7 @@ import time
 import threading
 import unicodedata
 import requests
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qs, urlencode
 from datetime import datetime, timezone, timedelta
 
 from bs4 import BeautifulSoup
@@ -304,18 +304,78 @@ def browser_get_page(page, page_number, previous_ids, expected_count=50):
             f"ページ送りリンク情報: {link_info[:12]}"
         )
 
+    base_url = page.url or SEARCH_URL
     href = chosen.get("href", "").strip()
+    navigation_error = None
+
+    # 公式ページャーのhrefが不完全な場合に備え、検索条件(v)内の
+    # pagenumだけを書き換えたURLでも直接アクセスできるようにする。
+    def direct_page_url(current_url, number):
+        parts = urlsplit(current_url)
+        query = parse_qs(parts.query, keep_blank_values=True)
+        raw_state = query.get("v", [None])[0]
+        if raw_state:
+            try:
+                state = json.loads(raw_state)
+            except (TypeError, ValueError):
+                return None
+            if not isinstance(state, dict):
+                return None
+            state["pagenum"] = str(number)
+            query["v"] = [json.dumps(state, ensure_ascii=False, separators=(",", ":"))]
+        else:
+            query["pagenum"] = [str(number)]
+        return urlunsplit((
+            parts.scheme or "https",
+            parts.netloc or "dm.takaratomy.co.jp",
+            parts.path or "/card/",
+            urlencode(query, doseq=True),
+            parts.fragment,
+        ))
+
+    # まず公式ページャーのリンクを使う。
     if href and not href.lower().startswith("javascript:") and href != "#":
-        destination = urljoin(page.url or SEARCH_URL, href)
+        destination = urljoin(base_url, href)
         try:
             page.goto(destination, wait_until="commit", timeout=60000)
+            return wait_for_card_links(
+                page, expected_count=expected_count,
+                previous_ids=previous_ids, timeout=35
+            )
         except Exception as exc:
-            print(f"ページ移動通知: {exc}", flush=True)
-    else:
-        anchors.nth(chosen["index"]).click(timeout=20000)
+            navigation_error = exc
+            print(
+                f"{page_number}ページ目: ページャーURLで取得できないため"
+                f"ページ番号を指定して再試行します: {exc}",
+                flush=True,
+            )
 
-    return wait_for_card_links(
-        page, expected_count=expected_count, previous_ids=previous_ids, timeout=120
+    # hrefが存在しない／不正／古い場合のフォールバック。
+    direct_url = direct_page_url(base_url, page_number)
+    if direct_url:
+        try:
+            page.goto(direct_url, wait_until="commit", timeout=60000)
+            return wait_for_card_links(
+                page, expected_count=expected_count,
+                previous_ids=previous_ids, timeout=120
+            )
+        except Exception as exc:
+            navigation_error = exc
+
+    if not href:
+        try:
+            anchors.nth(chosen["index"]).click(timeout=20000)
+            return wait_for_card_links(
+                page, expected_count=expected_count,
+                previous_ids=previous_ids, timeout=120
+            )
+        except Exception as exc:
+            navigation_error = exc
+
+    raise RuntimeError(
+        f"{page_number}ページ目を取得できませんでした。"
+        f"現在URL={page.url} / ページャーhref={href!r} / "
+        f"直接指定URL={direct_url!r} / 原因={navigation_error}"
     )
 
 

@@ -142,6 +142,34 @@ def extract_card_links(html):
     return result
 
 
+def wait_for_card_links(page, expected_count=None, previous_ids=None, timeout=120):
+    """一覧DOMの差し替え後、必要枚数が揃い、ID列が安定するまで待つ。"""
+    deadline = time.time() + timeout
+    last_ids = None
+    stable_checks = 0
+
+    while time.time() < deadline:
+        try:
+            links = extract_card_links(page.content())
+            ids = [item[0] for item in links]
+            changed = previous_ids is None or ids != previous_ids
+            enough = expected_count is None or len(ids) >= expected_count
+            if ids and changed and enough:
+                if ids == last_ids:
+                    stable_checks += 1
+                else:
+                    stable_checks = 0
+                if stable_checks >= 3:
+                    return links
+            else:
+                stable_checks = 0
+            last_ids = ids
+        except Exception:
+            stable_checks = 0
+        time.sleep(0.5)
+
+    raise RuntimeError(f"公式カード一覧が安定しません（必要件数={expected_count}）")
+
 def get_page_count(html):
     """公式ページャーの最終ページを優先し、なければ実ページ件数から計算する。"""
     soup = BeautifulSoup(html, "html.parser")
@@ -198,7 +226,7 @@ def open_official_search_page(page):
         state="attached",
         timeout=120000,
     )
-    page.wait_for_timeout(1000)
+    wait_for_card_links(page, expected_count=50, timeout=120)
 
 
 def _page_number_from_link(info):
@@ -222,7 +250,7 @@ def _page_number_from_link(info):
     return None
 
 
-def browser_get_page(page, page_number, previous_ids):
+def browser_get_page(page, page_number, previous_ids, expected_count=50):
     """ページ送りの実リンクを優先し、ページ番号属性がない場合もhrefから移動する。"""
     print(f"{page_number}ページ目へ移動...", flush=True)
 
@@ -286,19 +314,8 @@ def browser_get_page(page, page_number, previous_ids):
     else:
         anchors.nth(chosen["index"]).click(timeout=20000)
 
-    deadline = time.time() + 60
-    while time.time() < deadline:
-        try:
-            links = extract_card_links(page.content())
-            ids = [item[0] for item in links]
-            if ids and ids != previous_ids:
-                return links
-        except Exception:
-            pass
-        time.sleep(0.5)
-
-    raise RuntimeError(
-        f"{page_number}ページ目へ移動しましたが、カード一覧が切り替わりませんでした"
+    return wait_for_card_links(
+        page, expected_count=expected_count, previous_ids=previous_ids, timeout=120
     )
 
 
@@ -407,7 +424,15 @@ def discover_all_cards():
             for attempt in range(1, 4):
                 try:
                     previous_ids = [item[0] for item in current_links]
-                    next_links = browser_get_page(page, page_number, previous_ids)
+                    expected_page_count = (
+                        50 if page_number < last_page
+                        else max(1, expected_total - 50 * (last_page - 1))
+                        if expected_total else 1
+                    )
+                    next_links = browser_get_page(
+                        page, page_number, previous_ids,
+                        expected_count=expected_page_count,
+                    )
 
                     # ページが切り替わったことをID集合で確認してから保存。
                     next_ids = [item[0] for item in next_links]

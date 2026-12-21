@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           day=$(date -u +%d)
-          if [ "$day" -ge 7 ] && [ "$day" -le 20 ]; then
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || { [ "$day" -ge 7 ] && [ "$day" -le 20 ]; }; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "候補発売週の金曜。公式カード一覧を確認します。"
           else

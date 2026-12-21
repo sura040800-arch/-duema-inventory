@@ -95,7 +95,21 @@ jobs:
           RUBY_ONLY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'ruby_only' && '1' || '0' }}
           RUBY_FORCE_RETRY: ${{ github.event.inputs.force_ruby_retry == 'true' && '1' || '0' }}
           RUBY_RETRY_BATCH: ${{ github.event.inputs.mode == 'ruby_only' && '500' || '100' }}
-        run: python scraper.py
+        run: |
+          # A failed full crawl is retried from page 1 with a fresh scraper/browser process.
+          for attempt in 1 2 3; do
+            echo "公式カード全件取得: ${attempt}/3回目"
+            if python scraper.py; then
+              echo "公式カード全件取得に成功"
+              exit 0
+            fi
+            echo "::warning::公式カード全件取得に失敗（${attempt}/3回目）"
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 30))
+            fi
+          done
+          echo "::error::公式カード全件取得が3回とも失敗。既存カードデータは更新しません。"
+          exit 1
 
       - name: Build compressed card payload
         if: steps.release_window.outputs.run == 'true'

@@ -28,7 +28,8 @@ on:
         default: false
 
   schedule:
-    - cron: "30 18 * * *"
+    # 公式カード検索の更新を定期検知（UTC 0,6,12,18時 = JST 9,15,21,3時）
+    - cron: "0 */6 * * *"
 
 permissions:
   contents: write
@@ -69,7 +70,7 @@ jobs:
           pip install requests beautifulsoup4 pykakasi
 
       - name: Install browser dependencies for full refresh
-        if: github.event_name != 'push' && github.event.inputs.mode != 'ruby_only'
+        if: github.event.inputs.mode != 'ruby_only'
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
@@ -77,9 +78,10 @@ jobs:
       - name: Scrape official card list
         env:
           PYTHONUNBUFFERED: "1"
-          RUBY_ONLY: ${{ (github.event_name == 'push' || github.event.inputs.mode == 'ruby_only') && '1' || '0' }}
+          # pushでも必ず公式カード一覧を全件巡回する。ルビ専用は手動指定時だけ。
+          RUBY_ONLY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'ruby_only' && '1' || '0' }}
           RUBY_FORCE_RETRY: ${{ github.event.inputs.force_ruby_retry == 'true' && '1' || '0' }}
-          RUBY_RETRY_BATCH: ${{ github.event_name == 'push' && '0' || (github.event.inputs.mode == 'ruby_only' && '500' || '100') }}
+          RUBY_RETRY_BATCH: ${{ github.event.inputs.mode == 'ruby_only' && '500' || '100' }}
         run: python scraper.py
 
       - name: Build compressed card payload

@@ -347,14 +347,32 @@ def browser_get_page(page, page_number, previous_ids, expected_count=50):
             parts.fragment,
         ))
 
-    # まず公式ページャーのリンクを使う。
+    # hrefが空／javascriptの場合、公式ページャーのクリック処理が
+    # AJAXで一覧を差し替える可能性があるため、URL遷移より先に実行する。
+    if not href or href.lower().startswith("javascript:") or href == "#":
+        try:
+            print(
+                f"{page_number}ページ目: 公式ページャーをクリックして切り替えます "
+                f"(index={chosen['index']}, text={chosen['text']!r})",
+                flush=True,
+            )
+            anchors.nth(chosen["index"]).click(timeout=20000)
+            return wait_for_card_links(
+                page, expected_count=expected_count,
+                previous_ids=previous_ids, timeout=120
+            )
+        except Exception as exc:
+            navigation_error = exc
+            print(f"ページャークリック失敗: {exc}", flush=True)
+
+    # hrefが利用できる場合は公式URLを試す。
     if href and not href.lower().startswith("javascript:") and href != "#":
         destination = urljoin(base_url, href)
         try:
             page.goto(destination, wait_until="commit", timeout=60000)
             return wait_for_card_links(
                 page, expected_count=expected_count,
-                previous_ids=previous_ids, timeout=35
+                previous_ids=previous_ids, timeout=60
             )
         except Exception as exc:
             navigation_error = exc
@@ -364,21 +382,11 @@ def browser_get_page(page, page_number, previous_ids, expected_count=50):
                 flush=True,
             )
 
-    # hrefが存在しない／不正／古い場合のフォールバック。
+    # 公式ページャーのクリックでも切り替わらない場合の最終フォールバック。
     direct_url = direct_page_url(base_url, page_number)
     if direct_url:
         try:
             page.goto(direct_url, wait_until="commit", timeout=60000)
-            return wait_for_card_links(
-                page, expected_count=expected_count,
-                previous_ids=previous_ids, timeout=120
-            )
-        except Exception as exc:
-            navigation_error = exc
-
-    if not href:
-        try:
-            anchors.nth(chosen["index"]).click(timeout=20000)
             return wait_for_card_links(
                 page, expected_count=expected_count,
                 previous_ids=previous_ids, timeout=120

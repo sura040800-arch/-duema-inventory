@@ -321,10 +321,24 @@ def browser_get_page(page, page_number, previous_ids, expected_count=50):
                 return None
             if not isinstance(state, dict):
                 return None
-            state["pagenum"] = str(number)
-            query["v"] = [json.dumps(state, ensure_ascii=False, separators=(",", ":"))]
         else:
-            query["pagenum"] = [str(number)]
+            # 公式検索は初期URLにvがない場合でも、検索フォームの既定値を
+            # 含む状態JSONでページ番号を指定する必要がある。
+            state = {
+                "suggest": "on",
+                "keyword_type": ["card_name", "card_ruby", "card_text"],
+                "culture_cond": ["単色", "多色"],
+                "samename": "show",
+                "sort": "release_new",
+            }
+        # 既定の検索状態を欠落させず、ページ番号だけを差し替える。
+        state.setdefault("suggest", "on")
+        state.setdefault("keyword_type", ["card_name", "card_ruby", "card_text"])
+        state.setdefault("culture_cond", ["単色", "多色"])
+        state.setdefault("samename", "show")
+        state.setdefault("sort", "release_new")
+        state["pagenum"] = str(number)
+        query["v"] = [json.dumps(state, ensure_ascii=False, separators=(",", ":"))]
         return urlunsplit((
             parts.scheme or "https",
             parts.netloc or "dm.takaratomy.co.jp",

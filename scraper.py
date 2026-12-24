@@ -285,27 +285,15 @@ def browser_get_page(page, page_number, previous_ids, expected_count=50):
         None,
     )
 
-    # exact page link is safest; otherwise follow the explicit next link.
+    # exact page link is safest; otherwise follow only an explicit next link.
+    # 「最後のページ」は要求ページと一致しないため、452ページ目などの
+    # 中間ページで誤クリックしない。該当リンクが見えない場合は下の
+    # pagenum URL指定へ進む。
     chosen = target_info or next_info
     anchors = pager.locator("a")
-    if chosen is None:
-        # Last fallback: choose the nearest numeric page greater than current.
-        candidates = [
-            (number, item) for item in link_info
-            if (number := _page_number_from_link(item)) is not None
-            and number > page_number - 1
-        ]
-        if candidates:
-            chosen = min(candidates, key=lambda pair: pair[0])[1]
-
-    if chosen is None:
-        raise RuntimeError(
-            f"{page_number}ページ目へのリンクが見つかりません。"
-            f"ページ送りリンク情報: {link_info[:12]}"
-        )
 
     base_url = page.url or SEARCH_URL
-    href = chosen.get("href", "").strip()
+    href = chosen.get("href", "").strip() if chosen else ""
     navigation_error = None
 
     # 公式ページャーのhrefが不完全な場合に備え、検索条件(v)内の

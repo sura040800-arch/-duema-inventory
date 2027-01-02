@@ -1,0 +1,39 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    - cron: "23 4 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send read-only request to Supabase
+        env:
+          SUPABASE_URL: https://yhjodqwajdkaymggawev.supabase.co
+          SUPABASE_KEY: sb_publishable_rdgFBRXP3BvbE95eXBhssw_Iofb5tf9
+        run: |
+          set -euo pipefail
+          url="${SUPABASE_URL%/}/rest/v1/dm_shared_collections?select=group_id&limit=1"
+          for attempt in 1 2 3; do
+            code="$(curl --silent --show-error --output /tmp/supabase-response.txt --write-out '%{http_code}' \
+              --max-time 20 \
+              -H "apikey: ${SUPABASE_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_KEY}" \
+              -H "Accept: application/json" \
+              "${url}" || true)"
+            if [ "${code}" = "200" ]; then
+              echo "Supabase read-only keepalive request succeeded (HTTP 200)."
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed with HTTP ${code:-no response}."
+            if [ "${attempt}" -lt 3 ]; then sleep 10; fi
+          done
+          echo "Supabase keepalive request failed after 3 attempts."
+          cat /tmp/supabase-response.txt || true
+          exit 1
